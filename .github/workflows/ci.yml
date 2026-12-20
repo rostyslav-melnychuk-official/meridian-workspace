@@ -1,0 +1,63 @@
+# PR checks (ADR-012, ADR-017). Later issues add env checks, test:int and the compose e2e job.
+name: CI
+
+on:
+  pull_request:
+  # Runs on main too, so PRs can restore the pnpm and Turbo caches saved by main.
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  proto:
+    name: Buf (lint, format, breaking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm buf:lint
+      - run: pnpm buf:format
+      - name: buf breaking against the base branch
+        run: pnpm buf:breaking
+        env:
+          BUF_BREAKING_AGAINST: origin/${{ github.base_ref || 'main' }}
+
+  checks:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Turbo --affected compares with the base branch.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - name: turbo lint typecheck test build
+        # PRs run only packages affected by the change; main runs everything (mostly cache hits).
+        run: pnpm turbo run lint typecheck test build ${{ github.event_name == 'pull_request' && '--affected' || '' }}
