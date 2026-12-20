@@ -29,7 +29,7 @@ export const identityEnv = defineServiceEnv(
     ADMIN_EMAIL: envVar(z.email().optional(), {
       description:
         "The admin's Google email (ADR-019). That user is given every permission when they sign in (the first sign-in creates the account) and when identity starts. Empty: no admin.",
-      example: 'gm@example.com',
+      example: 'admin@test.meridian.local',
     }),
   },
   {

@@ -137,6 +137,10 @@ services:
       OAUTH_REDIRECT_URL: http://localhost:8080/api/auth/google/callback
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      # The admin (ADR-019): gets every permission on sign-in and on startup. Defaults to the fake
+      # provider's `admin` test user; put your own Google email in infra/compose/.env when using
+      # real Google (docs/runbooks/google-sign-in.md).
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@test.meridian.local}
     depends_on:
       identity-migrate: { condition: service_completed_successfully }
 
