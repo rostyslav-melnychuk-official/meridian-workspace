@@ -109,10 +109,40 @@ describe('redactEnv', () => {
 });
 
 describe('envVar', () => {
+  it('runs the cross-variable check after the schema and reports its problems', () => {
+    const checked = defineServiceEnv(
+      'checked',
+      {
+        MODE: envVar(z.enum(['real', 'fake']).default('real'), { description: 'Which adapter.' }),
+      },
+      {
+        check: (v) =>
+          v.NODE_ENV === 'production' && v.MODE === 'fake'
+            ? [{ variable: 'MODE', message: 'fake is not allowed in production' }]
+            : [],
+      },
+    );
+    const base = { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://collector:4318' };
+
+    expect(loadEnv(checked, { ...base, NODE_ENV: 'test', MODE: 'fake' }).MODE).toBe('fake');
+    expect(() => loadEnv(checked, { ...base, MODE: 'fake' })).toThrow(
+      expect.objectContaining({
+        name: 'EnvValidationError',
+        problems: [{ variable: 'MODE', message: 'fake is not allowed in production' }],
+      }) as Error,
+    );
+  });
+
+  it('allows an optional secret, needed only in some setups', () => {
+    expect(() =>
+      envVar(z.string().min(1).optional(), { description: 'An OAuth secret.', secret: true }),
+    ).not.toThrow();
+  });
+
   it('refuses a secret with a default', () => {
     expect(() =>
       envVar(z.string().default('dev-secret'), { description: 'A token.', secret: true }),
-    ).toThrow(/secret must be required/);
+    ).toThrow(/secret must not have a default/);
   });
 
   it('refuses a variable declared without metadata', () => {

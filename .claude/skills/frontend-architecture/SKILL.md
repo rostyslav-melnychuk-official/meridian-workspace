@@ -40,7 +40,7 @@ One way only: route → container → (hook, feature UI) → (api, form componen
 | **Hooks** | `features/<area>/hooks/`, `src/shared/hooks/` | TanStack Query queries/mutations, mapping API data to view values, form state, error mapping, live updates, navigation after actions. | The feature's `api/`, `src/shared/api`, api-schemas, TanStack Query, React Hook Form, router hooks |
 | **API** | `features/<area>/api/` | One function per endpoint via `apiRequest` with schemas from `@meridian/api-schemas`. No React. | `src/shared/api`, api-schemas |
 | **Containers** | `features/<area>/containers/` | Call hooks, pass values to feature UI; wrap forms in `<FormProvider>`. No layout, no logic, no styling. | The feature's hooks and UI, `FormProvider` |
-| **Routes** | `features/<area>/routes.tsx` | Lazy routes. The page lays out containers. Role-gated routes use `<RequireRole>`. | Containers, UI kit (page layout only) |
+| **Routes** | `features/<area>/routes.tsx` | Lazy routes. The page lays out containers. Permission-gated routes use `<RequirePermission>`. | Containers, UI kit (page layout only) |
 
 Rules:
 
@@ -50,7 +50,7 @@ Rules:
 - Features don't import from other features. Shared pieces move to `src/shared/`.
 - Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them. IDs are type-checked against the catalogue: hooks and props use the `MessageId` type from `src/shared/i18n`.
 - **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue (`frontend-ui-kit` covers `lang="uk"` and fonts).
-- **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Never compute permissions from roles in the browser beyond route gating.
+- **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Use the permissions from `useSession()` only to hide actions and gate routes; never derive access from anything else (there are no roles, ADR-019).
 
 ## 3. Layout
 
@@ -127,7 +127,7 @@ export function SheetViewContainer({ id }: { id: string }) {
 ## 6. Routing and access
 
 - React Router (data mode). Every feature route is lazy (`lazy: () => import('./…')`).
-- `<RequireSession>` wraps screens that need login; `<RequireRole role="gm">` wraps GM-only screens. Both read `useSession()` (`frontend-data`) and redirect to the login screen or show a "not allowed" page.
+- `<RequireSession>` wraps screens that need login; `<RequirePermission permission="character.sheet.create">` wraps screens that need a permission (names from `@meridian/permissions`, ADR-019). Both read `useSession()` (`frontend-data`) and redirect to the login screen or show a "not allowed" page.
 - Public screens (phase 2 lore, Registry, recaps) need no login.
 - Login is a full-page navigation to `/api/auth/google`, not a fetch.
 
@@ -142,4 +142,4 @@ export function SheetViewContainer({ id }: { id: string }) {
 - [ ] Request/response shapes and validation come from `@meridian/api-schemas`.
 - [ ] No permission logic beyond route gating and API-provided flags.
 - [ ] Tests per `frontend-testing`, named after the OpenSpec scenario they cover.
-- [ ] Routes lazy-loaded; role-gated routes use `<RequireRole>`.
+- [ ] Routes lazy-loaded; permission-gated routes use `<RequirePermission>`.

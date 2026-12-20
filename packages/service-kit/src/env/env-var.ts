@@ -4,7 +4,7 @@ import { z } from 'zod';
 export interface EnvVarMeta {
   /** What the variable is for, in one sentence. Shown in docs/env.md and .env.example. */
   description: string;
-  /** Secrets have no default, are redacted wherever config is shown, and are left empty in .env.example. */
+  /** Secrets have no default (they may be optional), are redacted wherever config is shown, and are left empty in .env.example. */
   secret?: boolean;
   /** A realistic value for .env.example and the docs. Never a real secret. */
   example?: string;
@@ -22,8 +22,10 @@ const envVarMeta = new WeakMap<EnvSchema, EnvVarMeta>();
  * before passing it in, so the metadata stays attached to the schema the service actually uses.
  */
 export function envVar<S extends EnvSchema>(schema: S, meta: EnvVarMeta): S {
-  if (meta.secret && schema.safeParse(undefined).success) {
-    throw new Error(`A secret must be required (no default, not optional): ${meta.description}`);
+  // A secret may be optional (needed only in some setups, e.g. a real OAuth client), but never
+  // defaulted: a default would be a secret committed to the repository.
+  if (meta.secret && defaultOf(schema) !== undefined) {
+    throw new Error(`A secret must not have a default: ${meta.description}`);
   }
   envVarMeta.set(schema, meta);
   return schema;

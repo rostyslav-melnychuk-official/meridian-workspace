@@ -35,6 +35,8 @@ gRPC clients add `<SERVICE>_GRPC_URL` for each service they call (`grpcClientEnv
 | `OTEL_SDK_DISABLED` | no | `false` |  | Turns OpenTelemetry off, e.g. to run a service without a collector. |
 | `IDENTITY_GRPC_URL` | yes |  |  | host:port of the identity gRPC server. |
 | `GRPC_DEADLINE_MS` | no | `2000` |  | Deadline for each outgoing gRPC call (ADR-004). |
+| `PUBLIC_ORIGIN` | yes |  |  | The app's public origin. State-changing requests must come from it (CSRF, ADR-008). |
+| `SESSION_COOKIE_SECURE` | no | `true` |  | Mark the session cookie Secure (HTTPS only). false only for local http stacks: WebKit drops Secure cookies on http://localhost. |
 
 ## identity
 
@@ -48,3 +50,7 @@ gRPC clients add `<SERVICE>_GRPC_URL` for each service they call (`grpcClientEnv
 | `OTEL_SDK_DISABLED` | no | `false` |  | Turns OpenTelemetry off, e.g. to run a service without a collector. |
 | `DATABASE_URL` | yes |  | yes | Postgres URL of this service's own database and role (ADR-007). |
 | `GRPC_PORT` | no | `50051` |  | Port this service serves gRPC on. |
+| `OAUTH_PROVIDER` | no | `google` |  | Sign-in provider: google, or fake (test users without Google, for development and e2e; refused in production). |
+| `OAUTH_REDIRECT_URL` | yes |  |  | The gateway's sign-in callback, exactly as registered in the Google Cloud Console. |
+| `GOOGLE_CLIENT_ID` | no |  |  | Google OAuth client id (Google Cloud Console). Required when OAUTH_PROVIDER=google. |
+| `GOOGLE_CLIENT_SECRET` | no |  | yes | Google OAuth client secret. Required when OAUTH_PROVIDER=google. |

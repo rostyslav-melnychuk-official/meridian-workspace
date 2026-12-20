@@ -1,8 +1,9 @@
 import { Banner, Doodle, Toaster } from '@meridian/ui';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link, Outlet } from 'react-router';
+import { AccountMenuContainer } from '../features/auth/containers/AccountMenuContainer';
 
-/** The page frame around every screen: masthead, main content, toasts. */
+/** The page frame around every screen: masthead with the account menu, main content, toasts. */
 export function RootLayout() {
   const intl = useIntl();
   return (
@@ -13,16 +14,19 @@ export function RootLayout() {
       >
         <FormattedMessage id="app.skipToContent" />
       </a>
-      <header className="relative flex items-center gap-3 py-5">
+      <header className="relative flex flex-wrap items-center gap-x-3 gap-y-2 py-5">
         <Link to="/" className="rounded-scrap focus-visible:focus-ring">
           <Banner as="p" size="md" tilt="left">
             <FormattedMessage id="app.name" />
           </Banner>
         </Link>
-        <span className="font-hand text-2xl text-paper">
+        <span className="hidden font-hand text-2xl text-paper sm:inline">
           <FormattedMessage id="app.tagline" />
         </span>
-        <Doodle shape="star" className="ml-auto size-8 text-hero-yellow" />
+        <Doodle shape="star" className="hidden size-8 text-hero-yellow sm:block" />
+        <div className="ml-auto flex min-w-0 justify-end">
+          <AccountMenuContainer />
+        </div>
       </header>
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         <Outlet />

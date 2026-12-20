@@ -1,12 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { collectPageErrors } from '../../fixtures/page-errors.js';
 
 test.describe('walking skeleton', () => {
   test('the web app loads and shows the answer from /api/ping @smoke', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
-    });
+    const errors = collectPageErrors(page);
 
     await page.goto('/');
 

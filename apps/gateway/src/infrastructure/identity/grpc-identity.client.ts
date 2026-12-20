@@ -1,4 +1,5 @@
 import type { PingResponse } from '@meridian/api-schemas';
+import type { Observable } from 'rxjs';
 import {
   IDENTITY_SERVICE_NAME,
   type IdentityServiceClient,
@@ -7,7 +8,12 @@ import { Inject, Injectable, type OnModuleInit } from '@nestjs/common';
 import type { ClientGrpc } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
 import { GatewayConfig } from '../../config/gateway.config.js';
-import { IdentityClient } from './identity.client.js';
+import {
+  IdentityClient,
+  type CompletedSignIn,
+  type StartedSignIn,
+  type ValidatedSession,
+} from './identity.client.js';
 import { IdentityMapper } from './identity.mapper.js';
 
 export const IDENTITY_GRPC = Symbol('IDENTITY_GRPC');
@@ -32,9 +38,42 @@ export class GrpcIdentityClient extends IdentityClient implements OnModuleInit {
   }
 
   async ping(): Promise<PingResponse> {
-    const res = await firstValueFrom(
-      this.identity.ping({}).pipe(timeout(this.config.grpc.deadlineMs)),
+    return IdentityMapper.toPingResponse(await this.call(this.identity.ping({})));
+  }
+
+  async startSignIn(input: {
+    returnTo: string;
+    loginHint?: string | undefined;
+  }): Promise<StartedSignIn> {
+    const res = await this.call(
+      this.identity.startSignIn({
+        returnTo: input.returnTo,
+        ...(input.loginHint ? { loginHint: input.loginHint } : {}),
+      }),
     );
-    return IdentityMapper.toPingResponse(res);
+    return { authorizationUrl: res.authorizationUrl, state: res.state };
+  }
+
+  async completeSignIn(input: {
+    state: string;
+    code: string;
+    iss?: string | undefined;
+  }): Promise<CompletedSignIn> {
+    return IdentityMapper.toCompletedSignIn(await this.call(this.identity.completeSignIn(input)));
+  }
+
+  async validateSession(sessionToken: string): Promise<ValidatedSession> {
+    return IdentityMapper.toValidatedSession(
+      await this.call(this.identity.validateSession({ sessionToken })),
+    );
+  }
+
+  async signOut(sessionToken: string): Promise<void> {
+    await this.call(this.identity.signOut({ sessionToken }));
+  }
+
+  /** One unary call with the configured deadline. */
+  private call<T>(request: Observable<T>): Promise<T> {
+    return firstValueFrom(request.pipe(timeout(this.config.grpc.deadlineMs)));
   }
 }

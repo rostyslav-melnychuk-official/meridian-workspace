@@ -57,7 +57,7 @@ export class SheetsController {
 
 - Global `ZodValidationPipe` validates input; `@ZodResponse` (serializer interceptor) checks the response shape, and a response outside its schema is a 500. OpenAPI is generated from the same DTOs (`/api/docs`, JSON at `/api/docs-json`, outside production); give schemas an id with `.meta({ id: 'Sheet' })`, and expect `@ZodResponse` schemas to appear as `<id>_Output`.
 - The controller calls one method on a **client adapter**: an abstract `<Service>Client` in `src/infrastructure/<service>/` (e.g. `IdentityClient`), implemented by `Grpc<Service>Client` and bound in `<Service>ClientModule`, which exports only the abstract class. The adapter:
-  - sends the gRPC request with metadata `x-user-id` / `x-user-role` from the `Actor`,
+  - sends the gRPC request with metadata `x-user-id` / `x-user-permissions` (comma-separated, ADR-019) from the `Actor`,
   - applies the timeout,
   - maps proto ↔ api-schema types (mappers next to the adapter).
 - If an endpoint combines several services (e.g. sheet + player name), put the composition in a small application-layer query class, and run independent calls in parallel. Keep it read-only; writes go to exactly one owning service.
@@ -65,10 +65,14 @@ export class SheetsController {
 
 ## 3. Authentication and CSRF
 
-- `SessionGuard` reads the session cookie, calls `identity.ValidateSession` (cached in memory ~30 s), and attaches the `Actor`. No valid session → 401.
-- Coarse role checks only (`@RequireRole('gm')` for GM-only screens). Data-dependent checks ("is this sheet assigned to you") stay in `character`.
-- State-changing methods (POST/PUT/PATCH/DELETE) pass an `Origin` check against the configured public origin. The cookie is `httpOnly`, `Secure`, `SameSite=Lax`.
-- OAuth routes `/api/auth/google` and `/api/auth/google/callback` are proxied to `identity`'s HTTP port; the gateway sets and clears the cookie.
+Code: `src/presentation/http/auth/` (guards, cookies, cache, decorators) and `src/modules/auth/` (sign-in routes, `/api/me`).
+
+- Two global guards (`APP_GUARD` in `app.module.ts`), in this order: `OriginGuard`, then `SessionGuard`. Every `/api` route needs a session unless it is marked `@Public()` (ping, the sign-in routes, logout).
+- `SessionGuard` reads the `meridian_session` cookie, calls `identity.ValidateSession` through `SessionCache` (30 s, bounded, keyed by the token's sha256, never the raw token), and attaches the session. Handlers take `@CurrentActor() actor: Actor` (what gRPC metadata is built from) or `@CurrentSession()` (actor plus the user's profile). No valid session → 401 `NOT_AUTHENTICATED`.
+- Optional early refusal with `@RequirePermission('character.sheet.create')` (403 `PERMISSION_REQUIRED`, arrives with `add-access-control`); it's a shortcut, the owning service still checks. Never check roles. Data-dependent checks ("is this sheet assigned to you") stay in `character`. The `Actor`'s permissions come from `ValidateSession` (effective permissions: an admin gets the whole catalogue).
+- `OriginGuard`: state-changing methods (POST/PUT/PATCH/DELETE) under `/api` must carry `Origin` equal to `PUBLIC_ORIGIN`; a missing or different one is 403 `ORIGIN_NOT_ALLOWED`. The session cookie is `httpOnly`, `SameSite=Lax`, `Path=/`, and `Secure` unless `SESSION_COOKIE_SECURE=false` (plain-http local stacks only).
+- Sign-in (ADR-008): `GET /api/auth/google` calls `identity.StartSignIn`, binds the returned `state` to the browser in the `meridian_sign_in` cookie and redirects to Google; `GET /api/auth/google/callback` checks the state against that cookie, calls `identity.CompleteSignIn`, sets the session cookie and redirects to the returned in-app path. Failures redirect to `/sign-in?error=<CODE>`, never a JSON page. `POST /api/auth/logout` drops the cache entry, calls `identity.SignOut` and clears the cookie. Nothing is proxied to `identity` over HTTP.
+- Guards and the sign-in routes refuse with `ProblemException(status, code, detail)`, which `toProblem` turns into problem+json like any other error.
 
 ## 4. Errors: problem+json
 

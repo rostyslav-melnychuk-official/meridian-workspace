@@ -20,6 +20,20 @@ const HTTP_BY_GRPC: Partial<Record<grpcStatus, number>> = {
   [grpcStatus.DEADLINE_EXCEEDED]: 503,
 };
 
+/**
+ * An error the gateway itself raises with a stable problem `code` (e.g. 401 NOT_AUTHENTICATED,
+ * 403 ORIGIN_NOT_ALLOWED), instead of the code derived from the HTTP status.
+ */
+export class ProblemException extends HttpException {
+  constructor(
+    status: number,
+    readonly code: string,
+    detail: string,
+  ) {
+    super(detail, status);
+  }
+}
+
 /** What a failed request returns, before the correlation id is added. */
 export type ProblemWithoutCorrelation = Omit<Problem, 'correlationId'>;
 
@@ -41,6 +55,9 @@ export function toProblem(error: unknown): {
       problem: problem(400, 'VALIDATION_FAILED', 'The request is not valid.', errors),
       internal: false,
     };
+  }
+  if (error instanceof ProblemException) {
+    return { problem: problem(error.getStatus(), error.code, error.message), internal: false };
   }
   if (error instanceof HttpException && error.getStatus() < 500) {
     const status = error.getStatus();

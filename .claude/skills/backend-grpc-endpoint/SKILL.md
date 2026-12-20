@@ -58,7 +58,7 @@ export class CharacterGrpcController implements CharacterServiceController {
   constructor(private readonly updateStats: UpdateSheetStatsUseCase) {}
 
   async updateSheetStats(req: UpdateSheetStatsRequest, metadata: Metadata): Promise<UpdateSheetStatsResponse> {
-    const actor = actorFromMetadata(metadata);               // x-user-id / x-user-role → Actor
+    const actor = actorFromMetadata(metadata);               // x-user-id / x-user-permissions → Actor
     const input = SheetGrpcMapper.toUpdateStatsInput(req);   // proto → domain, validates shape
     const sheet = await this.updateStats.execute({ actor, ...input });
     return { sheet: SheetGrpcMapper.toProto(sheet) };        // domain → proto
@@ -105,7 +105,7 @@ export class GrpcPlayerDirectory extends PlayerDirectory implements OnModuleInit
 ```
 
 - Every call has a timeout (default 2 s, from config). Never wait forever.
-- Forward caller metadata (`x-user-id`, `x-user-role`) when acting on behalf of a user. Trace context is propagated by OpenTelemetry automatically.
+- Forward caller metadata (`x-user-id`, `x-user-permissions`) when acting on behalf of a user. Trace context is propagated by OpenTelemetry automatically.
 - Translate gRPC errors into domain/application errors. Use cases never see `ServiceError`.
 - Before adding a call, ask whether a **local copy from events** is better (e.g. player names for listing sheets). Prefer events for data you read often and that changes rarely; prefer gRPC for data that must be current (session validity).
 - Client connection settings (`url`, `package`, `protoPath`) come from config, registered in the module with `ClientsModule.registerAsync`.

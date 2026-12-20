@@ -35,7 +35,7 @@ Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. Shared tsconfig
 
 ## Phases
 
-1. **Character management (current):** Google login, roles, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM.
+1. **Character management (current):** Google login, permissions, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM.
 2. **Lore (later):** vault ingestion from LiveSync, Quartz wiki at `/wiki`, Hero Registry, session recaps.
 
 ## Layout
@@ -46,7 +46,7 @@ pnpm workspaces + Turborepo monorepo, TypeScript everywhere.
 apps/
   web/           React SPA (Vite, React Router, TanStack Query)
   gateway/       NestJS backend-for-frontend: REST + OpenAPI + SSE, session cookie, gRPC client
-  identity/      NestJS gRPC: Google OAuth, users, roles, sessions
+  identity/      NestJS gRPC: Google OAuth, users, permissions, sessions
   character/     NestJS gRPC: sheets, assignments; publishes events via outbox
   activity/      NestJS: Kafka consumer; change history, live stream
   e2e/           Playwright system tests against the full compose stack
@@ -60,6 +60,7 @@ packages/
   ui/            @meridian/ui: comic-book UI kit (shadcn/ui, Tailwind tokens) with Storybook
   service-kit/   shared Nest bootstrap: env catalogue + typed config, logging, OpenTelemetry, health, shutdown
   messaging/     Kafka wrappers, outbox relay, idempotent consumers, DLQ
+  permissions/   permission catalogue (`<domain>.<resource>.<action>`, ADR-019), shared by services, gateway and web
   vault/         (phase 2) vault parsing and isPublished()
   config/        shared tsconfig / eslint / prettier
 openspec/        specs and changes (spec-driven development)
@@ -75,7 +76,7 @@ docs/            architecture decisions (ADRs) and other docs for people; see do
 - **Service → service, needs an answer now:** gRPC. Contracts live only in `proto/`. `buf lint` and `buf breaking` must pass; never make a breaking change to a published `v1` package, add a `v2` instead.
 - **Service → service, something happened:** Kafka events (Protobuf payloads, keyed by entity id). Never write to the database and then to Kafka as two steps: write an `outbox` row in the same transaction. Consumers must be idempotent (`processed_event` table) and send poison messages to `<consumer>.dlq`.
 - **Data:** one Postgres container, one database and role per service, Prisma per service. No cross-database access. Get other services' data by gRPC or a local copy built from events.
-- **Authorization:** the gateway validates the session with `identity` and forwards `x-user-id` / `x-user-role` as gRPC metadata. The service that owns the data enforces permissions (a player edits only sheets assigned to them; the GM edits any).
+- **Authorization:** ADR-019. The gateway validates the session with `identity` and forwards `x-user-id` / `x-user-permissions` as gRPC metadata. Permissions are named `<domain>.<resource>.<action>` (e.g. `character.sheet.update`), declared once in `packages/permissions`, granted to users by admins; admins come from `ADMIN_EMAILS` and hold every permission. Code checks permissions, never roles. The service that owns the data enforces both permissions and relationships (a player edits the sheets assigned to them without any permission).
 - **Config:** each service declares its env as a Zod schema built from the shared catalogue in `service-kit`; nothing else reads `process.env`. `.env.example` and `docs/env.md` are generated from the schemas, never edited by hand.
 - **Kubernetes-ready:** stateless services, config only from env, `/healthz` and `/readyz`, graceful shutdown, non-root images, migrations as separate one-shot jobs.
 - **Observability:** every service uses `packages/service-kit` for OpenTelemetry and sends OTLP only to the collector, which routes to Tempo, Loki and Prometheus, viewed in Grafana (production too, LAN only). Development uses `otel-lgtm`. Trace context must propagate through gRPC metadata and Kafka headers.

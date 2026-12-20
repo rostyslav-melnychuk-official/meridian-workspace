@@ -22,6 +22,6 @@ describe('PingUseCase', () => {
   it('fails when the database holds no message', async () => {
     pings.setMessage(null);
 
-    await expect(useCase.execute()).rejects.toThrow(/migrations/);
+    await expect(useCase.execute()).rejects.toThrow(/no ping message/);
   });
 });

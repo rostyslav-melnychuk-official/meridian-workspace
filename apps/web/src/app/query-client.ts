@@ -1,8 +1,8 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { isApiError } from '../shared/api/api-error';
+import { SESSION_QUERY_KEY } from '../shared/hooks/useSession';
 
-/** Query key of `GET /api/me`, the session (frontend-data §3). */
-export const SESSION_QUERY_KEY = ['session'] as const;
+export { SESSION_QUERY_KEY };
 
 const MAX_RETRIES = 2;
 
