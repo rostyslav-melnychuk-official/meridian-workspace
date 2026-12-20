@@ -54,7 +54,11 @@ export class GrpcIdentityClient extends IdentityClient implements OnModuleInit {
     return { authorizationUrl: res.authorizationUrl, state: res.state };
   }
 
-  async completeSignIn(input: { state: string; code: string }): Promise<CompletedSignIn> {
+  async completeSignIn(input: {
+    state: string;
+    code: string;
+    iss?: string | undefined;
+  }): Promise<CompletedSignIn> {
     return IdentityMapper.toCompletedSignIn(await this.call(this.identity.completeSignIn(input)));
   }
 

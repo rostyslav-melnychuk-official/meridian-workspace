@@ -60,6 +60,7 @@ describe('GoogleOAuthProvider', () => {
       code: 'good',
       state: 's1',
       codeVerifier: 'v'.repeat(43),
+      issuer: issuer.url,
     });
 
     expect(profile).toEqual({
@@ -80,7 +81,12 @@ describe('GoogleOAuthProvider', () => {
     });
 
     await expect(
-      provider.exchange({ code: 'unverified', state: 's', codeVerifier: 'v'.repeat(43) }),
+      provider.exchange({
+        code: 'unverified',
+        state: 's',
+        codeVerifier: 'v'.repeat(43),
+        issuer: issuer.url,
+      }),
     ).resolves.toMatchObject({
       emailVerified: false,
       displayName: 'x@example.com',
@@ -88,9 +94,38 @@ describe('GoogleOAuthProvider', () => {
     });
   });
 
+  it('refuses a redirect without the issuer the provider advertises (RFC 9207)', async () => {
+    issuer.issue('no-iss', { claims: { sub: 'g', email: 'a@example.com', email_verified: true } });
+
+    await expect(
+      provider.exchange({ code: 'no-iss', state: 's', codeVerifier: 'v'.repeat(43) }),
+    ).rejects.toMatchObject({ code: 'SIGN_IN_FAILED' });
+    expect(issuer.tokenRequests.at(-1)?.get('code')).not.toBe('no-iss');
+  });
+
+  it('refuses a redirect from another issuer (mix-up)', async () => {
+    issuer.issue('mixed-up', {
+      claims: { sub: 'g', email: 'a@example.com', email_verified: true },
+    });
+
+    await expect(
+      provider.exchange({
+        code: 'mixed-up',
+        state: 's',
+        codeVerifier: 'v'.repeat(43),
+        issuer: 'https://evil.example',
+      }),
+    ).rejects.toMatchObject({ code: 'SIGN_IN_FAILED' });
+  });
+
   it('turns a refused code into SIGN_IN_FAILED', async () => {
     await expect(
-      provider.exchange({ code: 'unknown', state: 's', codeVerifier: 'v'.repeat(43) }),
+      provider.exchange({
+        code: 'unknown',
+        state: 's',
+        codeVerifier: 'v'.repeat(43),
+        issuer: issuer.url,
+      }),
     ).rejects.toMatchObject({ code: 'SIGN_IN_FAILED' });
   });
 

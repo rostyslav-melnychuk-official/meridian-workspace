@@ -65,7 +65,14 @@ class FakeIdentityClient extends IdentityClient {
     });
   }
 
-  completeSignIn(input: { state: string; code: string }): Promise<CompletedSignIn> {
+  readonly completions: { state: string; code: string; iss?: string | undefined }[] = [];
+
+  completeSignIn(input: {
+    state: string;
+    code: string;
+    iss?: string | undefined;
+  }): Promise<CompletedSignIn> {
+    this.completions.push(input);
     if (this.completeError) return Promise.reject(this.completeError);
     const sessionToken = `token-for-${input.code}`;
     const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
@@ -225,6 +232,24 @@ describe('gateway REST', () => {
       expect(cookieFrom(res, 'meridian_sign_in')).toMatch(/^meridian_sign_in=; Path=\/api\/auth;/);
       expect(res.headers.location).not.toContain('token');
       expect(JSON.stringify(res.body ?? {})).not.toContain('token-for-abc');
+    });
+
+    it("passes Google's iss parameter on to identity (RFC 9207)", async () => {
+      const start = await request(server()).get('/api/auth/google').expect(302);
+      const state = new URL(start.headers.location ?? '').searchParams.get('state') ?? '';
+
+      await request(server())
+        .get(
+          `/api/auth/google/callback?state=${state}&iss=https%3A%2F%2Faccounts.google.com&code=abc&scope=openid`,
+        )
+        .set('Cookie', `meridian_sign_in=${state}`)
+        .expect(302);
+
+      expect(identity.completions.at(-1)).toEqual({
+        state,
+        code: 'abc',
+        iss: 'https://accounts.google.com',
+      });
     });
 
     it('authentication › Callback from another browser is refused', async () => {

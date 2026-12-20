@@ -69,6 +69,9 @@ message CompleteSignInRequest {
   string state = 1;
   // Authorization code from the provider's redirect. Secret: never log it.
   string code = 2;
+  // The redirect's `iss` parameter (RFC 9207), when the provider sent one. Google does, and
+  // advertises it, so the exchange is refused without it (mix-up protection).
+  optional string iss = 3;
 }
 
 message CompleteSignInResponse {

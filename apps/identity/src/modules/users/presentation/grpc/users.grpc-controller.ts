@@ -46,7 +46,11 @@ export class UsersGrpcController implements UsersRpcs {
   @GrpcMethod(IDENTITY_SERVICE_NAME, 'completeSignIn')
   async completeSignIn(req: CompleteSignInRequest): Promise<CompleteSignInResponse> {
     return UsersGrpcMapper.completeSignIn(
-      await this.completeSignInUseCase.execute({ state: req.state, code: req.code }),
+      await this.completeSignInUseCase.execute({
+        state: req.state,
+        code: req.code,
+        issuer: req.iss,
+      }),
     );
   }
 

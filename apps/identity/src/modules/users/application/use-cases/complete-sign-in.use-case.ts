@@ -12,6 +12,8 @@ import { UserRepository } from '../ports/user.repository.js';
 export interface CompleteSignInInput {
   state: string;
   code: string;
+  /** The redirect's `iss` parameter, when the provider sent one. */
+  issuer?: string | undefined;
 }
 
 export interface CompleteSignInResult {
@@ -39,7 +41,7 @@ export class CompleteSignInUseCase {
     private readonly clock: Clock,
   ) {}
 
-  async execute({ state, code }: CompleteSignInInput): Promise<CompleteSignInResult> {
+  async execute({ state, code, issuer }: CompleteSignInInput): Promise<CompleteSignInResult> {
     const attempt = await this.signIns.takeAttempt(state);
     if (!attempt || isAttemptExpired(attempt, this.clock.now())) throw new SignInExpiredError();
 
@@ -47,6 +49,7 @@ export class CompleteSignInUseCase {
       code,
       state,
       codeVerifier: attempt.codeVerifier,
+      issuer,
     });
     if (!profile.emailVerified) throw new EmailNotVerifiedError();
 

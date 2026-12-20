@@ -38,6 +38,8 @@ export class TestOidcIssuer {
           response_types_supported: ['code'],
           subject_types_supported: ['public'],
           id_token_signing_alg_values_supported: ['RS256'],
+          // As Google does: the redirect carries `iss` (RFC 9207), and clients must check it.
+          authorization_response_iss_parameter_supported: true,
         });
         return;
       }

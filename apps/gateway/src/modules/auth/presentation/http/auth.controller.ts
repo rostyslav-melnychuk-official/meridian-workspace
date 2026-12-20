@@ -71,7 +71,7 @@ export class AuthController {
   @Get('auth/google/callback')
   @ApiExcludeEndpoint()
   async callback(@Req() req: Request, @Res() res: Response): Promise<void> {
-    const { code, state, error } = req.query;
+    const { code, state, error, iss } = req.query;
     const boundState = readCookie(req, SIGN_IN_COOKIE);
     clearSignInCookie(res, this.config.session.cookieSecure);
 
@@ -92,7 +92,11 @@ export class AuthController {
     }
 
     try {
-      const signedIn = await this.identity.completeSignIn({ state, code });
+      const signedIn = await this.identity.completeSignIn({
+        state,
+        code,
+        iss: typeof iss === 'string' ? iss : undefined,
+      });
       setSessionCookie(
         res,
         signedIn.sessionToken,

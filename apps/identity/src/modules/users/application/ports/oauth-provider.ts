@@ -11,6 +11,8 @@ export interface CodeExchange {
   readonly code: string;
   readonly state: string;
   readonly codeVerifier: string;
+  /** The redirect's `iss` parameter (RFC 9207), passed on as the provider sent it. */
+  readonly issuer?: string | undefined;
 }
 
 /**

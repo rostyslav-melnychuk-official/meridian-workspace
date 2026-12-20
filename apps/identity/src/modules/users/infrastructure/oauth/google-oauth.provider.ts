@@ -54,11 +54,13 @@ export class GoogleOAuthProvider extends OAuthProvider {
     return oidc.buildAuthorizationUrl(config, params).toString();
   }
 
-  async exchange({ code, state, codeVerifier }: CodeExchange): Promise<GoogleProfile> {
+  async exchange({ code, state, codeVerifier, issuer }: CodeExchange): Promise<GoogleProfile> {
     const config = await this.configuration();
     const callback = new URL(this.options.redirectUrl);
     callback.searchParams.set('code', code);
     callback.searchParams.set('state', state);
+    // Google sends `iss` and advertises it, so openid-client requires it and checks it is Google.
+    if (issuer) callback.searchParams.set('iss', issuer);
     let claims: oidc.IDToken | undefined;
     try {
       const tokens = await oidc.authorizationCodeGrant(config, callback, {

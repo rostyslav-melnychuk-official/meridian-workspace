@@ -28,7 +28,12 @@ export abstract class IdentityClient {
     returnTo: string;
     loginHint?: string | undefined;
   }): Promise<StartedSignIn>;
-  abstract completeSignIn(input: { state: string; code: string }): Promise<CompletedSignIn>;
+  /** `iss`: the provider redirect's issuer parameter (RFC 9207), passed on untouched. */
+  abstract completeSignIn(input: {
+    state: string;
+    code: string;
+    iss?: string | undefined;
+  }): Promise<CompletedSignIn>;
   /** Rejects with gRPC UNAUTHENTICATED / NOT_AUTHENTICATED when the session isn't valid. */
   abstract validateSession(sessionToken: string): Promise<ValidatedSession>;
   abstract signOut(sessionToken: string): Promise<void>;

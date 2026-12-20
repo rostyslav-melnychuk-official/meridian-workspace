@@ -14,6 +14,23 @@ export const REDACTED_LOG_PATHS = [
   'res.headers["set-cookie"]',
 ];
 
+/** The serialized request as pino-http logs it (`req` key). */
+interface SerializedRequest {
+  url?: string;
+  query?: unknown;
+  [key: string]: unknown;
+}
+
+/**
+ * Request logs keep the path, never the query: it can carry secrets such as the OAuth `code` and
+ * `state` of the sign-in callback (the traces drop it too, see redact-url-query.ts).
+ */
+export function withoutQuery(req: SerializedRequest): SerializedRequest {
+  const { query: _query, ...rest } = req;
+  const url = typeof req.url === 'string' ? req.url.split(/[?#]/)[0] : req.url;
+  return { ...rest, url };
+}
+
 export function loggerParams(
   service: string,
   env: Pick<CoreEnvValues, 'LOG_LEVEL'>,
@@ -26,6 +43,7 @@ export function loggerParams(
     formatters: { level: (label) => ({ level: label }) },
     mixin: traceContextMixin,
     redact: { paths: REDACTED_LOG_PATHS, censor: '[redacted]' },
+    serializers: { req: withoutQuery },
     autoLogging: {
       ignore: (req: IncomingMessage) => HEALTH_PATHS.has(req.url?.split('?')[0] ?? ''),
     },
