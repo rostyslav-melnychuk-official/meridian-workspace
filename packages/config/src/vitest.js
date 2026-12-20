@@ -29,3 +29,14 @@ export function defineIntegrationConfig() {
     },
   });
 }
+
+/** Entry-point tests: `test/*.e2e-spec.ts` boot the Nest app in-process (`turbo test:e2e`). */
+export function defineEntryPointConfig() {
+  return defineConfig({
+    oxc,
+    test: {
+      include: ['test/**/*.e2e-spec.ts'],
+      environment: 'node',
+    },
+  });
+}

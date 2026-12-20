@@ -58,6 +58,8 @@ jobs:
           restore-keys: turbo-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
-      - name: turbo lint typecheck test build
+      - name: turbo lint typecheck test test:e2e build
         # PRs run only packages affected by the change; main runs everything (mostly cache hits).
-        run: pnpm turbo run lint typecheck test build ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+        run: pnpm turbo run lint typecheck test test:e2e build ${{ github.event_name == 'pull_request' && '--affected' || '' }}
+      - name: env docs and compose match the service env schemas
+        run: pnpm env:check
