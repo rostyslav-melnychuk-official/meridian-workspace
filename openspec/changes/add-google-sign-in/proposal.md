@@ -13,12 +13,12 @@ Phase 1 (character management). Services: `identity`, `gateway`, `web`, plus `ap
 - **Server-side sessions.** `identity` creates and validates sessions; the `gateway` keeps the session id in an `httpOnly`, `SameSite=Lax` cookie. Sign-out ends the session. No tokens in the browser.
 - **Current user.** `GET /api/me`, a sign-in screen, an account menu with sign-out in the page frame, an "Account" page that needs sign-in, and a route guard that sends signed-out visitors to sign-in and back.
 - **Fake OAuth provider** for local development and `apps/e2e` (test users without Google), refused when `NODE_ENV=production`.
-- **ADR updates.** ADR-008: the OAuth exchange runs behind gRPC instead of an HTTP proxy to `identity`, sessions are stored hashed. ADR-014: `SESSION_SECRET` is dropped. ADR-008's role rules stay as they are until the administration change decides them.
+- **ADR updates.** ADR-008: the OAuth exchange runs behind gRPC instead of an HTTP proxy to `identity`, sessions are stored hashed. ADR-014: `SESSION_SECRET` is dropped. Authorization (admins, permissions) is decided in ADR-019 and built in the next change.
 - The walking-skeleton `ping` table in `identity` is dropped now that a real table exists (its schema comment asks for this); `/api/ping` keeps working.
 
 ### Out of scope
 
-- **Roles and administration** (next change): there is no role in this change, every signed-in user is the same kind of user. Who is the admin or GM, and how that is granted, is decided there.
+- **Admins and permissions** (next change, `add-access-control`, per ADR-019): no permission exists in this change, and every signed-in user is the same kind of user.
 - **Campaigns and invitation links** (a later change, if needed).
 - **Kafka events from `identity`** (`identity.user.v1`). No consumer exists yet and `@meridian/messaging` is not built. They arrive with their first consumer, which also backfills users created before then.
 - Other sign-in methods, account deletion, banning users, editing one's profile in the app.

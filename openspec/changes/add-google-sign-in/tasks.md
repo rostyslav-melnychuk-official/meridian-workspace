@@ -2,7 +2,7 @@
 
 ## 1. Decisions and contracts
 
-- [ ] 1.1 Update ADR-008 and ADR-014 in `docs/architecture-decisions.md` as listed in design §4 (role bullets marked as pending the administration change); update `backend-gateway-endpoint` §3 (OAuth via gRPC, not proxied) and `e2e-testing` (fake sign-in users); verify no remaining mention of `SESSION_SECRET` or `passport-google-oauth20` (`grep -rn` over `docs/ CLAUDE.md .claude/skills`).
+- [ ] 1.1 Update ADR-008 and ADR-014 in `docs/architecture-decisions.md` as listed in design §4 (authorization is already in ADR-019); update `backend-gateway-endpoint` §3 (OAuth via gRPC, not proxied) and `e2e-testing` (fake sign-in users); verify no remaining mention of `SESSION_SECRET` or `passport-google-oauth20` (`grep -rn` over `docs/ CLAUDE.md .claude/skills`).
 - [ ] 1.2 Extend `proto/meridian/identity/v1/identity_service.proto` with `StartSignIn`, `CompleteSignIn`, `ValidateSession`, `SignOut` and the `User` message, each documented as internal with its error codes (design §5); verify `pnpm buf:lint`, `pnpm buf:breaking` and `pnpm generate` pass.
 - [ ] 1.3 Add `packages/api-schemas/src/auth.ts` (`MeResponse` with `.meta({ id: 'Me' })`, sign-in error codes) and export it; verify `pnpm --filter @meridian/api-schemas typecheck` and a schema unit test (avatar optional, email required) pass.
 
@@ -59,5 +59,5 @@
 
 ## Workflow follow-up
 
-- Propose the administration change next (roles, how the admin is designated).
+- Propose `add-access-control` next (ADR-019: `ADMIN_EMAILS`, permission catalogue, grants).
 - Archive this change after review and merge.

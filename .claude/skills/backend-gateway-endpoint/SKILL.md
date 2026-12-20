@@ -57,7 +57,7 @@ export class SheetsController {
 
 - Global `ZodValidationPipe` validates input; `@ZodResponse` (serializer interceptor) checks the response shape, and a response outside its schema is a 500. OpenAPI is generated from the same DTOs (`/api/docs`, JSON at `/api/docs-json`, outside production); give schemas an id with `.meta({ id: 'Sheet' })`, and expect `@ZodResponse` schemas to appear as `<id>_Output`.
 - The controller calls one method on a **client adapter**: an abstract `<Service>Client` in `src/infrastructure/<service>/` (e.g. `IdentityClient`), implemented by `Grpc<Service>Client` and bound in `<Service>ClientModule`, which exports only the abstract class. The adapter:
-  - sends the gRPC request with metadata `x-user-id` / `x-user-role` from the `Actor`,
+  - sends the gRPC request with metadata `x-user-id` / `x-user-permissions` (comma-separated, ADR-019) from the `Actor`,
   - applies the timeout,
   - maps proto ↔ api-schema types (mappers next to the adapter).
 - If an endpoint combines several services (e.g. sheet + player name), put the composition in a small application-layer query class, and run independent calls in parallel. Keep it read-only; writes go to exactly one owning service.
@@ -66,7 +66,7 @@ export class SheetsController {
 ## 3. Authentication and CSRF
 
 - `SessionGuard` reads the session cookie, calls `identity.ValidateSession` (cached in memory ~30 s), and attaches the `Actor`. No valid session → 401.
-- Coarse role checks only (`@RequireRole('gm')` for GM-only screens). Data-dependent checks ("is this sheet assigned to you") stay in `character`.
+- Optional early refusal with `@RequirePermission('character.sheet.create')` (403 `PERMISSION_REQUIRED`); it's a shortcut, the owning service still checks. Never check roles. Data-dependent checks ("is this sheet assigned to you") stay in `character`. The `Actor`'s permissions come from `ValidateSession` (effective permissions: an admin gets the whole catalogue).
 - State-changing methods (POST/PUT/PATCH/DELETE) pass an `Origin` check against the configured public origin. The cookie is `httpOnly`, `Secure`, `SameSite=Lax`.
 - OAuth routes `/api/auth/google` and `/api/auth/google/callback` are proxied to `identity`'s HTTP port; the gateway sets and clears the cookie.
 

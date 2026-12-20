@@ -11,10 +11,10 @@ ADR-008 already fixes the core of the approach: Google OAuth implemented in `ide
 **Goals:**
 - One sign-in flow that works the same with real Google and with the fake provider, so e2e exercises the real code path end to end.
 - No credential in the browser except the opaque session cookie; nothing sensitive in logs.
-- Leave clean seams for the administration change: a user record that can gain a role, and an `Actor` that can gain one.
+- Leave clean seams for the administration change: a user record that permission grants can point at, and an `Actor` that can gain permissions (ADR-019).
 
 **Non-Goals:**
-- Roles and any permission rule (administration change). The `Actor` is `{ userId }` only; `x-user-role` is not sent yet.
+- Permissions and admins (ADR-019, the `add-access-control` change). The `Actor` is `{ userId }` only; `x-user-permissions` is not sent yet.
 - Kafka events from `identity` (no consumer yet, no `@meridian/messaging`).
 - A shared session store or cross-instance cache invalidation (one gateway instance today).
 
@@ -42,7 +42,7 @@ The gateway serves `/api/auth/google` and `/api/auth/google/callback` itself and
 
 | Table | Columns (snake_case, `created_at`/`updated_at` timestamptz) | Notes |
 |---|---|---|
-| `user` | `id` uuid (v7), `google_subject` unique, `email`, `display_name`, `avatar_url` null, `last_signed_in_at` | Keyed by Google `sub`, so an email change at Google keeps the account. `email` indexed, not unique. The administration change adds a role column. |
+| `user` | `id` uuid (v7), `google_subject` unique, `email`, `display_name`, `avatar_url` null, `last_signed_in_at` | Keyed by Google `sub`, so an email change at Google keeps the account. `email` indexed, not unique. Permission grants (ADR-019) go in their own table in `add-access-control`. |
 | `session` | `id` uuid, `token_hash` unique, `user_id` → `user` (cascade), `expires_at`, `last_used_at` | |
 | `sign_in_attempt` | `state` pk, `code_verifier`, `return_to`, `expires_at` | Deleted when consumed. |
 
@@ -54,7 +54,7 @@ Sign-in completion writes several rows (upsert user, insert session, delete atte
 
 ### 4. ADR-008 / ADR-014 updates (part of this change)
 
-- **ADR-008:** open registration with Google (verified email); the OAuth exchange runs via `StartSignIn` / `CompleteSignIn` gRPC with `openid-client`, not Passport behind an HTTP proxy; `identity` exposes no public HTTP routes; sessions stored hashed with 30-day sliding expiry. The role bullets are marked "to be decided by the administration change".
+- **ADR-008:** open registration with Google (verified email); the OAuth exchange runs via `StartSignIn` / `CompleteSignIn` gRPC with `openid-client`, not Passport behind an HTTP proxy; `identity` exposes no public HTTP routes; sessions stored hashed with 30-day sliding expiry. Authorization is already replaced by ADR-019.
 - **ADR-014:** drop `SESSION_SECRET`; add the Google client and OAuth provider settings.
 
 ### 5. Contracts
@@ -68,7 +68,7 @@ Sign-in completion writes several rows (upsert user, insert session, delete atte
 | `ValidateSession(session_token) → (user, expires_at)` | `NOT_AUTHENTICATED` (unauthenticated) |
 | `SignOut(session_token) → ()` | idempotent, no error for unknown tokens |
 
-`User` message: `id`, `display_name`, `email`, `avatar_url` (optional), `last_signed_in_at`; the administration change adds `role` as a new field. Session tokens and OAuth codes are never logged or recorded on spans.
+`User` message: `id`, `display_name`, `email`, `avatar_url` (optional), `last_signed_in_at`; `add-access-control` adds `permissions` as a new field. Session tokens and OAuth codes are never logged or recorded on spans.
 
 **REST** (schemas in `packages/api-schemas/src/auth.ts`):
 

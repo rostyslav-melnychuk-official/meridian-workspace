@@ -150,8 +150,8 @@ No generic repositories (`Repository<T>`). One repository port per aggregate wit
 
 ## 5. Use cases and authorization
 
-- One class, one public `execute(input)` method. Input is a plain object of domain types plus the **`Actor`** (who is calling: `{ userId, role }`), built by presentation from gRPC metadata `x-user-id` / `x-user-role`.
-- The service that owns the data decides permissions. Put the rule in the domain (`SheetPolicy.canEdit(actor, sheet)`) and call it from the use case. The gateway only checks "is logged in".
+- One class, one public `execute(input)` method. Input is a plain object of domain types plus the **`Actor`** (who is calling: `{ userId, permissions }` with `can(permission)`, ADR-019), built by presentation from gRPC metadata `x-user-id` / `x-user-permissions`.
+- The service that owns the data decides access. Put the rule in the domain (`SheetPolicy.canUpdate(actor, sheet)`) and call it from the use case: check the **relationship** first (the sheet is assigned to the actor), then the **permission** (`actor.can('character.sheet.update')`). Never check a role. Permission names are `<domain>.<resource>.<action>` from `@meridian/permissions`; a service checks only its own domain's permissions. Missing permission → `forbidden` with code `PERMISSION_REQUIRED`. The gateway only checks "is logged in" (plus optional early `@RequirePermission`).
 - Multi-step writes that must be atomic, and every write that emits an event, run inside `TransactionRunner.run()` (see `backend-persistence`, `backend-events`).
 
 ## 6. Errors

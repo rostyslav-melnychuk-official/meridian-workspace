@@ -12,7 +12,7 @@ Status values: **Accepted** (build on it) · **Proposed** (default, still to be 
 
 | Phase | Scope | Services |
 |---|---|---|
-| **1 — Character management** | Google login, roles, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM at the table | `gateway`, `identity`, `character`, `activity`, `web` |
+| **1 — Character management** | Google login, permissions, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM at the table | `gateway`, `identity`, `character`, `activity`, `web` |
 | **2 — Lore** | Vault ingestion from LiveSync, Quartz wiki at `/wiki`, Hero Registry, session recaps, linking sheets to PC notes | `vault-ingest`, `lore`, `wiki-builder`, `livesync-bridge` |
 
 Phase 1 is designed and built first. Phase 2 decisions are recorded here so phase 1 doesn't block them, but they are **Proposed** until phase 2 starts.
@@ -79,7 +79,7 @@ GitHub Actions ──build──▶ GHCR images ──pull──▶ TrueNAS
 apps/
   web/            React SPA (Vite)
   gateway/        NestJS: REST + OpenAPI + SSE for the browser, sessions cookie, gRPC client
-  identity/       NestJS gRPC server: Google login, users, roles, sessions
+  identity/       NestJS gRPC server: Google login, users, permissions, sessions
   character/      NestJS gRPC server: sheets, assignments; publishes events via outbox
   activity/       NestJS: Kafka consumer; change history; live stream over gRPC
   e2e/            Playwright system tests against the full compose stack (ADR-017)
@@ -94,6 +94,7 @@ packages/
   ui/             @meridian/ui: the comic-book UI kit (shadcn/ui, Tailwind tokens) with Storybook
   service-kit/    Nest bootstrap: env catalogue and typed config, pino logging, OpenTelemetry, health, graceful shutdown
   messaging/      Kafka producer/consumer wrappers, outbox relay, idempotency, DLQ
+  permissions/    permission catalogue: names, descriptions, owning domain (ADR-019)
   vault/          (phase 2) vault parsing: frontmatter, wikilinks, embeds, isPublished()
   config/         shared tsconfig / eslint / prettier presets
 openspec/         specs and changes (spec-driven development)
@@ -123,12 +124,12 @@ infra/
 | Service | Owns | Exposes | Publishes | Consumes |
 |---|---|---|---|---|
 | `gateway` | nothing (stateless) | REST `/api/*` + OpenAPI, SSE `/api/live/*` | — | — |
-| `identity` | users, roles, sessions | gRPC `IdentityService` | `identity.user.v1` | — |
+| `identity` | users, sessions, permission grants | gRPC `IdentityService` | `identity.user.v1` | — |
 | `character` | character sheets, assignments, local copy of player names | gRPC `CharacterService` | `character.sheet.v1` | `identity.user.v1` |
 | `activity` | change history (audit log) | gRPC `ActivityService` (incl. server streaming) | — | `character.sheet.v1`, `identity.user.v1` |
 
 - **`gateway`** is a backend-for-frontend. It is the only service the browser reaches. It turns REST calls into gRPC calls, handles the session cookie, and holds no data.
-- **`identity`** does the Google OAuth exchange, creates users on first login, assigns roles (`gm` from `GM_EMAILS`, otherwise `player`), and creates and validates sessions.
+- **`identity`** does the Google OAuth exchange, creates users on first login, keeps permission grants and admins from `ADMIN_EMAILS` (ADR-019), and creates and validates sessions.
 - **`character`** owns everything about a sheet: stats, abilities, notes, which player it is assigned to. It enforces "a player edits only sheets assigned to them; the GM edits any sheet".
 - **`activity`** builds a read model from events: who changed what on which sheet and when. It also pushes changes live to the GM's table view.
 
@@ -162,7 +163,7 @@ infra/
 - Generated proto types are transport types. Domain code never imports them: gRPC controllers (presentation) and event publishers (infrastructure) map between proto messages and domain types.
 - gRPC is used for **requests that need an answer now**: the gateway reading or updating a sheet, validating a session, fetching history.
 - Every call has a deadline (default 2 s). Errors use gRPC status codes (`NOT_FOUND`, `PERMISSION_DENIED`, `INVALID_ARGUMENT`), which the gateway maps to HTTP status codes in one place.
-- Caller identity travels in gRPC metadata (`x-user-id`, `x-user-role`) set by the gateway after it validates the session. Services enforce authorization on their own data.
+- Caller identity travels in gRPC metadata (`x-user-id`, `x-user-permissions`, ADR-019) set by the gateway after it validates the session. Services enforce authorization on their own data.
 - Internal gRPC is plaintext on the private Docker network in phase 1. mTLS is a later step (a natural fit with a service mesh on Kubernetes).
 
 **Why.** Protobuf gives one typed contract for both gRPC and Kafka, and Buf makes breaking-change discipline automatic, which is the main thing that keeps microservices independently deployable.
@@ -180,7 +181,7 @@ Kafka is for **facts that already happened** that other services react to in the
 |---|---|---|
 | **Sheet change history.** `character` publishes `SheetCreated`, `SheetUpdated` (changed fields with old and new values), `SheetAssigned`, `SheetArchived`. `activity` stores them as an audit log: "Player X changed Strength 3→4 during Issue 12". | 1 | `character` doesn't know or care who listens. History can be rebuilt by replaying the topic. |
 | **Live table view.** The GM's screen shows players' sheet changes as they happen. `activity` consumes the events and streams them to the gateway, which pushes them to the browser over SSE. | 1 | Fan-out of the same events to a second job, with no extra work in `character`. |
-| **Copy of player data.** `identity` publishes `UserRegistered`, `UserUpdated`, `UserRoleChanged`. `character` keeps a local copy of player names and roles, so listing sheets doesn't call `identity` once per row. | 1 | Classic way to avoid chatty service-to-service calls and a hard runtime dependency. |
+| **Copy of player data.** `identity` publishes `UserRegistered`, `UserUpdated`, `UserPermissionsChanged`. `character` keeps a local copy of player names, so listing sheets doesn't call `identity` once per row. | 1 | Classic way to avoid chatty service-to-service calls and a hard runtime dependency. |
 | **Vault content stream.** `vault-ingest` publishes each published note to a **compacted** topic keyed by note id. `lore` (database), `wiki-builder` (Quartz) and later a search indexer each consume it independently. Deleted or newly hidden notes become tombstones. | 2 | Several independent consumers of one change feed. Compaction keeps the latest version of every note, so a new consumer can rebuild the whole vault state by reading from the beginning. |
 | **Registry movement.** `lore` publishes `RankChanged` when `rank` / `rank_prev` change, for "Hero moved to #2" notifications or a Discord webhook. | 2 (optional) | A new reaction to an existing fact, added without changing the publisher. |
 
@@ -260,15 +261,15 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 ---
 
 ## ADR-008 — Authentication and authorization
-**Status:** Accepted
+**Status:** Accepted (authorization: replaced by ADR-019)
 
 **Decision.**
 - Google OAuth 2.0 with `passport-google-oauth20`, implemented in `identity`. The browser goes to `/api/auth/google`. The gateway proxies the redirect and callback routes to `identity`'s HTTP port.
 - Callback: `https://<domain>/api/auth/google/callback` in production, `http://localhost:<port>/api/auth/google/callback` in development.
 - On success `identity` creates a server-side session and the gateway sets the session id in an `httpOnly`, `Secure`, `SameSite=Lax` cookie. No JWTs in the browser.
-- On each request the gateway calls `identity.ValidateSession` (cached in memory for about 30 s) and forwards `x-user-id` / `x-user-role` as gRPC metadata.
+- On each request the gateway calls `identity.ValidateSession` (cached in memory for about 30 s) and forwards `x-user-id` / `x-user-permissions` as gRPC metadata (ADR-019).
 - Same origin for the SPA and the API, so no CORS. CSRF: `SameSite=Lax` plus an `Origin` check on state-changing requests at the gateway.
-- Roles: `gm` (emails in `GM_EMAILS`) and `player`. A player edits only sheets assigned to them. The GM creates, assigns, and edits any sheet. `character` enforces this, not the gateway.
+- ~~Roles: `gm` (emails in `GM_EMAILS`) and `player`.~~ Replaced by ADR-019: namespaced permissions granted by admins, admins from `ADMIN_EMAILS`. A player still edits the sheets assigned to them (a relationship); anything beyond that needs a permission such as `character.sheet.update`. `character` enforces both, not the gateway.
 
 **Why.** Sessions are easy to revoke. Checking ownership in the service that owns the data means a bug in the gateway can't grant edit rights.
 
@@ -403,7 +404,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 ### Secrets
 
 - GitHub stores only what CI needs (`GITHUB_TOKEN` for GHCR). CI uses the fake OAuth provider, so it needs no Google credentials.
-- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `GM_EMAILS`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
+- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAILS`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
 - Each service receives only the variables and secrets it needs.
 
 ### Typed configuration: a shared catalogue, picked per service
@@ -504,6 +505,42 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
 
 ---
 
+## ADR-019 — Authorization: namespaced permissions, admins from config, relationships in the owning service
+**Status:** Accepted (replaces the roles part of ADR-008)
+
+**Context.** Sign-up is open to anyone with a Google account (ADR-008), so being signed in can't mean being trusted. ADR-008 had two fixed roles (`gm` from `GM_EMAILS`, otherwise `player`), with checks like "is the GM". The GM wants finer control: an admin grants specific powers to specific users, and more powers will come (campaigns, lore tools) without reworking every check. Google is the only sign-in method, so the first admin can't be created in the app.
+
+**Decision.**
+
+- **Two kinds of check, never mixed.**
+  - **Permissions** are powers a user holds everywhere: "may create sheets", "may update any sheet". They are granted to a user by an admin and stored in `identity`.
+  - **Relationships** are rights over one specific thing: "may edit *this* sheet because it is assigned to me". They need no permission. The service that owns the data decides them in a domain policy (`SheetPolicy.canUpdate(actor, sheet)`): it checks the relationship first, then falls back to the permission (`actor.can('character.sheet.update')`).
+- **Permission names: `<domain>.<resource>.<action>`**, lowercase, words in a segment joined by `-`.
+  - `domain` is the bounded context that enforces it, which is the owning service: `identity`, `character`, `activity`, later `lore`, `campaign`.
+  - `resource` is the aggregate in that domain, singular: `sheet`, `history`, `user`.
+  - `action` is a verb: `create`, `read`, `update`, `delete`, or a domain verb such as `assign`.
+  - A permission grants its action on **every** resource of that type (site-wide). Examples for phase 1, added by the specs that need them: `character.sheet.create`, `character.sheet.assign`, `character.sheet.update`, `character.sheet.delete`, `activity.history.read`.
+  - No wildcards in grants or checks. Each check names exactly one permission.
+- **Catalogue.** Every permission is declared once in a small shared package, `packages/permissions` (`@meridian/permissions`): its name, a one-line description, and the domain that enforces it. It exports a `Permission` string-literal type, so a misspelt name fails to compile. Every service, the gateway and the web app use it; `identity` refuses to grant a name that isn't in it. On the wire (gRPC, REST, metadata) a permission is its plain string. A permission is never renamed or removed while granted: deprecate it, migrate the grants in `identity`, then delete it. An OpenSpec change that adds a permission adds it to the `access-control` spec's catalogue requirement.
+- **Admins come from config.** `ADMIN_EMAILS` (comma-separated, compared case-insensitively against the Google-verified email at sign-in) is the only way to become an admin. An admin implicitly holds **every** permission in the catalogue, and can't be demoted or locked out in the app. Removing an email from `ADMIN_EMAILS` takes effect at that user's next session validation.
+- **Only admins grant and revoke.** Managing users and grants is admin-only and is **not** itself a permission, so nobody can grant themselves more. Grants are direct, user → permission (`identity` table `user_permission`: `user_id`, `permission`, `granted_by`, `granted_at`). Deny by default: no grant, no access.
+- **Roles are optional bundles, later.** If named sets of permissions become useful (e.g. "GM" = the four `character.sheet.*` permissions), they are added in `identity` as a way to grant several at once. Code never checks a role, so adding them changes no check.
+- **How permissions travel.**
+  - `identity.ValidateSession` returns the user's **effective** permissions (an admin gets the whole catalogue), so no other service knows what an admin is.
+  - The gateway caches them with the session (~30 s, ADR-008) and forwards `x-user-id` and `x-user-permissions` (comma-separated) as gRPC metadata on every call made for a user. It replaces `x-user-role`.
+  - Services build an `Actor` `{ userId, permissions }` with `can(permission)` from that metadata (`actorFromMetadata` in `service-kit`) and trust it, as they trust `x-user-id`: only the gateway can reach them (ADR-009 networks).
+  - `identity` reads grants and admin status from its own database when it changes them, not from metadata, so a just-revoked admin can't act during the cache window.
+  - A grant or revoke reaches the user's requests within about 30 s, without signing in again.
+- **Who enforces.** The service named by the permission's domain, in its use cases (`backend-architecture` §5). The gateway may refuse early with `@RequirePermission('…')`, but that is only a shortcut, never the real check. The web app gets the effective permissions from `GET /api/me` and uses them only to hide actions and gate routes (`<RequirePermission>`); it decides nothing.
+- **Errors.** A missing permission is `PERMISSION_DENIED` / HTTP 403 with code `PERMISSION_REQUIRED` and the permission's name in `detail`. A failed relationship check keeps its own domain code (`SHEET_NOT_ASSIGNED_TO_PLAYER`).
+- **Later: scoped grants.** When campaigns exist, a grant may gain a scope (`campaign:<id>`) and the check becomes `actor.can(permission, scope)`. Names and the catalogue don't change; the metadata format gets a versioned header when that happens.
+
+**Why.** Checks against named permissions survive new features and new ways of bundling them; checks against roles have to be rewritten each time the meaning of a role shifts. Naming by domain makes the owner of each rule obvious and fits one-service-per-domain. Admins from config solve the first-admin problem with Google-only sign-in, without a setup race or a shell command on the NAS. Keeping relationship checks in the owning service keeps ADR-008's rule that a gateway bug can't grant edit rights. A policy engine (OPA, Casbin, OpenFGA) was considered and is overkill for a handful of permissions; OpenFGA is worth revisiting when campaign relationships arrive.
+
+**Consequences.** `identity` owns users, sessions and grants. The `identity.user.v1` topic will carry `UserPermissionsChanged`, so `activity` can show who granted what. A user with no grants can sign in, read public lore, and edit sheets assigned to them; nothing else.
+
+---
+
 ## Phase 2 — Lore (Proposed)
 
 ### ADR-015 — Visibility (`hidden`) is enforced before anything is published
@@ -550,6 +587,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 9. **Alert channel.** Grafana alerts to Telegram or Discord (ADR-010).
 10. **Browser telemetry.** Add Grafana Faro for browser errors and page performance? It needs a public, rate-limited ingest route behind `edge`.
 11. ~~Image storage~~: decided in ADR-018.
+12. **Campaigns.** The GM may want several campaigns: GMs create campaigns and attach a vault, players join through an invitation link. Deferred until after the phase 1 MVP (leaning: a migration then moves existing sheets into one default campaign). It would bring scoped grants (ADR-019), a new data owner, and revisit the single-vault assumption of phase 2.
 
 ---
 
