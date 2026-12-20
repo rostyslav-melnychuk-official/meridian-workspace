@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+**/.turbo/
+packages/contracts/src/generated/
+# Docs, specs and skills are written by hand; Prettier would reflow their tables.
+**/*.md
+openspec/
