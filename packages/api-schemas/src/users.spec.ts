@@ -29,7 +29,9 @@ describe('MeResponseSchema permissions', () => {
   it('keeps unknown permission strings and defaults to none', () => {
     const me = { id: user.id, displayName: 'A', email: 'a@example.com' };
     expect(MeResponseSchema.parse(me).permissions).toEqual([]);
-    expect(MeResponseSchema.parse({ ...me, permissions: ['x.y.z'] }).permissions).toEqual(['x.y.z']);
+    expect(MeResponseSchema.parse({ ...me, permissions: ['x.y.z'] }).permissions).toEqual([
+      'x.y.z',
+    ]);
   });
 });
 

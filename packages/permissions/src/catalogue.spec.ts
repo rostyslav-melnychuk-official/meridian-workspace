@@ -31,9 +31,7 @@ describe('permission catalogue', () => {
       'character.sheet.delete',
       'activity.history.read',
     ]);
-    expect(ALL_PERMISSIONS.filter((p) => !isGrantable(p))).toEqual([
-      'identity.permission.manage',
-    ]);
+    expect(ALL_PERMISSIONS.filter((p) => !isGrantable(p))).toEqual(['identity.permission.manage']);
   });
 
   it('recognises only catalogue names', () => {
