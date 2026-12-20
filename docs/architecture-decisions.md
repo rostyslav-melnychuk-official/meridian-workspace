@@ -500,7 +500,6 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
    - 4 stats, each a plain integer (the paper sheet shows −1 to +4). English names to be confirmed.
    - Power reserve: works like a health bar, a scale from 0 (fresh, unhurt) to 5 (out of the fight: unconscious, or worse depending on the story). It changes during sessions, so it's a natural fit for the GM's live table view (question 3).
    - Plain text: origin, abilities, limitations; lists of plain text: signature moves, allies and enemies.
-11. **Image storage.** Portraits (phase 1) and vault media (phase 2) need storage that isn't the service's container. Options: an S3-compatible object store on the NAS behind a storage port (learning value, Kubernetes-ready), or Postgres `bytea` in `character` (simplest). Uploads are resized and stripped of EXIF metadata (GPS) before storing.
 2. **Sheet ↔ PC note link (phase 2).** Sheets need a stable link to their PC note even if renamed. Options: vault path (breaks on rename), a frontmatter `id` in the PC template, or the LiveSync document id. *Leaning:* frontmatter `id`. Phase 1 leaves a nullable `pcNoteId` on the sheet.
 3. **Live view scope.** Does the GM's live view show only sheet changes, or also things like dice rolls or HP during a session later?
 4. **Deploy trigger.** Manual pull on TrueNAS, or Watchtower limited to Meridian images (`--label-enable`). Later replaced by Argo CD on Kubernetes.
@@ -510,6 +509,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 8. **Schema registry.** Is `buf breaking` enough, or add Apicurio/Confluent Schema Registry for runtime schema checks?
 9. **Alert channel.** Grafana alerts to Telegram or Discord (ADR-010).
 10. **Browser telemetry.** Add Grafana Faro for browser errors and page performance? It needs a public, rate-limited ingest route behind `edge`.
+11. **Image storage.** Portraits (phase 1) and vault media (phase 2) need storage that isn't the service's container. Options: an S3-compatible object store on the NAS behind a storage port (learning value, Kubernetes-ready), or Postgres `bytea` in `character` (simplest). Uploads are resized and stripped of EXIF metadata (GPS) before storing.
 
 ---
 
