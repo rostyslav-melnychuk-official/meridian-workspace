@@ -12,29 +12,30 @@ Read `backend-architecture` first (especially §4, when a port is justified).
 ADR-014: a shared **env catalogue** in `@meridian/service-kit`, picked from **per service**. There is no global schema.
 
 ```ts
-// packages/service-kit/src/env/catalogue.ts — each shared variable defined once
-export const envVar = {
-  DATABASE_URL: z.url().meta({ description: 'Postgres URL for this service\'s own database', secret: true }),
-  KAFKA_BROKERS: z.string().meta({ description: 'Comma-separated host:port list', example: 'kafka:9092' }),
-  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info').meta({ description: 'pino level' }),
+// packages/service-kit/src/env/catalogue.ts — each shared variable defined once, with envVar()
+export const catalogue = {
+  DATABASE_URL: envVar(z.url(), { description: "Postgres URL of this service's own database", secret: true }),
+  KAFKA_BROKERS: envVar(z.string().min(1), { description: 'Comma-separated host:port list', example: 'kafka:9092' }),
   // …
 };
-export const kafkaEnv = { KAFKA_BROKERS: envVar.KAFKA_BROKERS, KAFKA_CLIENT_ID: envVar.KAFKA_CLIENT_ID };
-export const otelEnv = { OTEL_EXPORTER_OTLP_ENDPOINT: envVar.OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_SERVICE_NAME: envVar.OTEL_SERVICE_NAME };
-export const grpcClientEnv = (svc: 'identity' | 'character' | 'activity') => ({ /* `${SVC}_GRPC_URL` */ });
+// Groups: coreEnv + otelEnv (always included), databaseEnv, kafkaEnv, grpcServerEnv, grpcClientEnv('identity')
 
-// apps/character/src/config/env.ts — the service picks what it uses and adds its own
-export const characterEnv = defineServiceEnv({
-  ...databaseEnv, ...kafkaEnv, ...otelEnv, ...httpEnv, ...grpcClientEnv('identity'),
-  SHEET_HISTORY_LIMIT: z.coerce.number().int().positive().default(100).meta({ description: '…' }),
+// apps/character/src/config/env.ts — the service picks what it uses and adds its own.
+// Import from '@meridian/service-kit/env' (zod only): instrumentation.ts loads this file first.
+export const characterEnv = defineServiceEnv('character', {
+  ...databaseEnv, ...kafkaEnv, ...grpcServerEnv, ...grpcClientEnv('identity'),
+  SHEET_HISTORY_LIMIT: envVar(z.coerce.number().int().positive().default(100), { description: '…' }),
 });
 ```
 
-- `defineServiceEnv` returns the schema plus metadata. `service-kit` parses it once at startup; invalid or missing values stop the process with a clear message (fail fast).
-- Map the flat env to a typed, nested config provider (e.g. `CharacterConfig` with `cfg.database.url`, `cfg.grpc.identityUrl`). Inject it; **never read `process.env` anywhere else**.
+- Declare every variable with `envVar(schema, { description, secret?, example? })`. Chain `.default()` / `.optional()` on the schema **before** passing it in. `envVar` refuses a secret with a default.
+- `defineServiceEnv(name, shape)` always adds `coreEnv` (`NODE_ENV`, `LOG_LEVEL`, `HTTP_PORT`, `SHUTDOWN_TIMEOUT_MS`) and `otelEnv`. The name becomes the OpenTelemetry `service.name`.
+- `bootstrapService` and `startTelemetry` parse it once at startup; invalid or missing values print one fatal JSON line naming the variables (never their values) and exit with code 1.
+- Map the flat env to a typed, nested config provider in the root module (`AppModule.forRoot(env)` provides e.g. `CharacterConfig` with `cfg.database.url`, `cfg.grpc.identityUrl`). Inject it; **never read `process.env` anywhere else** (ESLint enforces it).
 - A variable used by two or more services goes in the catalogue; a variable only one service uses stays in that service's `env.ts`. Never copy a catalogue entry into a service with a different type.
-- Every variable has a `description`. Secrets are marked `secret: true`, have no default, and are redacted whenever config is logged or shown in an error. Secrets come only from env (TrueNAS app env now, Kubernetes Secrets later), never from images.
-- `infra/compose/.env.example` and `docs/env.md` are **generated** from the schemas (`pnpm env:generate`); never edit them by hand. Add the variable to the service's compose `environment:`; CI (`pnpm env:check`) fails if compose and the schema disagree or the generated files are stale. A service receives only the variables it needs.
+- Every variable has a `description`. Secrets are marked `secret: true`, have no default, and are redacted whenever config is logged (`redactEnv`) or shown in an error. Secrets come only from env (TrueNAS app env now, Kubernetes Secrets later), never from images.
+- `docs/env.md` and `infra/compose/.env.example` are **generated** (`pnpm env:generate`); never edit them by hand. CI runs `pnpm env:check`.
+- **Compose rules** (checked by `env:check`): a compose service named after an app sets every **required** variable under `environment:` (optional ones only when it overrides a default) and nothing its schema doesn't declare; no `env_file:`. Values the operator provides are written as `${NAME}` (e.g. `DATABASE_URL: ${IDENTITY_DATABASE_URL}`); `.env.example` lists exactly those, described by the schema variable they feed. A `${NAME}` used only by an infra container (e.g. `POSTGRES_PASSWORD`) is described in a top-level `x-meridian-env:` block of the compose file. A service receives only the variables it needs.
 
 ## Dynamic modules for swappable infrastructure
 

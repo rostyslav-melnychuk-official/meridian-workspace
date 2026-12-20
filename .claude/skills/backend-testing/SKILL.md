@@ -47,11 +47,11 @@ sheetRepositoryContract(async () => withPrisma(pg.getConnectionUri()));
 ## Conventions
 
 - Name tests that prove an OpenSpec scenario `<capability> › <scenario title>` (exactly as in `openspec/specs/<capability>/spec.md`), so searching a scenario finds its tests. Other tests are named by behaviour.
-- Runner: **Vitest**, configured with `defineUnitConfig()` / `defineIntegrationConfig()` from `@meridian/config/vitest`. Nest DI needs decorator metadata; the preset turns it on in Vite's own transform (oxc), so no SWC is needed.
+- Runner: **Vitest**, configured with `defineUnitConfig()` / `defineIntegrationConfig()` / `defineEntryPointConfig()` from `@meridian/config/vitest`. Entry-point tests build the app with `createServiceApp(env, loadEnv(env, {...}), { appModule })` and call it with `supertest`. Nest DI needs decorator metadata; the preset turns it on in Vite's own transform (oxc), so no SWC is needed.
 - Files: `*.spec.ts` next to the code for unit tests; `*.int-spec.ts` for Testcontainers tests; `test/*.e2e-spec.ts` for e2e. Turbo tasks: `test` (unit, fast, no Docker), `test:int` (Testcontainers), `test:e2e` (entry points in-process), `test:mutation` (Stryker).
 - Fakes live with tests (`application/ports/__fakes__/` or `test/fakes/`), never in production wiring.
 - Use builders/factories for domain objects (`aSheet().assignedTo(player).build()`), not large inline fixtures.
-- Time and ids are deterministic: inject `FixedClock` and a sequential `IdGenerator`. Never `Date.now()` or random ids in assertions.
+- Time and ids are deterministic: inject `FixedClock` and `SequentialIdGenerator` from `@meridian/service-kit/testing`. Never `Date.now()` or random ids in assertions.
 - One Testcontainers instance per test file (or global setup), a fresh database/schema per suite, migrations applied with `prisma migrate deploy`.
 
 ## Port contract suites
