@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package meridian.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Users, roles and sessions (ADR-002). Called by the gateway only.
+service IdentityService {
+  // Walking-skeleton check: reads a row from identity's own database, so one call proves the path
+  // gateway → identity → Postgres. Needs no actor. Errors: UNAVAILABLE or INTERNAL when the
+  // database can't be read.
+  rpc Ping(PingRequest) returns (PingResponse);
+}
+
+message PingRequest {}
+
+message PingResponse {
+  // Read from the database, so a response proves identity reached it.
+  string message = 1;
+  google.protobuf.Timestamp responded_at = 2;
+}

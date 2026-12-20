@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Shared Nest bootstrap: env catalogue and typed config, logging, OpenTelemetry, health, shutdown",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -12,6 +15,10 @@
     "./env": {
       "types": "./dist/env/index.d.ts",
       "default": "./dist/env/index.js"
+    },
+    "./grpc": {
+      "types": "./dist/grpc/index.d.ts",
+      "default": "./dist/grpc/index.js"
     },
     "./telemetry": {
       "types": "./dist/telemetry/index.d.ts",
@@ -58,15 +65,31 @@
     "zod": "catalog:"
   },
   "peerDependencies": {
+    "@grpc/grpc-js": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
+    "@nestjs/microservices": "catalog:",
+    "@nestjs/testing": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:"
   },
+  "peerDependenciesMeta": {
+    "@grpc/grpc-js": {
+      "optional": true
+    },
+    "@nestjs/microservices": {
+      "optional": true
+    },
+    "@nestjs/testing": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@grpc/grpc-js": "catalog:",
     "@meridian/config": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
+    "@nestjs/microservices": "catalog:",
     "@nestjs/platform-express": "catalog:",
     "@nestjs/testing": "catalog:",
     "@opentelemetry/context-async-hooks": "catalog:",

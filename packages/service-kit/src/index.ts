@@ -6,6 +6,7 @@ export {
   type ServiceAppOptions,
 } from './bootstrap/bootstrap-service.js';
 export { ServiceKitModule } from './bootstrap/service-kit.module.js';
+export { DomainError, type DomainErrorKind } from './errors/domain-error.js';
 export { ReadinessCheck } from './health/readiness-check.js';
 export type { ReadinessReport } from './health/health.service.js';
 export { Clock, SystemClock } from './time/clock.js';

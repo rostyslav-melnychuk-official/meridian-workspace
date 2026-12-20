@@ -1,8 +1,8 @@
 {
   "extends": "@meridian/config/tsconfig/node.json",
   "compilerOptions": {
-    "rootDir": "src/generated",
+    "rootDir": "src",
     "outDir": "dist"
   },
-  "include": ["src/generated"]
+  "include": ["src"]
 }

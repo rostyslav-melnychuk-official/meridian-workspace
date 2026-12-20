@@ -10,17 +10,41 @@ variables are in its `src/config/env.ts`. Secrets have no default and are never 
 
 | Variable | Required | Default | Secret | Used by | Description |
 |---|---|---|---|---|---|
-| `NODE_ENV` | no | `production` |  |  | Runtime mode. Fake providers are refused in production, so an unset value means production. |
-| `LOG_LEVEL` | no | `info` |  |  | Lowest pino log level written to stdout and OTLP. |
-| `HTTP_PORT` | no | `3000` |  |  | Port of the service HTTP server: /healthz and /readyz on every service, plus the REST API on gateway. |
-| `SHUTDOWN_TIMEOUT_MS` | no | `10000` |  |  | After SIGTERM, how long in-flight work may take before the process is stopped. |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | yes |  |  |  | OTLP/HTTP endpoint for traces, logs and metrics: the collector in production, otel-lgtm locally. |
-| `OTEL_SDK_DISABLED` | no | `false` |  |  | Turns OpenTelemetry off, e.g. to run a service without a collector. |
-| `DATABASE_URL` | yes |  | yes |  | Postgres URL of this service's own database and role (ADR-007). |
+| `NODE_ENV` | no | `production` |  | gateway, identity | Runtime mode. Fake providers are refused in production, so an unset value means production. |
+| `LOG_LEVEL` | no | `info` |  | gateway, identity | Lowest pino log level written to stdout and OTLP. |
+| `HTTP_PORT` | no | `3000` |  | gateway, identity | Port of the service HTTP server: /healthz and /readyz on every service, plus the REST API on gateway. |
+| `SHUTDOWN_TIMEOUT_MS` | no | `10000` |  | gateway, identity | After SIGTERM, how long in-flight work may take before the process is stopped. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | yes |  |  | gateway, identity | OTLP/HTTP endpoint for traces, logs and metrics: the collector in production, otel-lgtm locally. |
+| `OTEL_SDK_DISABLED` | no | `false` |  | gateway, identity | Turns OpenTelemetry off, e.g. to run a service without a collector. |
+| `DATABASE_URL` | yes |  | yes | identity | Postgres URL of this service's own database and role (ADR-007). |
 | `KAFKA_BROKERS` | yes |  |  |  | Comma-separated Kafka bootstrap servers (host:port). |
-| `GRPC_PORT` | no | `50051` |  |  | Port this service serves gRPC on. |
-| `GRPC_DEADLINE_MS` | no | `2000` |  |  | Deadline for each outgoing gRPC call (ADR-004). |
+| `GRPC_PORT` | no | `50051` |  | identity | Port this service serves gRPC on. |
+| `GRPC_DEADLINE_MS` | no | `2000` |  | gateway | Deadline for each outgoing gRPC call (ADR-004). |
 
 gRPC clients add `<SERVICE>_GRPC_URL` for each service they call (`grpcClientEnv`).
 
-No service declares its environment yet.
+## gateway
+
+| Variable | Required | Default | Secret | Description |
+|---|---|---|---|---|
+| `NODE_ENV` | no | `production` |  | Runtime mode. Fake providers are refused in production, so an unset value means production. |
+| `LOG_LEVEL` | no | `info` |  | Lowest pino log level written to stdout and OTLP. |
+| `SHUTDOWN_TIMEOUT_MS` | no | `10000` |  | After SIGTERM, how long in-flight work may take before the process is stopped. |
+| `HTTP_PORT` | no | `3000` |  | Port of the service HTTP server: /healthz and /readyz on every service, plus the REST API on gateway. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | yes |  |  | OTLP/HTTP endpoint for traces, logs and metrics: the collector in production, otel-lgtm locally. |
+| `OTEL_SDK_DISABLED` | no | `false` |  | Turns OpenTelemetry off, e.g. to run a service without a collector. |
+| `IDENTITY_GRPC_URL` | yes |  |  | host:port of the identity gRPC server. |
+| `GRPC_DEADLINE_MS` | no | `2000` |  | Deadline for each outgoing gRPC call (ADR-004). |
+
+## identity
+
+| Variable | Required | Default | Secret | Description |
+|---|---|---|---|---|
+| `NODE_ENV` | no | `production` |  | Runtime mode. Fake providers are refused in production, so an unset value means production. |
+| `LOG_LEVEL` | no | `info` |  | Lowest pino log level written to stdout and OTLP. |
+| `SHUTDOWN_TIMEOUT_MS` | no | `10000` |  | After SIGTERM, how long in-flight work may take before the process is stopped. |
+| `HTTP_PORT` | no | `3000` |  | Port of the service HTTP server: /healthz and /readyz on every service, plus the REST API on gateway. |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | yes |  |  | OTLP/HTTP endpoint for traces, logs and metrics: the collector in production, otel-lgtm locally. |
+| `OTEL_SDK_DISABLED` | no | `false` |  | Turns OpenTelemetry off, e.g. to run a service without a collector. |
+| `DATABASE_URL` | yes |  | yes | Postgres URL of this service's own database and role (ADR-007). |
+| `GRPC_PORT` | no | `50051` |  | Port this service serves gRPC on. |

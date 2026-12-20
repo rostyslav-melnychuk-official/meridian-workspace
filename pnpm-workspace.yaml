@@ -7,9 +7,15 @@ catalog:
   '@bufbuild/buf': 1.76.0
   '@bufbuild/protobuf': 2.17.0
   '@eslint/js': 10.0.1
+  '@grpc/grpc-js': 1.14.7
+  '@grpc/proto-loader': 0.8.1
+  '@nestjs-cls/transactional': 4.0.4
+  '@nestjs-cls/transactional-adapter-prisma': 2.0.4
   '@nestjs/common': 12.7.3
   '@nestjs/core': 12.7.3
+  '@nestjs/microservices': 12.7.3
   '@nestjs/platform-express': 12.7.3
+  '@nestjs/swagger': 12.1.3
   '@nestjs/testing': 12.7.3
   '@opentelemetry/api': 1.10.0
   '@opentelemetry/context-async-hooks': 3.2.0
@@ -31,6 +37,10 @@ catalog:
   '@opentelemetry/sdk-node': 0.303.0
   '@opentelemetry/sdk-trace': 3.2.0
   '@opentelemetry/semantic-conventions': 1.45.0
+  '@playwright/test': 1.66.1
+  '@prisma/adapter-pg': 7.10.1
+  '@prisma/client': 7.10.1
+  '@testcontainers/postgresql': 12.2.3
   '@types/express': 5.0.6
   '@types/node': 24.19.5
   '@types/supertest': 7.2.1
@@ -40,10 +50,13 @@ catalog:
   # Must match the version @opentelemetry/instrumentation uses: instrumentations register their
   # hooks on it, and the kit starts its loader (telemetry/start-telemetry.ts).
   import-in-the-middle: 3.7.2
+  nestjs-cls: 7.1.0
   nestjs-pino: 5.3.2
+  nestjs-zod: 5.6.0
   pino: 10.4.0
   pino-http: 11.0.0
   prettier: 3.10.3
+  prisma: 7.10.1
   # Must be the major @grpc/proto-loader uses: ts-proto registers its Timestamp→Date wrapper on it.
   protobufjs: 7.6.6
   reflect-metadata: 0.2.2
@@ -68,3 +81,18 @@ allowBuilds:
   '@bufbuild/buf': false
   esbuild: false
   protobufjs: false
+  # Prisma: the preinstall only checks the Node version; the engines' postinstall would download the
+  # schema engine, which the CLI also fetches on first use (migrate dev, migrate deploy).
+  '@prisma/engines': false
+  prisma: false
+  # Optional native speed-ups of ssh2 (via Testcontainers' Docker client), not needed.
+  cpu-features: false
+  ssh2: false
+  # Install-time usage analytics of swagger-ui-dist (via @nestjs/swagger).
+  '@scarf/scarf': false
+
+# nestjs-zod 5.6 declares Nest 11 peers; it works on Nest 12 (gateway tests cover validation,
+# serialization and the OpenAPI document). Drop when it declares Nest 12.
+overrides:
+  'nestjs-zod>@nestjs/common:peer': '^12.0.0'
+  'nestjs-zod>@nestjs/swagger:peer': '^12.0.0'

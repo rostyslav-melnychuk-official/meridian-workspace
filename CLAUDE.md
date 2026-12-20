@@ -18,7 +18,9 @@ Node 24 (`nvm use`) and pnpm 12 (`packageManager` in `package.json`). Run from t
 
 - `pnpm install`: install everything (dependency build scripts are off; see `allowBuilds` in `pnpm-workspace.yaml`).
 - `pnpm turbo run lint typecheck test test:e2e build`: what CI runs. Add `--affected` to run only what changed against `main`; add `--filter <package>` for one package.
-- `test` is unit tests (`*.spec.ts`), `test:e2e` boots a service in-process (`test/*.e2e-spec.ts`), `pnpm test:int` runs Testcontainers tests (needs Docker). System tests against the compose stack are `pnpm --filter e2e test`.
+- `test` is unit tests (`*.spec.ts`), `test:e2e` boots a service in-process (`test/*.e2e-spec.ts`), `pnpm test:int` runs Testcontainers tests (needs Docker). System tests against the compose stack are `pnpm test:system` (Playwright in `apps/e2e`; start the stack first).
+- `pnpm stack …` is `docker compose -f infra/compose/compose.dev.yml …`: `pnpm stack up -d` for Postgres, Kafka and otel-lgtm (Grafana on http://localhost:3001); `--profile full up -d --build` adds every service; `--profile e2e up -d --build --wait` is what `apps/e2e` and CI run against (edge on http://localhost:8080). Host ports can be overridden in `infra/compose/.env`.
+- A service's Prisma CLI: `pnpm --filter @meridian/identity prisma migrate dev --name <change>` with `DATABASE_URL` set to its dev database (`postgresql://identity:identity@localhost:5432/identity`).
 - `pnpm env:generate` / `pnpm env:check`: regenerate or verify `docs/env.md` and `infra/compose/.env.example` from the services' env schemas.
 - `pnpm generate`: regenerate `packages/contracts` from `proto/` (Turbo also runs it before builds).
 - `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`: proto checks (breaking compares with `main`).
@@ -58,7 +60,8 @@ packages/
   vault/         (phase 2) vault parsing and isPublished()
   config/        shared tsconfig / eslint / prettier
 openspec/        specs and changes (spec-driven development)
-infra/compose/   docker-compose files, Caddyfile, generated .env.example
+infra/compose/   docker-compose files, Caddyfile, Postgres init script, generated .env.example
+infra/docker/    node-service.Dockerfile: one image per Node service (turbo prune, pnpm deploy)
 infra/observability/  OTel Collector, Loki, Tempo, Prometheus configs; Grafana provisioning
 docs/            architecture decisions (ADRs) and other docs for people; see docs/README.md
 ```

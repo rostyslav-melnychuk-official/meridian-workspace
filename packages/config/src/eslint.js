@@ -50,3 +50,68 @@ export function base({ tsconfigRootDir }) {
     prettier,
   );
 }
+
+/** Libraries only infrastructure (and presentation, for transport types) may import. */
+const INFRASTRUCTURE_LIBRARIES = [
+  '@prisma/*',
+  '**/generated/prisma/**',
+  '@grpc/*',
+  '@nestjs/microservices',
+  'nestjs-cls',
+  '@nestjs-cls/*',
+  '@confluentinc/*',
+  '@meridian/contracts',
+  '@meridian/contracts/*',
+];
+
+/**
+ * Layer rules for a NestJS service (backend-architecture §2): domain/ is plain TypeScript, and
+ * application/ reaches the outside world only through its ports. Add after `base(...)`.
+ */
+export function backendLayers() {
+  return defineConfig(
+    {
+      files: ['src/modules/*/domain/**/*.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@nestjs/*', ...INFRASTRUCTURE_LIBRARIES],
+                message:
+                  'domain/ is plain TypeScript: no frameworks, SDKs or proto types (backend-architecture §2).',
+              },
+              {
+                group: ['**/application/**', '**/infrastructure/**', '**/presentation/**'],
+                message: 'domain/ imports only its own domain (backend-architecture §2).',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/modules/*/application/**/*.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: INFRASTRUCTURE_LIBRARIES,
+                message:
+                  'application/ reaches the outside world only through ports (backend-architecture §2).',
+              },
+              {
+                group: ['**/infrastructure/**', '**/presentation/**'],
+                message:
+                  'application/ never imports infrastructure/ or presentation/ (backend-architecture §2).',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  );
+}
