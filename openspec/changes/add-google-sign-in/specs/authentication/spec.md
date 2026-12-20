@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets anyone with a Google account create a Meridian account and sign in, keeps them signed in with a server-side session, and lets them sign out.
+Lets anyone with a Google account sign in to Meridian, keeps a record of them in Meridian's own database, keeps them signed in with a server-side session, and lets them sign out.
 
 ## ADDED Requirements
 
@@ -22,15 +22,15 @@ The system SHALL let a visitor sign in with a Google account whose email Google 
 - **THEN** they return to the sign-in screen signed out, with a message that sign-in was cancelled
 
 ### Requirement: Open registration
-The first successful sign-in with a Google account SHALL create a Meridian account for it with the role `player` (unless the account is an admin, see `user-roles`). No invitation or approval SHALL be required to create an account. A later sign-in with the same Google account SHALL use the same Meridian account, even if its email changed at Google, and SHALL refresh its display name, email and avatar from Google.
+The first successful sign-in with a Google account SHALL create a Meridian account for it, holding the Google account id, email, display name and avatar. No invitation or approval SHALL be required to create an account. A later sign-in with the same Google account SHALL use the same Meridian account, even if its email changed at Google, and SHALL refresh its display name, email and avatar from Google.
 
-#### Scenario: First sign-in creates a player account
+#### Scenario: First sign-in creates an account
 - **WHEN** a Google account that has never signed in before signs in
-- **THEN** a Meridian account is created with Google's display name, email and avatar, and the role `player`
+- **THEN** a Meridian account is created with Google's display name, email and avatar
 
 #### Scenario: Returning user keeps their account
 - **WHEN** a user who signed in before signs in again after changing their name at Google
-- **THEN** they get the same account (same id and role) with the new display name
+- **THEN** they get the same account (same id) with the new display name
 
 ### Requirement: Session cookie
 A successful sign-in SHALL create a server-side session and set it in a cookie that scripts cannot read (`HttpOnly`), that is sent only on same-site navigations and requests (`SameSite=Lax`), and that is `Secure` outside local development. The browser SHALL hold no other credential (no tokens in storage or headers).
@@ -58,8 +58,8 @@ A session SHALL stay valid for 30 days after its last use, so a player who comes
 A signed-out visitor who opens a page that needs sign-in SHALL be sent to the sign-in screen and, after signing in, returned to the page they asked for. Only paths inside the app SHALL be accepted as the return target; anything else SHALL fall back to the start page.
 
 #### Scenario: Deep link survives sign-in
-- **WHEN** a signed-out visitor opens `/admin/users` and then signs in
-- **THEN** they land on `/admin/users` after signing in
+- **WHEN** a signed-out visitor opens `/account` and then signs in
+- **THEN** they land on `/account` after signing in
 
 #### Scenario: Foreign return target is ignored
 - **WHEN** a sign-in is started with a return target of `https://evil.example/` or `//evil.example/`
@@ -77,11 +77,15 @@ A sign-in callback SHALL be accepted only in the same browser that started that 
 - **THEN** no session is created and the sign-in screen asks the visitor to try again
 
 ### Requirement: Current user
-`GET /api/me` SHALL return the signed-in user's id, display name, email, avatar URL (when Google has one) and role. Without a valid session it SHALL return 401, which the web app treats as "signed out", not as an error.
+`GET /api/me` SHALL return the signed-in user's id, display name, email and avatar URL (when Google has one). The Account page SHALL show the same details and needs sign-in. Without a valid session it SHALL return 401, which the web app treats as "signed out", not as an error.
 
 #### Scenario: Signed-in user reads their profile
-- **WHEN** a signed-in player requests `GET /api/me`
-- **THEN** the response is 200 with their id, display name, email, avatar URL and role `player`
+- **WHEN** a signed-in user requests `GET /api/me`
+- **THEN** the response is 200 with their id, display name, email and avatar URL
+
+#### Scenario: Signed-in user opens the Account page
+- **WHEN** a signed-in user opens `/account`
+- **THEN** the page shows their display name, email and avatar
 
 #### Scenario: Signed-out visitor sees the sign-in option
 - **WHEN** a signed-out visitor opens the app
