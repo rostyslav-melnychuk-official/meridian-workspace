@@ -1,0 +1,6 @@
+services:
+  sample:
+    environment:
+      DATABASE_URL: ${SAMPLE_DATABASE_URL}
+      SAMPLE_TOKEN: ${SAMPLE_TOKEN}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
