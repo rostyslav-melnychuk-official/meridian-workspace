@@ -34,6 +34,7 @@ Vite dev (`pnpm --filter @meridian/web dev`, http://localhost:5173) works with e
 
 ## Troubleshooting
 
+- Still signed in as `Player1` with no Google screen: the stack didn't get `OAUTH_PROVIDER=google`. Compose reads `.env` only from `infra/compose/` (next to `compose.dev.yml`) of the checkout you run `pnpm stack` from, not from the repo root or another worktree. Check with `docker inspect meridian-identity-1 --format '{{range .Config.Env}}{{println .}}{{end}}' | grep OAUTH_PROVIDER`.
 - `redirect_uri_mismatch`: the redirect URI in the Console must match `OAUTH_REDIRECT_URL` exactly (scheme, host, port, path).
 - `access_denied` / "app not verified" for a player: add them as a test user, or publish the app.
 - identity does not start: its log lists the missing variable (`GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are required when `OAUTH_PROVIDER=google`).
