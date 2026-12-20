@@ -7,13 +7,14 @@ description: System end-to-end tests for Meridian in apps/e2e with Playwright, a
 
 ADR-017. These tests prove the whole system works together: browser → `edge` → `gateway` → gRPC services → outbox → Kafka → `activity` → SSE. Rules are tested lower down (`backend-testing`, `frontend-testing`); here, test flows and wiring.
 
-> The workspace is not scaffolded yet. Paths below describe the target shape. When the real code differs, follow the code and update this skill.
+> `apps/e2e` exists with the `@smoke` walking-skeleton test (`tests/system/ping.api.spec.ts`). `fixtures/` and the phase 1 flows below are the target shape. When the real code differs, follow the code and update this skill.
 
 ## Layout
 
 ```
 apps/e2e/
-  playwright.config.ts        projects, baseURL, reporters, retries
+  playwright.config.ts        projects, baseURL (E2E_BASE_URL, default http://localhost:8080), reporters, retries
+  global-setup.ts             fails fast with the start command when edge isn't reachable
   fixtures/
     auth.ts                   signIn(page | request, 'gm' | 'player1' | 'player2') via the fake OAuth provider
     api.ts                    typed helpers over the public REST API (createSheet, assignSheet…), using @meridian/api-schemas
@@ -26,7 +27,7 @@ apps/e2e/
 
 ## The stack
 
-- `docker compose --profile e2e up --wait` from `infra/compose`: the production images plus Postgres and Kafka, with `identity` running the **fake OAuth provider** (`backend-infra-adapter`; refused when `NODE_ENV=production`). Observability is not needed.
+- `pnpm stack --profile e2e up -d --build --wait` from the repo root (`infra/compose/compose.dev.yml`): the service images built from the checkout plus Postgres, Kafka and otel-lgtm, with `identity` running the **fake OAuth provider** once it exists (`backend-infra-adapter`; refused when `NODE_ENV=production`). Traces of a test run are in Grafana on http://localhost:3001.
 - Tests talk only to `edge` (`baseURL`, e.g. `http://localhost:8080`), like a real browser. Never call services, Postgres or Kafka directly.
 - Test users (`gm`, `player1`, `player2`) are created on first sign-in through the fake provider. `GM_EMAILS` in the e2e env makes `gm` the GM.
 
@@ -47,7 +48,7 @@ apps/e2e/
 | `desktop` | Chromium, 1280 px | GM screens: creating and assigning sheets, history |
 | `api` | no browser | `*.api.spec.ts` |
 
-Tag a test with the projects it belongs to; don't run every test on every device.
+Files decide the project: `*.api.spec.ts` run only in `api`; other specs run in `phone` and `desktop` (narrow with `test.skip(({ isMobile }) => …)` when a flow belongs to one device). Don't run every test on every device. Browsers are installed only when the first browser test lands: `pnpm --filter @meridian/e2e exec playwright install --with-deps webkit chromium` (also add it to the CI job).
 
 ## What to cover
 
@@ -57,8 +58,8 @@ Tag a test with the projects it belongs to; don't run every test on every device
 
 ## Running
 
-- Locally: `pnpm --filter e2e test` (starts the stack if it isn't up), `pnpm --filter e2e test --grep @smoke`, `pnpm --filter e2e test --ui` to debug.
-- CI (ADR-012): every PR builds the images, starts the stack and runs the suite; nightly runs it on `main`. On failure the HTML report and traces are uploaded as artifacts (`trace: 'retain-on-failure'`). `retries: 2` in CI only; a test that needs retries locally is flaky and gets fixed.
+- Locally: start the stack, then `pnpm test:system` (`playwright test` in `apps/e2e`), `pnpm test:system --grep @smoke`, `pnpm test:system --ui` to debug. The script is `test:system`, not `test`, so `turbo run test` never needs the stack.
+- CI (ADR-012, job `e2e` in `.github/workflows/ci.yml`): every PR builds the images with `docker buildx bake` (layer cache in the Actions cache), starts the stack and runs the suite; nightly runs it on `main` (issue #8). On failure the HTML report, traces and the containers' logs are uploaded as artifacts (`trace: 'retain-on-failure'`). `retries: 2` in CI only; a test that needs retries locally is flaky and gets fixed. A new service image needs its bake target and cache `--set` lines added to that job.
 - If the suite gets slow, shard it across jobs (`--shard=1/3`).
 
 ## Naming

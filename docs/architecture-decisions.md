@@ -113,7 +113,7 @@ infra/
 
 **Why.** One lockfile and one toolchain for many services. Contracts in `proto/` are shared by every service without publishing packages. Turborepo only rebuilds and retests what a change affects.
 
-**Consequences.** Dockerfiles build from the repo root with `turbo prune <app> --docker`, so each image contains only the packages that service needs.
+**Consequences.** Every Node service builds from one Dockerfile at the repo root, `infra/docker/node-service.Dockerfile` (`--build-arg APP=<service>`): `turbo prune @meridian/<app> --docker` keeps only the packages the service needs, then `pnpm deploy --prod` copies the app with its production dependencies into a slim `node:24` runtime stage that runs as `node`. Workspace packages a service depends on list `"files": ["dist"]`, which is what `pnpm deploy` copies.
 
 ---
 
@@ -158,7 +158,7 @@ infra/
 **Decision.**
 - All `.proto` files live in `proto/`, versioned by package: `meridian.identity.v1`, `meridian.character.v1`, `meridian.activity.v1`, and `meridian.events.v1` for Kafka event payloads.
 - **Buf** manages them: `buf lint` (style rules) and `buf breaking --against main` (no breaking changes) run in CI.
-- Code generation with `buf generate` + `ts-proto` (`nestJs=true`) into `packages/contracts`. Generated code is not committed; Turborepo runs generation before builds.
+- Code generation with `buf generate` + `ts-proto` (`nestJs=true`) into `packages/contracts`. Generated code is not committed; Turborepo runs generation before builds. Nest's gRPC transport loads `.proto` files at runtime, so `packages/contracts` also ships a copy of `proto/` and exports `protoFile()` / `protoRoot` to find it.
 - Generated proto types are transport types. Domain code never imports them: gRPC controllers (presentation) and event publishers (infrastructure) map between proto messages and domain types.
 - gRPC is used for **requests that need an answer now**: the gateway reading or updating a sheet, validating a session, fetching history.
 - Every call has a deadline (default 2 s). Errors use gRPC status codes (`NOT_FOUND`, `PERMISSION_DENIED`, `INVALID_ARGUMENT`), which the gateway maps to HTTP status codes in one place.
@@ -238,6 +238,8 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 **Decision.**
 - One Postgres 18 container. Each service has **its own database and its own role** (`identity`, `character`, `activity`, later `lore`). A service's role can't connect to another service's database.
 - Each service has its own Prisma schema and migrations in its app folder. A one-shot `<service>-migrate` compose service runs `prisma migrate deploy` before that service starts.
+- **Prisma 7:** the `prisma-client` generator writes the client into the service (`src/generated/prisma`, not committed) and the service connects through the `@prisma/adapter-pg` driver adapter, so queries are plain node-postgres calls that the OpenTelemetry pg instrumentation traces. The CLI reads its database URL from `prisma.config.ts`; the running service gets it from its typed env.
+- **Roles:** `infra/compose/postgres/init-databases.sh` creates each service's database and role on first start of an empty volume (`MERIDIAN_DATABASES`, `<SERVICE>_DB_PASSWORD`). Every role owns its database, and `CONNECT` is revoked from `PUBLIC` on every database, so a role can't open another service's database.
 - Prisma is used only in infrastructure (repository adapters). Prisma models never leave the adapter; it maps them to domain objects.
 - Transactions: use cases call a `TransactionRunner` port. Its adapter uses `@nestjs-cls/transactional` with the Prisma adapter, so repositories and the outbox join the open transaction through AsyncLocalStorage without passing a client around.
 - No cross-database joins. A service gets other services' data by gRPC call or by keeping a local copy from events (ADR-005).
@@ -302,6 +304,10 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 - **Volumes (TrueNAS datasets):** `pgdata`, `kafka-data`, `tempo-data`, `loki-data`, `prometheus-data`, `grafana-data`. Phase 2 adds `vault`, `wiki-site`, `media`.
 - **Resource limits** (`mem_limit`, `cpus`) on every service, so Kafka, the observability stack or a runaway Node process can't starve the NAS.
 - **Local development:** `infra/compose/compose.dev.yml` runs Postgres, Kafka, kafka-ui and `grafana/otel-lgtm` (Grafana, Tempo, Loki, Prometheus and a collector in one container, fine for development, not for production). Services run with hot reload on the host, or all in Docker with `--profile full`. `--profile observability` runs the production observability stack locally instead, for work on collector configs, dashboards and alerts.
+  - Profiles: none (infrastructure and otel-lgtm), `full` (plus every service, `*-migrate` jobs and `edge`, built from the checkout), `e2e` (the same services, what `apps/e2e` and CI run against; later it also selects the fake OAuth provider), `tools` (kafka-ui). `pnpm stack …` wraps `docker compose -f infra/compose/compose.dev.yml …`.
+  - It uses fixed development credentials, written in the file. Production (`compose.yml`) reads every secret as `${VAR}` from the TrueNAS app env.
+  - Host ports (edge 8080, Grafana 3001, Postgres 5432, Kafka 9094, kafka-ui 8081) can be overridden in `infra/compose/.env`, for machines where another project holds them.
+  - Until the web app exists (issue #5), `edge` is the stock Caddy image with `infra/compose/Caddyfile` mounted. It starts each request's trace (`tracing` directive), so one trace covers edge → gateway → services → Postgres.
 
 ---
 
@@ -364,7 +370,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
   - `turbo lint typecheck test build`, limited to affected packages. Includes the Storybook story tests of `packages/ui`.
   - Env checks: generated env docs are up to date and compose matches each service's env schema (ADR-014).
   - `turbo test:int`: Testcontainers integration tests per service (real Postgres and Kafka).
-  - System e2e: build the images, start the compose stack, run `apps/e2e` (Playwright). The HTML report and traces are uploaded as artifacts when it fails.
+  - System e2e: build the images, start the compose stack, run `apps/e2e` (Playwright). The HTML report and traces are uploaded as artifacts when it fails. Images are built with `docker buildx bake` from the compose file, with layers cached in the Actions cache per image (`type=gha`), then `docker compose --profile e2e up --wait`.
   - Phase 2: the hidden-content leak test on a fixture vault (ADR-015).
 - **Scheduled (nightly or weekly):** the full e2e suite on `main`, and mutation testing (ADR-017).
 - **Not in CI:** visual regression screenshots of the UI kit run locally only (ADR-017).

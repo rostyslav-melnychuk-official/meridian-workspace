@@ -47,12 +47,13 @@ sheetRepositoryContract(async () => withPrisma(pg.getConnectionUri()));
 ## Conventions
 
 - Name tests that prove an OpenSpec scenario `<capability> › <scenario title>` (exactly as in `openspec/specs/<capability>/spec.md`), so searching a scenario finds its tests. Other tests are named by behaviour.
-- Runner: **Vitest**, configured with `defineUnitConfig()` / `defineIntegrationConfig()` / `defineEntryPointConfig()` from `@meridian/config/vitest`. Entry-point tests build the app with `createServiceApp(env, loadEnv(env, {...}), { appModule })` and call it with `supertest`. Nest DI needs decorator metadata; the preset turns it on in Vite's own transform (oxc), so no SWC is needed.
+- Runner: **Vitest**, configured with `defineUnitConfig()` / `defineIntegrationConfig()` / `defineEntryPointConfig()` from `@meridian/config/vitest` (`vitest.config.js`, `vitest.int.config.js`, `vitest.e2e.config.js` per service). Nest DI needs decorator metadata; the preset turns it on in Vite's own transform (oxc), so no SWC is needed.
+- Entry-point tests build the app as production does with `createTestServiceApp(env, loadEnv(env, {...}), { appModule, configure, override: (m) => m.overrideProvider(Port).useValue(fake) })` from `@meridian/service-kit/testing`. The gateway calls it with `supertest`; a gRPC service connects its microservice with its own `grpc-options.ts` and is called through a Nest gRPC client (`apps/identity/test/identity.e2e-spec.ts`).
 - Files: `*.spec.ts` next to the code for unit tests; `*.int-spec.ts` for Testcontainers tests; `test/*.e2e-spec.ts` for e2e. Turbo tasks: `test` (unit, fast, no Docker), `test:int` (Testcontainers), `test:e2e` (entry points in-process), `test:mutation` (Stryker).
 - Fakes live with tests (`application/ports/__fakes__/` or `test/fakes/`), never in production wiring.
 - Use builders/factories for domain objects (`aSheet().assignedTo(player).build()`), not large inline fixtures.
 - Time and ids are deterministic: inject `FixedClock` and `SequentialIdGenerator` from `@meridian/service-kit/testing`. Never `Date.now()` or random ids in assertions.
-- One Testcontainers instance per test file (or global setup), a fresh database/schema per suite, migrations applied with `prisma migrate deploy`.
+- One Testcontainers instance per test file (or global setup), a fresh database/schema per suite, migrations applied with `prisma migrate deploy`. `test/support/postgres.ts` in a service does this (`startTestDatabase()` runs the real Prisma CLI, as the migrate job does); the integration test then builds a small Nest testing module with `DatabaseModule.forRoot({ url })` and the adapter, and runs the port's contract suite against it.
 
 ## Port contract suites
 

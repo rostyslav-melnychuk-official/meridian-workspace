@@ -1,0 +1,24 @@
+// identity's own database (ADR-007, backend-persistence). The URL comes from prisma.config.ts.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  // Compiled by tsc (nodenext), which needs .js in relative imports.
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Walking skeleton only: one row the Ping RPC reads, so a ping proves identity reaches its
+/// database. Dropped when the first real table (users) arrives.
+model Ping {
+  id        Int      @id
+  message   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("ping")
+}
