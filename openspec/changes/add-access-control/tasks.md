@@ -52,7 +52,7 @@
 
 ## 9. Integration check
 
-- [ ] 9.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`; sign in as `admin` at http://localhost:8080 on a 360 px viewport and on desktop, grant and revoke for `player1`, and find the grant's trace (edge → gateway → identity → Postgres) in Grafana with no email in span attributes or logs.
+- [x] 9.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`; sign in as `admin` at http://localhost:8080 on a 360 px viewport and on desktop, grant and revoke for `player1`, and find the grant's trace (edge → gateway → identity → Postgres) in Grafana with no email in span attributes or logs.
 
 ## Workflow follow-up
 
