@@ -1,0 +1,38 @@
+{
+  "name": "@meridian/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared tsconfig, ESLint, Prettier and Vitest presets",
+  "exports": {
+    "./tsconfig/*.json": "./tsconfig/*.json",
+    "./eslint": "./src/eslint.js",
+    "./prettier": "./src/prettier.js",
+    "./vitest": "./src/vitest.js"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@eslint/js": "catalog:",
+    "eslint-config-prettier": "catalog:",
+    "globals": "catalog:",
+    "typescript-eslint": "catalog:"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "prettier": "catalog:",
+    "reflect-metadata": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

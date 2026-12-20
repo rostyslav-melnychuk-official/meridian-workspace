@@ -1,0 +1,15 @@
+# TypeScript for @meridian/contracts. Run via `pnpm generate` (Turbo), which runs
+# `buf generate` from packages/contracts, so `out` is relative to that package.
+version: v2
+clean: true
+plugins:
+  - local: protoc-gen-ts_proto
+    out: src/generated
+    opt:
+      - nestJs=true
+      - addGrpcMetadata=true
+      - outputEncodeMethods=true
+      - useDate=true
+      - esModuleInterop=true
+      - importSuffix=.js
+      - env=node
