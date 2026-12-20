@@ -79,6 +79,8 @@ Rules:
 | Google sign-in | `OAuthProvider` (identity) | Google OAuth 2.0, fake provider for local/e2e | `identity` |
 | Other services | e.g. `PlayerDirectory`, `SessionValidator` | gRPC client, in-memory | the calling service |
 | Persistence | `<Aggregate>Repository` | Prisma, in-memory | the owning service |
+| Portrait images | `PortraitStorage` (ADR-018) | Postgres blob table, in-memory; S3 later | `character` |
+| Image processing | `ImageProcessor` | `sharp`, pass-through fake | `character` |
 
 **Shared vs service-local:** put an adapter in `packages/service-kit` (or `messaging`) only when at least two services need the same port with the same meaning. Otherwise keep it in the service. Shared packages must not know any service's domain.
 
