@@ -3,6 +3,7 @@ import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 /**
@@ -49,6 +50,52 @@ export function base({ tsconfigRootDir }) {
     },
     prettier,
   );
+}
+
+/**
+ * React code that runs in the browser (packages/ui, apps/web): browser globals and the Rules of
+ * Hooks. Add after `base(...)`.
+ */
+export function react() {
+  return defineConfig({
+    files: ['**/*.ts', '**/*.tsx'],
+    extends: [reactHooks.configs.flat.recommended],
+    languageOptions: { globals: globals.browser },
+  });
+}
+
+/**
+ * The UI kit knows nothing about the app (frontend-ui-kit, ADR-006): texts arrive as strings, and
+ * forms, server state and routing belong to apps/web. Add after `react()`.
+ */
+export function uiKit() {
+  return defineConfig({
+    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'react-intl',
+                'react-hook-form',
+                '@tanstack/*',
+                'react-router',
+                'react-router-*',
+              ],
+              message:
+                'The UI kit takes texts and data as props; i18n, forms, queries and routing live in apps/web (frontend-ui-kit).',
+            },
+            {
+              group: ['**/apps/**', '@meridian/web', '@meridian/web/*', '@meridian/api-schemas'],
+              message: 'The UI kit imports nothing from the app or its API (frontend-ui-kit).',
+            },
+          ],
+        },
+      ],
+    },
+  });
 }
 
 /** Libraries only infrastructure (and presentation, for transport types) may import. */

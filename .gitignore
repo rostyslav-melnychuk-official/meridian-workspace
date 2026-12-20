@@ -24,3 +24,6 @@ playwright-report/
 
 # The GM's Obsidian vault mirror is never committed
 vault
+
+# Storybook build and the UI kit visual test output (packages/ui)
+storybook-static/

@@ -1,0 +1,215 @@
+/*
+ * @meridian/ui theme: the punk-zine comic look as Tailwind v4 tokens (frontend-ui-kit).
+ *
+ * Import after Tailwind, and let Tailwind scan the kit's sources:
+ *   @import 'tailwindcss';
+ *   @import '@meridian/ui/theme.css';
+ *   @source '<path to>/packages/ui/src';
+ *
+ * Fonts are self-hosted from @fontsource (no font CDN) and cover Ukrainian (ґ є і ї ʼ).
+ * The texture data URIs are hand-made SVGs: one torn edge, one brush stroke, one paint square and
+ * one spatter tile, reused everywhere.
+ */
+@import '@fontsource-variable/sofia-sans-extra-condensed/wght.css';
+@import '@fontsource-variable/sofia-sans-extra-condensed/wght-italic.css';
+@import '@fontsource-variable/rubik/wght.css';
+@import '@fontsource-variable/caveat/wght.css';
+
+@theme {
+  /* Only the kit's palette exists, so a raw `bg-red-500` doesn't compile to anything. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+
+  /* Surfaces */
+  --color-page: #0c0c0c; /* the black, spattered page behind everything */
+  --color-paper: #f3e5d8; /* warm cream: cards and main content */
+  --color-paper-aged: #d5d0b4; /* khaki: text panels (origin, abilities, lists) */
+  --color-photo: #ffffff; /* portrait frames and inputs */
+
+  /* Ink */
+  --color-ink: #0c0c0c;
+  --color-ink-muted: #4a443d; /* hints and secondary text: 7.8:1 on paper, 6.2:1 on paper-aged */
+  --color-rule: #8f8a74; /* notebook rules on lined inputs (decoration only) */
+
+  /* Accents, each with an AA text-on colour */
+  --color-hero-red: #cb3b30;
+  --color-on-hero-red: #ffffff; /* 5.0:1 */
+  --color-hero-red-ink: #a52a22; /* red text on paper (errors): 5.8:1 on paper, 4.6:1 on paper-aged */
+  --color-hero-blue: #2d62a2;
+  --color-on-hero-blue: #ffffff; /* 6.2:1 */
+  --color-hero-yellow: #cf9f37;
+  --color-on-hero-yellow: #0c0c0c; /* 8.1:1 */
+
+  /* Type: display (condensed, heavy, slanted), body (readable sans), hand (flavour lines only) */
+  --font-*: initial;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+  --font-body: 'Rubik Variable', system-ui, sans-serif;
+  --font-hand: 'Caveat Variable', cursive;
+  --default-font-family: var(--font-body);
+
+  /*
+   * Hard offset shadow with no blur; pressed buttons move into it (translate-1 = 4px). Ink on
+   * paper; `surface-page` turns it cream through --pop-color, so it still shows on black.
+   */
+  --shadow-*: initial;
+  --shadow-pop-sm: 2px 2px 0 var(--pop-color, var(--color-ink));
+  --shadow-pop: 4px 4px 0 var(--pop-color, var(--color-ink));
+  --shadow-pop-lg: 6px 6px 0 var(--pop-color, var(--color-ink));
+  --drop-shadow-pop: 4px 4px 0 var(--pop-color, var(--color-ink));
+
+  /* Radii: cut paper has (almost) no rounding. */
+  --radius-*: initial;
+  --radius-scrap: 2px;
+  --radius-dot: 9999px;
+
+  /* Spacing and sizes */
+  --spacing-touch: 2.75rem; /* 44px: the smallest touch target */
+  --spacing-rule: 2rem; /* line height of lined inputs */
+  --container-phone: 22.5rem; /* 360px: the design width of a phone */
+
+  /* Motion: short and punchy; components use it behind `motion-safe:` */
+  --animate-stamp: stamp 160ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  --animate-wobble: wobble 200ms ease-in-out;
+  --animate-pulse: pulse 1.6s ease-in-out infinite;
+
+  @keyframes stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.12) rotate(-2deg);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes wobble {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    33% {
+      transform: rotate(-1.5deg);
+    }
+    66% {
+      transform: rotate(1deg);
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --focus-ring: var(--color-ink);
+  }
+  body {
+    font-size: 1rem;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Long Ukrainian words must not overflow a 360px phone. */
+  :lang(uk) {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * Surfaces
+ */
+
+/*
+ * The black spattered page. Text never sits on it directly (only banners and tags made for it).
+ * Paper laid on it (Panel, Dialog) brings back ink shadows with `pop-ink`.
+ */
+@utility surface-page {
+  --focus-ring: var(--color-hero-yellow);
+  --pop-color: var(--color-paper);
+  color: var(--color-paper);
+  background-color: var(--color-page);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160' width='160' height='160'%3E%3Cg fill='%23f3e5d8' fill-opacity='0.14'%3E%3Ccircle cx='60' cy='151' r='1'/%3E%3Ccircle cx='94' cy='154' r='3.4'/%3E%3Ccircle cx='160' cy='148' r='0.8'/%3E%3Ccircle cx='155' cy='3' r='3.4'/%3E%3Ccircle cx='66' cy='141' r='1.2'/%3E%3Ccircle cx='49' cy='120' r='3.4'/%3E%3Ccircle cx='101' cy='38' r='1.2'/%3E%3Ccircle cx='38' cy='133' r='2.6'/%3E%3Ccircle cx='3' cy='16' r='1'/%3E%3Ccircle cx='151' cy='10' r='1.5'/%3E%3Ccircle cx='7' cy='68' r='3.4'/%3E%3Ccircle cx='152' cy='99' r='2.6'/%3E%3Ccircle cx='101' cy='147' r='3.4'/%3E%3Ccircle cx='34' cy='93' r='0.8'/%3E%3Ccircle cx='9' cy='34' r='3.4'/%3E%3Ccircle cx='55' cy='66' r='2.6'/%3E%3Ccircle cx='160' cy='77' r='2.6'/%3E%3Ccircle cx='129' cy='98' r='2'/%3E%3Ccircle cx='136' cy='149' r='2.6'/%3E%3Ccircle cx='149' cy='59' r='2'/%3E%3Ccircle cx='7' cy='71' r='1'/%3E%3Ccircle cx='83' cy='138' r='0.8'/%3E%3Ccircle cx='54' cy='146' r='1.5'/%3E%3Ccircle cx='72' cy='31' r='0.8'/%3E%3Ccircle cx='123' cy='123' r='0.8'/%3E%3Ccircle cx='88' cy='17' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 10rem 10rem;
+}
+
+@utility pop-ink {
+  --pop-color: var(--color-ink);
+  --focus-ring: var(--color-ink);
+}
+
+/*
+ * Focus: a thick outline, ink on paper and mustard on the black page.
+ */
+@utility focus-ring {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/*
+ * Textures. Decorative only: never behind body text or inputs, always `aria-hidden` elements.
+ */
+@utility halftone {
+  background-image: radial-gradient(var(--color-ink) 30%, transparent 32%);
+  background-size: 0.5rem 0.5rem;
+}
+
+/* Red→blue halftone that fades out, like the sheet's corners. */
+@utility halftone-pop {
+  background-image: linear-gradient(135deg, var(--color-hero-red), var(--color-hero-blue));
+  mask-image:
+    radial-gradient(#000 34%, transparent 38%), linear-gradient(135deg, #000 10%, transparent 90%);
+  mask-size:
+    0.5rem 0.5rem,
+    100% 100%;
+  mask-composite: intersect;
+}
+
+@utility spatter {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160' width='160' height='160'%3E%3Cg fill='%230c0c0c' fill-opacity='0.22'%3E%3Ccircle cx='60' cy='151' r='1'/%3E%3Ccircle cx='94' cy='154' r='3.4'/%3E%3Ccircle cx='160' cy='148' r='0.8'/%3E%3Ccircle cx='155' cy='3' r='3.4'/%3E%3Ccircle cx='66' cy='141' r='1.2'/%3E%3Ccircle cx='49' cy='120' r='3.4'/%3E%3Ccircle cx='101' cy='38' r='1.2'/%3E%3Ccircle cx='38' cy='133' r='2.6'/%3E%3Ccircle cx='3' cy='16' r='1'/%3E%3Ccircle cx='151' cy='10' r='1.5'/%3E%3Ccircle cx='7' cy='68' r='3.4'/%3E%3Ccircle cx='152' cy='99' r='2.6'/%3E%3Ccircle cx='101' cy='147' r='3.4'/%3E%3Ccircle cx='34' cy='93' r='0.8'/%3E%3Ccircle cx='9' cy='34' r='3.4'/%3E%3Ccircle cx='55' cy='66' r='2.6'/%3E%3Ccircle cx='160' cy='77' r='2.6'/%3E%3Ccircle cx='129' cy='98' r='2'/%3E%3Ccircle cx='136' cy='149' r='2.6'/%3E%3Ccircle cx='149' cy='59' r='2'/%3E%3Ccircle cx='7' cy='71' r='1'/%3E%3Ccircle cx='83' cy='138' r='0.8'/%3E%3Ccircle cx='54' cy='146' r='1.5'/%3E%3Ccircle cx='72' cy='31' r='0.8'/%3E%3Ccircle cx='123' cy='123' r='0.8'/%3E%3Ccircle cx='88' cy='17' r='2.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 10rem 10rem;
+}
+
+/* Ragged top and bottom edges; the middle stays opaque, so content keeps its padding clear of them. */
+@utility torn-edge {
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M0 10 L0 4 L5 2 L11 0 L14 1 L19 0 L26 3 L29 1 L35 7 L38 3 L41 7 L44 1 L48 0 L55 7 L58 3 L61 2 L66 7 L70 1 L77 5 L84 2 L87 3 L92 1 L99 1 L106 0 L113 3 L119 7 L120 4 L120 10Z'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath transform='matrix%281 0 0 -1 0 10%29' d='M0 10 L0 4 L5 2 L11 0 L14 1 L19 0 L26 3 L29 1 L35 7 L38 3 L41 7 L44 1 L48 0 L55 7 L58 3 L61 2 L66 7 L70 1 L77 5 L84 2 L87 3 L92 1 L99 1 L106 0 L113 3 L119 7 L120 4 L120 10Z'/%3E%3C/svg%3E"),
+    linear-gradient(#000, #000);
+  mask-position:
+    top left,
+    bottom left,
+    center;
+  mask-size:
+    7.5rem 0.625rem,
+    7.5rem 0.625rem,
+    100% calc(100% - 1.25rem);
+  mask-repeat: repeat-x, repeat-x, no-repeat;
+}
+
+/* Brush-stroke shape for banners (stretched to fit). */
+@utility brush-stroke {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 7 L12 8 L24 7 L36 7 L48 8 L60 9 L72 3 L84 2 L96 8 L108 7 L120 9 L132 2 L144 1 L156 7 L168 4 L180 2 L192 1 L200 6 L192 10 L200 20 L194 30 L193 40 L198 50 L196 51 L184 60 L172 52 L160 59 L148 60 L136 60 L124 57 L112 57 L100 51 L88 60 L76 53 L64 55 L52 53 L40 51 L28 57 L16 52 L4 57 L10 54 L4 44 L7 34 L0 24 L10 14 L1 4Z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+
+/* Paint-stroke square for number markers. */
+@utility paint-square {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M4 4 L10 5 L20 0 L30 7 L40 3 L50 0 L60 2 L70 1 L80 5 L90 7 L100 5 L97 12 L94 23 L99 34 L97 45 L100 56 L97 67 L94 78 L96 89 L92 98 L82 94 L72 98 L62 99 L52 98 L42 93 L32 98 L22 98 L12 100 L2 100 L3 92 L3 81 L2 70 L2 59 L4 48 L5 37 L3 26 L3 15 L2 4Z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+
+/* Notebook rules; the text's line height matches them. `local` keeps them in place while typing. */
+@utility lined {
+  line-height: var(--spacing-rule);
+  background-image: linear-gradient(
+    transparent calc(var(--spacing-rule) - 1px),
+    var(--color-rule) calc(var(--spacing-rule) - 1px)
+  );
+  background-size: 100% var(--spacing-rule);
+  background-attachment: local;
+}

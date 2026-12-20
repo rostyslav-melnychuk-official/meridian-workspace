@@ -1,0 +1,9 @@
+{
+  "extends": "@meridian/config/tsconfig/react.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", ".storybook/*.ts", ".storybook/*.tsx", "visual", "*.ts", "*.js"]
+}

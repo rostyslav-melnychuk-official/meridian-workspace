@@ -14,14 +14,19 @@ packages/ui/
   src/
     components/button.tsx (+ button.stories.tsx)   one file per component, stories next to it
     lib/cn.ts                                       cn() and small helpers used only by the kit
-    theme.css                                       Tailwind v4 @theme tokens, fonts, halftone utilities
+    theme.css                                       Tailwind v4 @theme tokens, fonts, texture utilities
     index.ts                                        public exports
     docs/tokens.mdx                                 Storybook page documenting the tokens
-  .storybook/                                       Storybook (Vite builder), imports theme.css
-  visual/                                           Playwright visual tests + committed baselines
+  .storybook/                                       Storybook (Vite builder): main.ts, preview.tsx,
+                                                    storybook.css (what an app's CSS does), decorators.tsx
+  visual/                                           Playwright visual tests, run.sh, baselines in __screenshots__/
+  vitest.config.ts                                  story tests (Storybook Vitest addon, Chromium)
   components.json                                   shadcn CLI config (monorepo mode)
   package.json                                      name @meridian/ui; exports TS source (no build step)
 ```
+
+- **Inside the kit**, import with the package's subpath imports: `#components/button`, `#lib/cn` (`imports` in `package.json`). Stories import their component relatively (`./button`).
+- **Commands:** `pnpm --filter @meridian/ui storybook` (http://localhost:6006), `… test` (story tests; run `pnpm --filter @meridian/ui exec playwright install chromium` once), `… test:visual` / `test:visual:update` (needs Docker).
 
 - **Just-in-time package:** `exports` point at `src/*.ts(x)`; Vite in `apps/web` and Storybook compile it. No `dist/`, no separate build.
 - `apps/web` imports components from `@meridian/ui` and the styles with `@import "@meridian/ui/theme.css";` plus `@source "../../../packages/ui/src";` in its main CSS, so Tailwind generates the kit's classes.
@@ -51,13 +56,17 @@ packages/ui/
 | **Pop shadow** | Hard offset shadow with no blur (e.g. 4 px 4 px 0 ink) on cards and buttons. Pressed buttons move into their shadow. |
 | **Halftone & grunge** | Halftone dots (ink, and a red→blue fade) and spatter as decorative background utilities on the page and headers. **Never behind body text or inputs.** |
 | **Doodles** | Stars, lightning bolts, scribbled X, crown, tape strips, safety pins: decorative SVG accents with `aria-hidden`. Use a few per screen, never inside controls. |
-| **Type** | Three roles, all with **full Ukrainian coverage** (not just Russian Cyrillic: check `ґ Ґ є Є і І ї Ї ʼ` before adopting a font). **Display:** condensed, uppercase, brush or grunge feel, for titles, banners, stat names and big numbers. **Body:** a highly readable sans for inputs and long text. **Hand:** a handwritten italic for short flavour lines only (e.g. the reserve track captions). Self-host all fonts (no third-party font CDN). |
+| **Type** | Three roles, all with **full Ukrainian coverage** (not just Russian Cyrillic: check `ґ Ґ є Є і І ї Ї ʼ` in the font files before adopting a font). **Display** (`font-display`): Sofia Sans Extra Condensed, heavy, uppercase and italic, for titles, banners, tags, stat names and big numbers. **Body** (`font-body`, the default): Rubik, for inputs and long text. **Hand** (`font-hand`): Caveat, for short flavour lines only (e.g. the reserve track captions). Self-hosted from `@fontsource-variable/*` packages, imported by `theme.css` (no third-party font CDN). No condensed brush face covers Ukrainian, so the brush feel comes from the `brush-stroke` / `paint-square` shapes behind display text. |
 | **Rotation** | Small tilts (±1–2°) on tags, stickers, banners and the portrait frame give the collage feel. Never rotate inputs, body text or anything a finger has to hit precisely. |
 | **Motion** | Short, punchy (≤ 200 ms): stamp-in, slight wobble. Respect `prefers-reduced-motion`. |
 
-Keep the style in tokens and UI kit components, so feature UI composes `<Panel tone="paper-aged" edge="torn">`, `<LabelTag>`, `<Banner>`, `<NumberMarker>` and inherits the look.
+Keep the style in tokens and UI kit components, so feature UI composes `<Panel tone="paper-aged" edge="torn">`, `<LabelTag>`, `<Banner>`, `<NumberMarker>`, `<Doodle shape="star">` and inherits the look.
 
 **One theme:** dark page, light paper cards. Text always sits on paper, never directly on the black page, except banners and tags designed for it.
+
+**Surfaces in CSS:** `surface-page` is the black spattered page. Inside it the pop shadow turns cream and the focus ring mustard (through the `--pop-color` and `--focus-ring` variables), so buttons stay visible on black. Paper laid on the page (Panel, Dialog, toasts) adds `pop-ink` to switch both back to ink. Tailwind's default palette, fonts, shadows and radii are switched off in `@theme`, so only kit tokens compile.
+
+**Texture utilities** (`theme.css`): `halftone`, `halftone-pop`, `spatter`, `torn-edge` (mask; torn panels take their shadow from a `drop-shadow-pop` wrapper because a mask cuts a box shadow away), `brush-stroke`, `paint-square`, `lined`, `focus-ring`. They are hand-made SVG data URIs, one shape each, reused everywhere.
 
 **Phone performance:** textures are small tiled assets or CSS, not full-page images. Masks and blend modes are checked on a mid-range phone; if a texture costs smoothness, drop the texture, not the layout.
 
@@ -87,10 +96,10 @@ Keep the style in tokens and UI kit components, so feature UI composes `<Panel t
 ## Adding a component
 
 1. Generic? (Could another app use it?) → UI kit. Domain-specific → the feature's `ui/` in `apps/web`.
-2. Start from the shadcn component if one exists (`pnpm --filter @meridian/ui dlx shadcn@latest add <name>`), then restyle with tokens.
+2. Start from the shadcn component if one exists (`pnpm --filter @meridian/ui dlx shadcn@latest add <name>`), then restyle with tokens. The CLI writes the `cn` import as `from "cn"` (it mishandles the `#lib/cn` alias): change it to `#lib/cn`. Replace any hard-coded English text (shadcn's "Close", sonner's "Notifications") with a required `string` prop.
 3. Add variants with `cva`, not boolean props per style.
 4. Export it from `src/index.ts`.
-5. Write stories: one per variant and meaningful state (default, disabled, invalid, loading, long Ukrainian text, 360 px). Add a `play` function for behaviour (keyboard, open/close). Story tests run axe on every story (`frontend-testing`).
+5. Write stories: one per variant and meaningful state (default, disabled, invalid, loading, long Ukrainian text, 360 px). Use the decorators in `.storybook/decorators.tsx` (`phone`, `onPage`, `longUkrainian`). Add a `play` function for behaviour (keyboard, open/close). Story tests run axe on every story (`frontend-testing`). The screenshot is taken after `play` finishes, so a story that should show an open dialog must not close it in `play`.
 6. Run the visual tests locally (`pnpm --filter @meridian/ui test:visual`). New component or intended change → update baselines (`test:visual:update`) and commit the PNGs with the change.
 
 ## Checklist
