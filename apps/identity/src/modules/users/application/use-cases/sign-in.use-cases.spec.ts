@@ -1,52 +1,19 @@
-import { FixedClock, SequentialIdGenerator } from '@meridian/service-kit/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GoogleProfile } from '../../domain/google-profile.js';
-import {
-  InMemoryIdentityData,
-  InMemorySessionRepository,
-  InMemorySignInStore,
-  InMemoryUserRepository,
-} from '../ports/__fakes__/in-memory-identity.store.js';
-import { SequentialTokenGenerator } from '../ports/__fakes__/sequential-token.generator.js';
-import { StubOAuthProvider } from '../ports/__fakes__/stub-oauth.provider.js';
-import { CompleteSignInUseCase } from './complete-sign-in.use-case.js';
-import { SignOutUseCase } from './sign-out.use-case.js';
-import { StartSignInUseCase } from './start-sign-in.use-case.js';
-import { ValidateSessionUseCase } from './validate-session.use-case.js';
+import { champion, useCaseKit } from './__testing__/use-case-kit.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const MINUTE = 60 * 1000;
 
-const champion: GoogleProfile = {
-  subject: 'google-1',
-  email: 'champion@example.com',
-  emailVerified: true,
-  displayName: 'Чемпіон',
-  avatarUrl: 'https://lh3.googleusercontent.com/a/photo',
-};
-
 function setup() {
-  const data = new InMemoryIdentityData();
-  const users = new InMemoryUserRepository(data);
-  const sessions = new InMemorySessionRepository(data);
-  const signIns = new InMemorySignInStore(data);
-  const provider = new StubOAuthProvider();
-  const tokens = new SequentialTokenGenerator();
-  const ids = new SequentialIdGenerator();
-  const clock = new FixedClock('2026-12-20T10:00:00.000Z');
-  const start = new StartSignInUseCase(signIns, provider, tokens, clock);
-  const complete = new CompleteSignInUseCase(signIns, users, provider, tokens, ids, clock);
-  const validate = new ValidateSessionUseCase(sessions, users, tokens, clock);
-  const signOut = new SignOutUseCase(sessions, tokens);
-
+  const kit = useCaseKit();
   /** A whole sign-in with the profile registered under `code`. */
   async function signIn(profile: GoogleProfile = champion, code = 'code-1', returnTo = '/') {
-    provider.profiles.set(code, profile);
-    const { state } = await start.execute({ returnTo });
-    return complete.execute({ state, code });
+    kit.provider.profiles.set(code, profile);
+    const { state } = await kit.start.execute({ returnTo });
+    return kit.complete.execute({ state, code });
   }
-
-  return { data, sessions, provider, clock, start, complete, validate, signOut, signIn };
+  return { ...kit, complete: kit.complete, signIn };
 }
 
 describe('sign-in use cases', () => {

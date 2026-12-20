@@ -1,3 +1,4 @@
+import type { PermissionGrant } from '../../domain/permission-grant.js';
 import type { Session } from '../../domain/session.js';
 import type { SignInAttempt } from '../../domain/sign-in-attempt.js';
 import type { User } from '../../domain/user.js';
@@ -13,8 +14,14 @@ export abstract class SignInStore {
   abstract deleteExpiredAttempts(now: Date): Promise<void>;
 
   /**
-   * Saves the signed-in user (created or refreshed) and their new session, and forgets the user's
-   * expired sessions, all or nothing.
+   * Saves the signed-in user (created or refreshed), their new session and `grants` (admin setup;
+   * pairs that exist are kept as they were), and forgets the user's expired sessions, all or
+   * nothing.
    */
-  abstract completeSignIn(user: User, session: Session, now: Date): Promise<void>;
+  abstract completeSignIn(
+    user: User,
+    session: Session,
+    now: Date,
+    grants?: readonly PermissionGrant[],
+  ): Promise<void>;
 }

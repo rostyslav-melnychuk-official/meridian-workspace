@@ -555,6 +555,9 @@ importers:
       '@meridian/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@meridian/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
@@ -634,6 +637,9 @@ importers:
       '@meridian/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@meridian/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit

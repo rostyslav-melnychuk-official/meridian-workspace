@@ -20,6 +20,7 @@
     "@grpc/proto-loader": "catalog:",
     "@meridian/api-schemas": "workspace:*",
     "@meridian/contracts": "workspace:*",
+    "@meridian/permissions": "workspace:*",
     "@meridian/service-kit": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/core": "catalog:",
