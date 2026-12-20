@@ -9,3 +9,4 @@ apps/*/src/generated/
 # Docs, specs and skills are written by hand; Prettier would reflow their tables.
 **/*.md
 openspec/
+**/storybook-static/

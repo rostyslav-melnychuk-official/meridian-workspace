@@ -58,6 +58,9 @@ jobs:
           key: turbo-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
+      - name: Chromium for the UI kit story tests
+        # Storybook stories run as tests in a real headless browser (ADR-017, packages/ui).
+        run: pnpm --filter @meridian/ui exec playwright install --with-deps --only-shell chromium
       - run: pnpm format:check
       - name: turbo lint typecheck test test:e2e build
         # PRs run only packages affected by the change; main runs everything (mostly cache hits).

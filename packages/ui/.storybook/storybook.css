@@ -1,0 +1,4 @@
+/* What an app's main stylesheet does with the kit (frontend-ui-kit). */
+@import 'tailwindcss';
+@import '../src/theme.css';
+@source '../src';
