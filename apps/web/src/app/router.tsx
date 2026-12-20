@@ -1,7 +1,9 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { adminRoutes } from '../features/admin/routes';
 import { accountRoutes, authRoutes } from '../features/auth/routes';
 import { homeRoutes } from '../features/home/routes';
 import { NotFoundPage } from './NotFoundPage';
+import { RequirePermission } from './RequirePermission';
 import { RequireSession } from './RequireSession';
 import { RootLayout } from './RootLayout';
 import { RouteErrorPage } from './RouteErrorPage';
@@ -18,6 +20,11 @@ export const routes: RouteObject[] = [
       ...authRoutes,
       // Everything that needs sign-in (frontend-architecture §6).
       { element: <RequireSession />, children: [...accountRoutes] },
+      // Everything that needs a permission (ADR-019).
+      {
+        element: <RequirePermission permission="identity.permission.manage" />,
+        children: [...adminRoutes],
+      },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

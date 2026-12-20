@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`AccountDetails > authentication › Signed-in user opens the Account page 1`] = `
+exports[`AccountDetails > access-control › User sees their permissions on the Account page 1`] = `
 <div>
   <div
     class="flex flex-col gap-6"
@@ -17,13 +17,13 @@ exports[`AccountDetails > authentication › Signed-in user opens the Account pa
     </h1>
     <section
       aria-busy="false"
-      aria-labelledby="_r_1_"
+      aria-labelledby="_r_4_"
       class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
       data-slot="panel"
     >
       <h2
         class="mb-5"
-        id="_r_1_"
+        id="_r_4_"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
@@ -84,6 +84,143 @@ exports[`AccountDetails > authentication › Signed-in user opens the Account pa
         class="mt-5 text-sm text-ink-muted"
       >
         Your name, email and picture come from your Google account and update each time you sign in.
+      </p>
+    </section>
+    <section
+      aria-labelledby="_r_5_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <h2
+        class="mb-4"
+        id="_r_5_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          What you can do
+        </span>
+      </h2>
+      <ul
+        class="list-inside list-disc space-y-1"
+      >
+        <li>
+          Create character sheets
+        </li>
+        <li>
+          Delete sheets
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+`;
+
+exports[`AccountDetails > authentication › Signed-in user opens the Account page 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Account
+    </h1>
+    <section
+      aria-busy="false"
+      aria-labelledby="_r_2_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <h2
+        class="mb-5"
+        id="_r_2_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          Your details
+        </span>
+      </h2>
+      <div
+        class="flex flex-col gap-5 sm:flex-row sm:items-center"
+      >
+        <span
+          aria-label="Чемпіон Сили"
+          class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-24 border-3 shadow-pop -rotate-2"
+          data-slot="avatar"
+          lang="uk"
+          role="img"
+        >
+          <span
+            aria-hidden="true"
+            class="text-5xl flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+            data-slot="avatar-fallback"
+          >
+            ЧС
+          </span>
+        </span>
+        <dl
+          class="min-w-0 flex-1 space-y-3"
+        >
+          <div>
+            <dt
+              class="font-display text-sm font-extrabold tracking-wider text-ink-muted uppercase italic"
+            >
+              Name
+            </dt>
+            <dd
+              class="text-xl font-medium wrap-anywhere"
+              lang="uk"
+            >
+              Чемпіон Сили
+            </dd>
+          </div>
+          <div>
+            <dt
+              class="font-display text-sm font-extrabold tracking-wider text-ink-muted uppercase italic"
+            >
+              Email
+            </dt>
+            <dd
+              class="wrap-anywhere"
+            >
+              champion@example.com
+            </dd>
+          </div>
+        </dl>
+      </div>
+      <p
+        class="mt-5 text-sm text-ink-muted"
+      >
+        Your name, email and picture come from your Google account and update each time you sign in.
+      </p>
+    </section>
+    <section
+      aria-labelledby="_r_3_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <h2
+        class="mb-4"
+        id="_r_3_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          What you can do
+        </span>
+      </h2>
+      <p>
+        No special permissions yet. The GM can grant them.
       </p>
     </section>
   </div>

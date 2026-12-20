@@ -9,6 +9,7 @@ const base: AccountMenuProps = {
   user: null,
   signInHref: '/sign-in?returnTo=%2Fheroes',
   accountHref: '/account',
+  usersHref: null,
   isSigningOut: false,
   onSignOut: vi.fn(),
 };
@@ -53,6 +54,19 @@ describe('AccountMenu', () => {
       '/account',
     );
     expect(screen.getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
+    // access-control › Non-admin cannot open the Users screen: no link to it.
+    expect(screen.queryByRole('menuitem', { name: 'Users' })).not.toBeInTheDocument();
+  });
+
+  it('links to the Users screen for a user who manages permissions', async () => {
+    renderUi(<AccountMenu {...base} user={champion} usersHref="/admin/users" />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Чемпіон Сили' }));
+
+    expect(await screen.findByRole('menuitem', { name: 'Users' })).toHaveAttribute(
+      'href',
+      '/admin/users',
+    );
   });
 
   it('authentication › User signs out', async () => {

@@ -23,6 +23,8 @@ export interface AccountMenuProps {
   user: AccountMenuUser | null;
   signInHref: string;
   accountHref: string;
+  /** The Users screen, for holders of `identity.permission.manage`; null hides the item. */
+  usersHref: string | null;
   isSigningOut: boolean;
   onSignOut: () => void;
 }
@@ -33,6 +35,7 @@ export function AccountMenu({
   user,
   signInHref,
   accountHref,
+  usersHref,
   isSigningOut,
   onSignOut,
 }: AccountMenuProps) {
@@ -78,6 +81,13 @@ export function AccountMenu({
             <FormattedMessage id="auth.menu.account" />
           </Link>
         </DropdownMenuItem>
+        {usersHref && (
+          <DropdownMenuItem asChild>
+            <Link to={usersHref}>
+              <FormattedMessage id="auth.menu.users" />
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={onSignOut}>
           <FormattedMessage id="auth.menu.signOut" />
         </DropdownMenuItem>

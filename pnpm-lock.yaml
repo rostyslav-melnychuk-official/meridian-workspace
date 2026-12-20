@@ -716,6 +716,9 @@ importers:
       '@meridian/api-schemas':
         specifier: workspace:*
         version: link:../../packages/api-schemas
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@meridian/ui':
         specifier: workspace:*
         version: link:../../packages/ui

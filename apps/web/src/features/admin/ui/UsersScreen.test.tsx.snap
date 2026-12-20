@@ -1,0 +1,461 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`UsersScreen > lists users with a checkbox per permission 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Users
+    </h1>
+    <p
+      class="max-w-prose"
+    >
+      Tick a box to give someone that permission; untick it to take it away. They get the change within half a minute, without signing in again.
+    </p>
+    <ul
+      class="grid gap-5 lg:grid-cols-2"
+    >
+      <li>
+        <article
+          aria-labelledby="_r_0_-name"
+          class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop h-full"
+          data-slot="panel"
+        >
+          <div
+            class="mb-4 flex items-center gap-3"
+          >
+            <span
+              aria-hidden="true"
+              class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-12 border-3 shadow-pop-sm"
+              data-slot="avatar"
+              lang="uk"
+            >
+              <span
+                aria-hidden="true"
+                class="text-2xl flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+                data-slot="avatar-fallback"
+              >
+                ЧС
+              </span>
+            </span>
+            <div
+              class="min-w-0 flex-1"
+            >
+              <h2
+                class="text-lg font-medium wrap-anywhere"
+                id="_r_0_-name"
+                lang="uk"
+              >
+                Чемпіон Сили
+              </h2>
+              <p
+                class="text-sm text-ink-muted wrap-anywhere"
+              >
+                champion@example.com
+              </p>
+            </div>
+            <span
+              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red rotate-2"
+              data-slot="badge"
+            >
+              Admin
+            </span>
+          </div>
+          <fieldset>
+            <legend
+              class="mb-2"
+            >
+              <span
+                class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+                data-slot="label-tag"
+              >
+                Permissions
+              </span>
+              <span
+                class="sr-only"
+              >
+                of Чемпіон Сили
+              </span>
+            </legend>
+            <ul
+              class="space-y-3"
+            >
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="true"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="checked"
+                  id="_r_0_-character.sheet.create"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                >
+                  <span
+                    class="grid place-content-center motion-safe:animate-stamp"
+                    data-slot="checkbox-indicator"
+                    data-state="checked"
+                    style="pointer-events: none;"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-check size-5"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="4"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M20 6 9 17l-5-5"
+                      />
+                    </svg>
+                  </span>
+                </button>
+                <label
+                  class="cursor-pointer"
+                  for="_r_0_-character.sheet.create"
+                >
+                  Create character sheets
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_0_-character.sheet.assign"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_0_-character.sheet.assign"
+                >
+                  Assign sheets to players and unassign them
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_0_-character.sheet.update"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_0_-character.sheet.update"
+                >
+                  Edit any sheet, assigned or not
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_0_-character.sheet.delete"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_0_-character.sheet.delete"
+                >
+                  Delete sheets
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_0_-activity.history.read"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_0_-activity.history.read"
+                >
+                  Read the change history of any sheet
+                </label>
+              </li>
+            </ul>
+          </fieldset>
+          <p
+            class="mt-4 text-sm text-ink-muted"
+          >
+            The admin gets every permission from the server settings (ADMIN_EMAIL) each time they sign in.
+          </p>
+        </article>
+      </li>
+      <li>
+        <article
+          aria-labelledby="_r_1_-name"
+          class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop h-full"
+          data-slot="panel"
+        >
+          <div
+            class="mb-4 flex items-center gap-3"
+          >
+            <span
+              aria-hidden="true"
+              class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-12 border-3 shadow-pop-sm"
+              data-slot="avatar"
+              lang="uk"
+            >
+              <span
+                aria-hidden="true"
+                class="text-2xl flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+                data-slot="avatar-fallback"
+              >
+                Т
+              </span>
+            </span>
+            <div
+              class="min-w-0 flex-1"
+            >
+              <h2
+                class="text-lg font-medium wrap-anywhere"
+                id="_r_1_-name"
+                lang="uk"
+              >
+                Тактик
+              </h2>
+              <p
+                class="text-sm text-ink-muted wrap-anywhere"
+              >
+                tactician@example.com
+              </p>
+            </div>
+          </div>
+          <fieldset>
+            <legend
+              class="mb-2"
+            >
+              <span
+                class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+                data-slot="label-tag"
+              >
+                Permissions
+              </span>
+              <span
+                class="sr-only"
+              >
+                of Тактик
+              </span>
+            </legend>
+            <ul
+              class="space-y-3"
+            >
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_1_-character.sheet.create"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_1_-character.sheet.create"
+                >
+                  Create character sheets
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_1_-character.sheet.assign"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_1_-character.sheet.assign"
+                >
+                  Assign sheets to players and unassign them
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="true"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="checked"
+                  id="_r_1_-character.sheet.update"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                >
+                  <span
+                    class="grid place-content-center motion-safe:animate-stamp"
+                    data-slot="checkbox-indicator"
+                    data-state="checked"
+                    style="pointer-events: none;"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="lucide lucide-check size-5"
+                      fill="none"
+                      height="24"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="4"
+                      viewBox="0 0 24 24"
+                      width="24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M20 6 9 17l-5-5"
+                      />
+                    </svg>
+                  </span>
+                </button>
+                <label
+                  class="cursor-pointer"
+                  for="_r_1_-character.sheet.update"
+                >
+                  Edit any sheet, assigned or not
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_1_-character.sheet.delete"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_1_-character.sheet.delete"
+                >
+                  Delete sheets
+                </label>
+              </li>
+              <li
+                class="flex items-center gap-3"
+              >
+                <button
+                  aria-checked="false"
+                  class="peer relative size-7 shrink-0 cursor-pointer rounded-scrap border-3 border-ink bg-photo text-ink before:absolute before:-inset-2.5 focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-hero-red-ink"
+                  data-slot="checkbox"
+                  data-state="unchecked"
+                  id="_r_1_-activity.history.read"
+                  role="checkbox"
+                  type="button"
+                  value="on"
+                />
+                <label
+                  class="cursor-pointer"
+                  for="_r_1_-activity.history.read"
+                >
+                  Read the change history of any sheet
+                </label>
+              </li>
+            </ul>
+          </fieldset>
+        </article>
+      </li>
+    </ul>
+  </div>
+</div>
+`;
+
+exports[`UsersScreen > shows a placeholder while loading 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Users
+    </h1>
+    <p
+      class="max-w-prose"
+    >
+      Tick a box to give someone that permission; untick it to take it away. They get the change within half a minute, without signing in again.
+    </p>
+    <div
+      aria-busy="true"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-3"
+      data-slot="panel"
+    >
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-8 w-1/2"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-24 w-full"
+        data-slot="skeleton"
+      />
+      <span
+        class="sr-only"
+      >
+        Loading…
+      </span>
+    </div>
+  </div>
+</div>
+`;

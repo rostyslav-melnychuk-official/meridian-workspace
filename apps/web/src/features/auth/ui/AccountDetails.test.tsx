@@ -23,6 +23,7 @@ describe('AccountDetails', () => {
           nameLang: 'uk',
           email: 'champion@example.com',
           avatarUrl: 'https://example.com/champion.png',
+          permissions: [],
         }}
       />,
     );
@@ -32,5 +33,34 @@ describe('AccountDetails', () => {
     expect(screen.getByText('Чемпіон Сили', { selector: 'dd' })).toHaveAttribute('lang', 'uk');
     expect(screen.getByText('champion@example.com')).toBeInTheDocument();
     expect(container).toMatchSnapshot();
+  });
+
+  const account = {
+    displayName: 'Чемпіон Сили',
+    nameLang: 'uk',
+    email: 'champion@example.com',
+    avatarUrl: undefined,
+  };
+
+  it('access-control › User sees their permissions on the Account page', () => {
+    const { container } = renderUi(
+      <AccountDetails
+        isLoading={false}
+        account={{ ...account, permissions: ['Create character sheets', 'Delete sheets'] }}
+      />,
+    );
+
+    const panel = screen.getByRole('region', { name: 'What you can do' });
+    expect(panel).toHaveTextContent('Create character sheets');
+    expect(panel).toHaveTextContent('Delete sheets');
+    expect(container).toMatchSnapshot();
+  });
+
+  it('access-control › User without permissions sees none', () => {
+    renderUi(<AccountDetails isLoading={false} account={{ ...account, permissions: [] }} />);
+
+    expect(screen.getByRole('region', { name: 'What you can do' })).toHaveTextContent(
+      'No special permissions yet.',
+    );
   });
 });

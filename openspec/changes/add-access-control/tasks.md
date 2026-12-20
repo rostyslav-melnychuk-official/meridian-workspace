@@ -38,12 +38,12 @@
 
 ## 7. Web
 
-- [ ] 7.1 `useSession` narrows `permissions` with `isPermission`; `useCan`; verify hook tests (unknown name dropped, all permissions, no permissions).
-- [ ] 7.2 `<RequirePermission>` and `NotAllowedPage`; verify tests: signed-out → sign-in redirect with `returnTo`, lacking → not-allowed screen, allowed → outlet; snapshot of `NotAllowedPage`; layout at 360 px.
-- [ ] 7.3 Account page "What you can do" panel; verify tests "access-control › User sees their permissions on the Account page" and "access-control › User without permissions sees none"; snapshot per state.
-- [ ] 7.4 Account menu "Users" item only with `identity.permission.manage`; verify a test that a user without it has no Users item (part of "access-control › Non-admin cannot open the Users screen").
-- [ ] 7.5 `features/admin`: `users.api.ts`, `useUsers`, `useTogglePermission` (optimistic, rollback with toast, invalidates `['session']` for self); verify hook tests (optimistic tick, rollback on 403, self-grant refreshes the session).
-- [ ] 7.6 Users screen UI (`UserList`, `UserCard`), container and lazy route `/admin/users` behind `<RequirePermission permission="identity.permission.manage">`; message IDs; verify snapshots (loading, list, error, empty), behaviour tests "access-control › Admin grants a permission on the Users screen" (toggle calls the hook) and "access-control › Admin is marked on the Users screen" (badge, no checkbox for the non-grantable permission), axe-clean; check the layout at 360 px and on desktop with Playwright MCP.
+- [x] 7.1 `useSession` narrows `permissions` with `isPermission`; `useCan`; verify hook tests (unknown name dropped, all permissions, no permissions).
+- [x] 7.2 `<RequirePermission>` and `NotAllowedPage`; verify tests: signed-out → sign-in redirect with `returnTo`, lacking → not-allowed screen, allowed → outlet; snapshot of `NotAllowedPage`; layout at 360 px.
+- [x] 7.3 Account page "What you can do" panel; verify tests "access-control › User sees their permissions on the Account page" and "access-control › User without permissions sees none"; snapshot per state.
+- [x] 7.4 Account menu "Users" item only with `identity.permission.manage`; verify a test that a user without it has no Users item (part of "access-control › Non-admin cannot open the Users screen").
+- [x] 7.5 `features/admin`: `users.api.ts`, `useUsers`, `useTogglePermission` (optimistic, rollback with toast, invalidates `['session']` for self); verify hook tests (optimistic tick, rollback on 403, self-grant refreshes the session).
+- [x] 7.6 Users screen UI (`UserList`, `UserCard`), container and lazy route `/admin/users` behind `<RequirePermission permission="identity.permission.manage">`; message IDs; verify snapshots (loading, list, error, empty), behaviour tests "access-control › Admin grants a permission on the Users screen" (toggle calls the hook) and "access-control › Admin is marked on the Users screen" (badge, no checkbox for the non-grantable permission), axe-clean; check the layout at 360 px and on desktop with Playwright MCP.
 
 ## 8. System tests
 

@@ -7,6 +7,8 @@ export interface AccountView {
   nameLang: string | undefined;
   email: string;
   avatarUrl: string | undefined;
+  /** What the user may do: permission descriptions (English data from the catalogue). */
+  permissions: string[];
 }
 
 export interface AccountDetailsProps {
@@ -17,6 +19,7 @@ export interface AccountDetailsProps {
 /** The Account page: who is signed in (name, email, picture), as Google gave them. */
 export function AccountDetails({ isLoading, account }: AccountDetailsProps) {
   const titleId = useId();
+  const permissionsTitleId = useId();
   return (
     <div className="flex flex-col gap-6">
       <Banner as="h1" size="lg" tilt="right" className="self-start">
@@ -70,6 +73,26 @@ export function AccountDetails({ isLoading, account }: AccountDetailsProps) {
           <FormattedMessage id="auth.account.fromGoogle" />
         </p>
       </Panel>
+      {account && (
+        <Panel as="section" tone="paper" aria-labelledby={permissionsTitleId}>
+          <h2 id={permissionsTitleId} className="mb-4">
+            <LabelTag>
+              <FormattedMessage id="auth.account.permissions" />
+            </LabelTag>
+          </h2>
+          {account.permissions.length === 0 ? (
+            <p>
+              <FormattedMessage id="auth.account.noPermissions" />
+            </p>
+          ) : (
+            <ul className="list-inside list-disc space-y-1">
+              {account.permissions.map((description) => (
+                <li key={description}>{description}</li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      )}
     </div>
   );
 }

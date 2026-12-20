@@ -4,6 +4,11 @@ export const apiRoutes = {
   /** The signed-in user; 401 `NOT_AUTHENTICATED` when signed out. */
   me: () => '/api/me',
   logout: () => '/api/auth/logout',
+  /** Every user with their permissions (`identity.permission.manage`). */
+  users: () => '/api/users',
+  /** One grant: `PUT` grants, `DELETE` revokes. */
+  userPermission: (userId: string, permission: string) =>
+    `/api/users/${encodeURIComponent(userId)}/permissions/${encodeURIComponent(permission)}`,
   /**
    * Starts Google sign-in. A full-page navigation, not a fetch: the gateway redirects to Google and
    * back, then to `returnTo` (an in-app path) or to `/sign-in?error=<code>`.

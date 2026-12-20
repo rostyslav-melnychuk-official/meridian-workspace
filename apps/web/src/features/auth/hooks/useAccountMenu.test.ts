@@ -105,4 +105,20 @@ describe('useAccountMenu', () => {
     expect(result.current.user).not.toBeNull();
     expect(navigateToUrl).not.toHaveBeenCalled();
   });
+
+  it('links to the Users screen only for a holder of identity.permission.manage', async () => {
+    stubFetch(json(200, aMeResponse({ permissions: ['character.sheet.create'] })));
+    const player = renderAt('/');
+    await waitFor(() => {
+      expect(player.result.current.user).not.toBeNull();
+    });
+    expect(player.result.current.usersHref).toBeNull();
+
+    stubFetch(json(200, aMeResponse({ permissions: ['identity.permission.manage'] })));
+    const admin = renderAt('/');
+    await waitFor(() => {
+      expect(admin.result.current.user).not.toBeNull();
+    });
+    expect(admin.result.current.usersHref).toBe('/admin/users');
+  });
 });

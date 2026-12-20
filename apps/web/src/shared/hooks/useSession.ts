@@ -1,4 +1,5 @@
 import type { MeResponse } from '@meridian/api-schemas';
+import { knownPermissions, type Permission } from '@meridian/permissions';
 import { useQuery } from '@tanstack/react-query';
 import { getSession } from '../api/session.api';
 import type { MessageId } from '../i18n';
@@ -10,7 +11,12 @@ import { toErrorMessageId } from '../lib/error-message';
  */
 export const SESSION_QUERY_KEY = ['session'] as const;
 
-export type SessionUser = MeResponse;
+/** The signed-in user, with only the permission names this app knows (ADR-019). */
+export type SessionUser = Omit<MeResponse, 'permissions'> & { permissions: Permission[] };
+
+function toSessionUser(me: MeResponse | null): SessionUser | null {
+  return me && { ...me, permissions: knownPermissions(me.permissions) };
+}
 
 export interface Session {
   /** The first answer hasn't arrived yet: don't decide signed in or out. */
@@ -27,6 +33,7 @@ export function useSession(): Session {
   const query = useQuery({
     queryKey: SESSION_QUERY_KEY,
     queryFn: ({ signal }) => getSession(signal),
+    select: toSessionUser,
   });
   return {
     isLoading: query.isPending,
