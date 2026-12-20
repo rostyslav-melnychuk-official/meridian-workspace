@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-kit
-description: Rules for Meridian's visual layer: the UI kit package packages/ui (@meridian/ui) built with shadcn/ui on Radix and Tailwind v4 design tokens, developed and documented in Storybook with story tests and local-only visual regression screenshots, themed as a comic book (bold ink outlines, hard offset shadows, halftone, display fonts, panel layouts), mobile-first for phones at the table, accessibility, and how to display Ukrainian vault content (lang="uk", Cyrillic-capable fonts). Use when adding or restyling a component, choosing colors, fonts or spacing, building a screen layout, or adding a shadcn component.
+description: Rules for Meridian's visual layer: the UI kit package packages/ui (@meridian/ui) built with shadcn/ui on Radix and Tailwind v4 design tokens, developed and documented in Storybook with story tests and local-only visual regression screenshots, themed as a punk-zine comic matching the campaign's paper character sheet (black spattered page, torn paper panels, red/blue/mustard accents, brush display type, label tags, halftone and doodles), mobile-first for phones at the table, accessibility, and how to display Ukrainian vault content (lang="uk", Cyrillic-capable fonts). Use when adding or restyling a component, choosing colors, fonts or spacing, building a screen layout, or adding a shadcn component.
 ---
 
 # UI kit and the comic-book look
@@ -35,21 +35,31 @@ packages/ui/
 - `cn()` + `class-variance-authority` for variants (`variant`, `size`), as shadcn does.
 - **Storybook is the documentation:** stories with autodocs for each component's variants and states, and `docs/tokens.mdx` for the tokens. Update them when you add either.
 
-## Comic-book design language (tokens)
+## Design language: punk-zine comic (tokens)
+
+**Reference:** the campaign's paper character sheet ("Реєстр героя", a PDF in the GM's vault; not in the repo). It isn't clean pop-art. It's a **gritty, collaged hero file**: torn paper cut-outs on a black, ink-spattered page, held on with tape and safety pins, with brush lettering and doodles. Match that mood. Don't copy the sheet's artwork pixel for pixel.
 
 | Token group | Direction |
 |---|---|
-| **Ink** | Near-black outline color; thick borders (2–3 px) on panels, buttons, inputs. |
-| **Pop shadow** | Hard offset shadow with no blur (e.g. 4 px 4 px 0 ink). Pressed buttons move into their shadow. |
-| **Palette** | A few saturated primaries (hero red, sky blue, signal yellow) on off-white "paper"; one neutral scale. Each color has a defined text-on color that meets WCAG AA contrast. |
-| **Halftone** | Dot pattern as a CSS background utility for headers and empty states. Decorative only, never behind body text. |
-| **Type** | A bold comic display face for headings, badges and the Registry; a highly readable sans for body text and forms. **Both must cover Cyrillic** (vault content is Ukrainian); check glyph coverage before choosing a font. Self-host fonts (no third-party font CDN). |
-| **Panels** | Screens are built from bordered "panels" with gutters, like a comic page. Speech-bubble and caption-box styles for callouts and toasts. |
-| **Motion** | Short, punchy (≤ 200 ms). Respect `prefers-reduced-motion`. |
+| **Surfaces** | `page`: ink black with grunge spatter (the app background on hero screens). `paper`: warm cream (≈ `#F3E5D8`) for cards and main content. `paper-aged`: khaki/olive (≈ `#D5D0B4`) for text panels such as origin, abilities and lists. `photo`: white with an ink frame for portraits. |
+| **Ink** | Near-black (≈ `#0C0C0C`). Thick, slightly rough borders (2–3 px) on panels, inputs and stat cards. |
+| **Accents** | `hero-red` (≈ `#CB3B30`, the main accent: titles, section banners, primary actions), `hero-blue` (≈ `#2D62A2`), `hero-yellow` (mustard, ≈ `#CF9F37`). Sampled from the sheet as starting values; tune them in Storybook. Each has a text-on color that meets WCAG AA (white on red and blue, ink on yellow). |
+| **Torn paper** | Panels have torn or ragged edges: SVG `mask-image` or `border-image` on the panel, never on the text inside. One or two edge shapes reused, not unique art per panel. |
+| **Label tags** | Field labels look like a black strip with white uppercase condensed text, slightly rotated (≤ 2°), like a punched label ("HERO NAME:"). Section headings are **brush-stroke banners**: red, or black for secondary, with white display text. |
+| **Numbered markers** | A paint-stroke square in red, blue or yellow holding a big display numeral (the 1–4 track on the sheet). |
+| **Lined paper inputs** | Multi-line text and lists sit on notebook rules. List bullets are ink or red dots. Inputs keep a clear visible boundary and focus ring; the rules are decoration. |
+| **Pop shadow** | Hard offset shadow with no blur (e.g. 4 px 4 px 0 ink) on cards and buttons. Pressed buttons move into their shadow. |
+| **Halftone & grunge** | Halftone dots (ink, and a red→blue fade) and spatter as decorative background utilities on the page and headers. **Never behind body text or inputs.** |
+| **Doodles** | Stars, lightning bolts, scribbled X, crown, tape strips, safety pins: decorative SVG accents with `aria-hidden`. Use a few per screen, never inside controls. |
+| **Type** | Three roles, all with **full Ukrainian coverage** (not just Russian Cyrillic: check `ґ Ґ є Є і І ї Ї ʼ` before adopting a font). **Display:** condensed, uppercase, brush or grunge feel, for titles, banners, stat names and big numbers. **Body:** a highly readable sans for inputs and long text. **Hand:** a handwritten italic for short flavour lines only (e.g. the reserve track captions). Self-host all fonts (no third-party font CDN). |
+| **Rotation** | Small tilts (±1–2°) on tags, stickers, banners and the portrait frame give the collage feel. Never rotate inputs, body text or anything a finger has to hit precisely. |
+| **Motion** | Short, punchy (≤ 200 ms): stamp-in, slight wobble. Respect `prefers-reduced-motion`. |
 
-Keep the comic style in tokens and UI kit components, so feature UI just composes `<Panel>`, `<Button variant="pop">`, `<Badge>` and inherits the look.
+Keep the style in tokens and UI kit components, so feature UI composes `<Panel tone="paper-aged" edge="torn">`, `<LabelTag>`, `<Banner>`, `<NumberMarker>` and inherits the look.
 
-Light theme first. Dark theme only if tokens make it cheap; don't hand-style dark variants per component.
+**One theme:** dark page, light paper cards. Text always sits on paper, never directly on the black page, except banners and tags designed for it.
+
+**Phone performance:** textures are small tiled assets or CSS, not full-page images. Masks and blend modes are checked on a mid-range phone; if a texture costs smoothness, drop the texture, not the layout.
 
 ## Mobile-first, at the table
 
@@ -90,6 +100,7 @@ Light theme first. Dark theme only if tokens make it cheap; don't hand-style dar
 - [ ] Works at 360 px; touch targets ≥ 44 px; no hover-only actions.
 - [ ] Focus visible, accessible names, AA contrast, reduced motion respected.
 - [ ] Vault/player content shown as written, `lang="uk"`, wraps cleanly, never raw HTML.
-- [ ] Fonts cover Cyrillic and are self-hosted.
+- [ ] Fonts cover Ukrainian (`ґ є і ї ʼ`), not only Cyrillic, and are self-hosted.
+- [ ] Text sits on paper surfaces; textures, halftone and doodles are decorative (`aria-hidden`) and never behind text or inputs; no rotation on inputs.
 - [ ] Kit imports nothing from the app, `react-intl` or React Hook Form; texts arrive as strings.
 - [ ] Stories for every variant and state; story tests (incl. axe) pass; visual baselines updated locally if the look changed.
