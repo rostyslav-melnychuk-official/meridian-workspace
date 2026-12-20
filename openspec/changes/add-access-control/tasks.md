@@ -9,7 +9,7 @@
 
 ## 2. service-kit: Actor
 
-- [ ] 2.1 `packages/service-kit/src/auth/`: `Actor` (`can`, `require` → `PermissionRequiredError`), `actorFromMetadata`, `actorMetadata`, exported from the package; depend on `@meridian/permissions`; verify unit tests: round trip through metadata, unknown names dropped, missing `x-user-id` → `unauthenticated`, `require` of a missing permission gives `forbidden` / `PERMISSION_REQUIRED` with the name in the message, and through `GrpcExceptionFilter` becomes `PERMISSION_DENIED` with `meridian-error-code: PERMISSION_REQUIRED`.
+- [x] 2.1 `packages/service-kit/src/auth/`: `Actor` (`can`, `require` → `PermissionRequiredError`), `actorFromMetadata`, `actorMetadata`, exported from the package; depend on `@meridian/permissions`; verify unit tests: round trip through metadata, unknown names dropped, missing `x-user-id` → `unauthenticated`, `require` of a missing permission gives `forbidden` / `PERMISSION_REQUIRED` with the name in the message, and through `GrpcExceptionFilter` becomes `PERMISSION_DENIED` with `meridian-error-code: PERMISSION_REQUIRED`.
 
 ## 3. identity: domain and use cases
 

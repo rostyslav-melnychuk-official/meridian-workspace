@@ -909,6 +909,9 @@ importers:
 
   packages/service-kit:
     dependencies:
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../permissions
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0

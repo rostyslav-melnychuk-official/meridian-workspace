@@ -37,6 +37,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.js"
   },
   "dependencies": {
+    "@meridian/permissions": "workspace:*",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/exporter-logs-otlp-proto": "catalog:",
     "@opentelemetry/exporter-metrics-otlp-proto": "catalog:",
