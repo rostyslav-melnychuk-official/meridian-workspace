@@ -465,6 +465,30 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
 
 ---
 
+## ADR-018 — Portrait images: Postgres now, behind a storage port
+**Status:** Accepted
+
+**Context.** Character sheets have an optional portrait. Services are stateless (ADR-013), so images can't live in a container's filesystem. An S3-compatible store was considered; Postgres is simpler at this scale (a few dozen images of about 200 KB). The GM wants the storage swappable later with a change to one place only.
+
+**Decision.**
+- **Port.** `character` defines a `PortraitStorage` port in `application/ports`, in storage-neutral terms:
+  - `put(image: ProcessedImage): Promise<StoredImageRef>`: stores bytes and returns a ref (`key`, `contentType`, `sha256`, `size`, `width`, `height`).
+  - `get(key): Promise<StoredImage | null>`: bytes and metadata.
+  - `delete(key): Promise<void>`: idempotent.
+  - Keys are opaque strings made by the adapter's caller from the content hash (`portraits/<sha256>.webp`), never database ids or URLs.
+- **First adapter: Postgres.** A `portrait_blob` table in the `character` database (`key` primary key, `content_type`, `bytes`, `sha256`, `size`, `width`, `height`, `created_at`). The sheet stores only `portrait_key`, with **no foreign key** to the blob table, exactly as it would point at an object in S3.
+- **Processing is a separate port**, `ImageProcessor` (adapter: `sharp`): validates the format, resizes to at most 1024 px, converts to WebP, strips EXIF (GPS). Changing storage never touches it.
+- **Use case written for the weaker guarantee.** `SetPortrait` assumes storage is **not** in the database transaction (true for S3): process → `put` the new image → in one transaction update `portrait_key` and write the outbox event → after commit, `delete` the old key. A failed step leaves at most an orphaned image, never a sheet pointing at a missing one. A small periodic job removes blobs no sheet references.
+- **Stable HTTP surface.** The web app only knows `GET /api/sheets/:id/portrait` (gateway → gRPC `GetPortrait`), served with `ETag` = `sha256` and long cache headers; `PUT` and `DELETE` on the same path. No storage URLs or keys reach the browser.
+- **Contract suite.** One `PortraitStorage` contract test suite runs against the in-memory fake and the Postgres adapter (`backend-testing`). A future adapter must pass the same suite.
+- **Limits:** gateway accepts up to 5 MB, image types only; gRPC carries the original to `character` (raise the max message size for that one RPC) and the processed WebP back.
+
+**Switching later (e.g. to RustFS, SeaweedFS or Garage over S3):** add an S3 adapter that passes the contract suite, select it by config in the composition root, add the store to compose and backups, and run a one-off copy of existing blobs by key. Use cases, gRPC and REST contracts, and the web app don't change.
+
+**Why.** Postgres needs no new container and is covered by the existing backups. The port, opaque keys, no foreign key, and a use case that doesn't rely on one transaction are what make the swap a one-adapter change rather than a rewrite.
+
+---
+
 ## Phase 2 — Lore (Proposed)
 
 ### ADR-015 — Visibility (`hidden`) is enforced before anything is published
@@ -496,7 +520,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 
 1. **Character sheet model.** To be specified in `openspec/` before building `character`. Known so far (GM, 2026-12-20; the paper sheet in the vault is the reference):
    - All UI text, including field and stat names, is English. Player-written content (names, texts) can be in any language, often Ukrainian, and is shown as written.
-   - Identity: hero name, real name, portrait image (optional, uploaded by the player or GM).
+   - Identity: hero name, real name, portrait image (optional, uploaded by the player or GM; storage in ADR-018).
    - 4 stats: **Brawler, Stuntman, Tactician, Symbol** (Таран, Трюкач, Тактик, Символ on the paper sheet). Each is an integer from **−6 to +6**.
    - Power reserve: works like a health bar. Stored as one integer from **0** (fresh, unhurt) to **5** (out of the fight: unconscious, or worse depending on the story). The UI shows an English flavour line per level (message IDs, not stored data). It changes during sessions, so it's a natural fit for the GM's live table view (question 3).
    - Editing: a player edits the sheets assigned to them (all fields); the GM edits any sheet.
@@ -510,7 +534,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 8. **Schema registry.** Is `buf breaking` enough, or add Apicurio/Confluent Schema Registry for runtime schema checks?
 9. **Alert channel.** Grafana alerts to Telegram or Discord (ADR-010).
 10. **Browser telemetry.** Add Grafana Faro for browser errors and page performance? It needs a public, rate-limited ingest route behind `edge`.
-11. **Image storage.** Portraits need storage that isn't the service's container. Either way `character` uses a `PortraitStorage` port, so the choice is an adapter. Options: Postgres `bytea` in `character` (simplest; *leaning*), or an S3-compatible store on the NAS (RustFS, Garage or SeaweedFS; MinIO's community edition is archived). Uploads are resized and stripped of EXIF metadata (GPS) before storing. GM is investigating.
+11. ~~Image storage~~: decided in ADR-018.
 
 ---
 
