@@ -4,9 +4,7 @@ import { Injectable } from '@nestjs/common';
 import type { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
 import { PingRepository } from '../../application/ports/ping.repository.js';
 
-/** The seeded row of the `ping` table (first migration). */
-const PING_ID = 1;
-
+/** Asks Postgres itself for the message, so an answer proves identity reached its database. */
 @Injectable()
 export class PrismaPingRepository extends PingRepository {
   constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma<PrismaService>>) {
@@ -14,7 +12,7 @@ export class PrismaPingRepository extends PingRepository {
   }
 
   async findMessage(): Promise<string | null> {
-    const row = await this.txHost.tx.ping.findUnique({ where: { id: PING_ID } });
-    return row?.message ?? null;
+    const rows = await this.txHost.tx.$queryRaw<{ message: string }[]>`SELECT 'pong' AS message`;
+    return rows[0]?.message ?? null;
   }
 }

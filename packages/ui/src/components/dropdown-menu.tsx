@@ -1,0 +1,96 @@
+import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
+import type { ComponentProps } from 'react';
+import { cn } from '#lib/cn';
+
+/**
+ * Non-modal by default: the page stays scrollable and readable to screen readers while the menu is
+ * open (a modal menu would `aria-hide` the page, trigger included). Escape, a tap outside and
+ * focus return to the trigger work either way.
+ */
+export function DropdownMenu({
+  modal = false,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root modal={modal} {...props} />;
+}
+
+export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+export const DropdownMenuGroup = DropdownMenuPrimitive.Group;
+
+/**
+ * A paper scrap that drops from its trigger. Radix handles focus, arrow keys, typeahead, Escape
+ * and the `menu` roles; items are 44px tall for thumbs at the table.
+ */
+export function DropdownMenuContent({
+  className,
+  sideOffset = 6,
+  align = 'end',
+  collisionPadding = 8,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Content>) {
+  return (
+    <DropdownMenuPrimitive.Portal>
+      <DropdownMenuPrimitive.Content
+        data-slot="dropdown-menu-content"
+        sideOffset={sideOffset}
+        align={align}
+        collisionPadding={collisionPadding}
+        className={cn(
+          'pop-ink z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-y-auto',
+          'max-w-(--radix-dropdown-menu-content-available-width) rounded-scrap border-3 border-ink bg-paper p-1 text-ink shadow-pop',
+          'origin-(--radix-dropdown-menu-content-transform-origin) motion-safe:data-[state=open]:animate-stamp',
+          className,
+        )}
+        {...props}
+      />
+    </DropdownMenuPrimitive.Portal>
+  );
+}
+
+export function DropdownMenuItem({
+  className,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Item>) {
+  return (
+    <DropdownMenuPrimitive.Item
+      data-slot="dropdown-menu-item"
+      className={cn(
+        'relative flex min-h-touch cursor-pointer items-center gap-3 rounded-scrap px-3 py-2 outline-none select-none',
+        'font-display text-lg leading-tight font-extrabold tracking-wide uppercase italic',
+        // The highlighted item (pointer or keyboard) is a mustard strip with an ink edge.
+        'data-highlighted:bg-hero-yellow data-highlighted:text-on-hero-yellow data-highlighted:shadow-pop-sm',
+        'data-disabled:cursor-not-allowed data-disabled:opacity-60',
+        '[&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/** A non-interactive heading inside the menu (e.g. whose account it is), shown as written. */
+export function DropdownMenuLabel({
+  className,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Label>) {
+  return (
+    <DropdownMenuPrimitive.Label
+      data-slot="dropdown-menu-label"
+      className={cn('px-3 py-2 text-sm text-ink-muted wrap-anywhere', className)}
+      {...props}
+    />
+  );
+}
+
+export function DropdownMenuSeparator({
+  className,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.Separator>) {
+  return (
+    <DropdownMenuPrimitive.Separator
+      data-slot="dropdown-menu-separator"
+      className={cn('-mx-1 my-1 h-0.5 bg-ink', className)}
+      {...props}
+    />
+  );
+}

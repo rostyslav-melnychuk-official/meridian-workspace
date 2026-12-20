@@ -34,6 +34,7 @@
     "@prisma/adapter-pg": "catalog:",
     "@prisma/client": "catalog:",
     "nestjs-cls": "catalog:",
+    "openid-client": "catalog:",
     "prisma": "catalog:",
     "reflect-metadata": "catalog:",
     "rxjs": "catalog:",

@@ -7,3 +7,4 @@ export {
   type LiveStreamHandlers,
 } from './live';
 export { apiRoutes } from './routes';
+export { getSession } from './session.api';

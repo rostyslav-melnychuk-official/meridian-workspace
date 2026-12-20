@@ -4,7 +4,7 @@ import { ZodValidationException } from 'nestjs-zod';
 import { firstValueFrom, NEVER, timeout } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { toProblem } from './problem-details.js';
+import { ProblemException, toProblem } from './problem-details.js';
 
 function grpcError(code: status, details: string, errorCode?: string): ServiceError {
   const metadata = new Metadata();
@@ -101,6 +101,20 @@ describe('toProblem', () => {
     expect(toProblem(new Error('boom'))).toMatchObject({
       problem: { status: 500, code: 'INTERNAL' },
       internal: true,
+    });
+  });
+  it('keeps the code of a ProblemException', () => {
+    expect(
+      toProblem(new ProblemException(401, 'NOT_AUTHENTICATED', 'Sign in to continue.')),
+    ).toEqual({
+      problem: {
+        type: 'https://meridian/errors/not-authenticated',
+        title: 'Unauthorized',
+        status: 401,
+        code: 'NOT_AUTHENTICATED',
+        detail: 'Sign in to continue.',
+      },
+      internal: false,
     });
   });
 });

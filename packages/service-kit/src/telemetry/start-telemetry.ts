@@ -13,10 +13,12 @@ import { resourceFromAttributes } from '@opentelemetry/resources';
 import { BatchLogRecordProcessor } from '@opentelemetry/sdk-logs';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { NodeSDK } from '@opentelemetry/sdk-node';
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import { register as registerImportHooks } from 'import-in-the-middle/register-hooks.mjs';
 import type { ServiceEnv } from '../env/define-service-env.js';
 import { loadEnvOrExit } from '../env/load-env-or-exit.js';
+import { RedactUrlQuerySpanProcessor } from './redact-url-query.js';
 import { setRunningTelemetry } from './telemetry-state.js';
 
 const HEALTH_PATHS = new Set(['/healthz', '/readyz']);
@@ -40,7 +42,14 @@ export function startTelemetry(serviceEnv: ServiceEnv): void {
       [ATTR_SERVICE_NAME]: serviceEnv.service,
       'deployment.environment.name': env.NODE_ENV,
     }),
-    traceExporter: new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }),
+    // Query strings never leave the process: they can carry OAuth codes (redact-url-query.ts).
+    spanProcessors: [
+      new RedactUrlQuerySpanProcessor(
+        new BatchSpanProcessor({
+          exporter: new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }),
+        }),
+      ),
+    ],
     metricReaders: [
       new PeriodicExportingMetricReader({
         exporter: new OTLPMetricExporter({ url: `${endpoint}/v1/metrics` }),

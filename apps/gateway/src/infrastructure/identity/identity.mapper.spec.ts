@@ -17,3 +17,41 @@ describe('IdentityMapper.toPingResponse', () => {
     ).toThrow(/responded_at/);
   });
 });
+
+describe('IdentityMapper users and sessions', () => {
+  const user = {
+    id: '0193f4a0-0000-7000-8000-000000000001',
+    displayName: 'Чемпіон',
+    email: 'champion@example.com',
+    lastSignedInAt: new Date('2026-12-20T10:00:00.000Z'),
+  };
+  const expiresAt = new Date('2027-01-19T10:00:00.000Z');
+
+  it('maps a user to /api/me, with the avatar only when there is one', () => {
+    expect(IdentityMapper.toMe(user)).toEqual({
+      id: user.id,
+      displayName: 'Чемпіон',
+      email: 'champion@example.com',
+    });
+    expect(IdentityMapper.toMe({ ...user, avatarUrl: 'https://x/p' })).toMatchObject({
+      avatarUrl: 'https://x/p',
+    });
+  });
+
+  it('maps a completed sign-in and a validated session', () => {
+    expect(
+      IdentityMapper.toCompletedSignIn({ sessionToken: 't', expiresAt, returnTo: '/a', user }),
+    ).toMatchObject({ sessionToken: 't', expiresAt, returnTo: '/a', user: { id: user.id } });
+    expect(IdentityMapper.toValidatedSession({ user, expiresAt })).toMatchObject({
+      expiresAt,
+      user: { displayName: 'Чемпіон' },
+    });
+  });
+
+  it('rejects responses without a user or an expiry', () => {
+    expect(() => IdentityMapper.toMe(undefined)).toThrow(/no user/);
+    expect(() => IdentityMapper.toValidatedSession({ user, expiresAt: undefined })).toThrow(
+      /expires_at/,
+    );
+  });
+});

@@ -23,14 +23,22 @@ export function createTestQueryClient(): QueryClient {
   });
 }
 
-/** Hooks: a QueryClientProvider (and router) around `renderHook`. */
+/**
+ * Hooks: a QueryClientProvider, a router (at `url`, default `/`) and the catalogue around
+ * `renderHook`.
+ */
 export function renderHookWithClient<Result, Props>(
   hook: (props: Props) => Result,
-  { queryClient = createTestQueryClient() }: { queryClient?: QueryClient } = {},
+  {
+    queryClient = createTestQueryClient(),
+    url = '/',
+  }: { queryClient?: QueryClient; url?: string } = {},
 ) {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter>{children}</MemoryRouter>
+      <MemoryRouter initialEntries={[url]}>
+        <TestIntlProvider>{children}</TestIntlProvider>
+      </MemoryRouter>
     </QueryClientProvider>
   );
   return { ...renderHook(hook, { wrapper }), queryClient };

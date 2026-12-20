@@ -16,8 +16,8 @@ export class PingUseCase {
   async execute(): Promise<Pong> {
     const message = await this.pings.findMessage();
     if (message === null) {
-      // The first migration seeds the row, so this means migrations didn't run.
-      throw new Error('ping row is missing: were the identity migrations applied?');
+      // The database answered without a row: not something a healthy Postgres does.
+      throw new Error("identity's database returned no ping message");
     }
     this.logger.debug('ping answered');
     return { message, respondedAt: this.clock.now() };

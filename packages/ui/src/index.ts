@@ -1,5 +1,6 @@
 // Public API of @meridian/ui. Styles: `@import '@meridian/ui/theme.css'` (see theme.css).
 export { cn } from '#lib/cn';
+export { Avatar, initialsOf, type AvatarProps } from '#components/avatar';
 export { Badge, type BadgeProps } from '#components/badge';
 export { Banner, type BannerProps } from '#components/banner';
 export {
@@ -21,6 +22,15 @@ export {
   DialogTrigger,
   type DialogContentProps,
 } from '#components/dialog';
+export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '#components/dropdown-menu';
 export { Doodle, doodleShapes, type DoodleProps, type DoodleShape } from '#components/doodle';
 export { Input } from '#components/input';
 export { LabelTag, type LabelTagProps } from '#components/label-tag';

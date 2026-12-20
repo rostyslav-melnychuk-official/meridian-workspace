@@ -264,10 +264,12 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 **Status:** Accepted (authorization: replaced by ADR-019)
 
 **Decision.**
-- Google OAuth 2.0 with `passport-google-oauth20`, implemented in `identity`. The browser goes to `/api/auth/google`. The gateway proxies the redirect and callback routes to `identity`'s HTTP port.
-- Callback: `https://<domain>/api/auth/google/callback` in production, `http://localhost:<port>/api/auth/google/callback` in development.
-- On success `identity` creates a server-side session and the gateway sets the session id in an `httpOnly`, `Secure`, `SameSite=Lax` cookie. No JWTs in the browser.
-- On each request the gateway calls `identity.ValidateSession` (cached in memory for about 30 s) and forwards `x-user-id` / `x-user-permissions` as gRPC metadata (ADR-019).
+- Sign-in with Google (OpenID Connect, scopes `openid email profile`). Registration is open: anyone whose Google email is verified gets an account on first sign-in, keyed by Google's subject id, so an email change at Google keeps the account.
+- The browser goes to `/api/auth/google`; the gateway owns the redirects and cookies, and `identity` owns the OAuth exchange over gRPC (`StartSignIn`, `CompleteSignIn`). `identity` uses `openid-client` (discovery, PKCE, code exchange, ID token validation) and exposes no public HTTP routes. ~~The gateway proxies the redirect and callback routes to `identity`'s HTTP port, with `passport-google-oauth20`.~~ Changed in `add-google-sign-in`: every gateway → service call stays gRPC, the whole flow is one trace, and Passport would have forced cookies through the proxy.
+- Login CSRF: the sign-in `state` is bound to the browser in a short-lived `meridian_sign_in` cookie, and an attempt is used once and expires after 10 minutes.
+- Callback: `https://<domain>/api/auth/google/callback` in production, `http://localhost:8080/api/auth/google/callback` in development. Outside production a fake provider signs in test users without Google (`OAUTH_PROVIDER=fake`, refused when `NODE_ENV=production`).
+- On success `identity` creates a server-side session and the gateway sets its opaque token in an `httpOnly`, `Secure`, `SameSite=Lax` cookie (`meridian_session`). No JWTs in the browser. Only `sha256(token)` is stored, so a database dump can't be replayed; sessions slide to 30 days after the last use (written at most once an hour).
+- On each request the gateway calls `identity.ValidateSession` (cached in memory for about 30 s, keyed by the token's hash) and forwards `x-user-id` / `x-user-permissions` as gRPC metadata (ADR-019).
 - Same origin for the SPA and the API, so no CORS. CSRF: `SameSite=Lax` plus an `Origin` check on state-changing requests at the gateway.
 - ~~Roles: `gm` (emails in `GM_EMAILS`) and `player`.~~ Replaced by ADR-019: namespaced permissions granted by admins, admins from `ADMIN_EMAILS`. A player still edits the sheets assigned to them (a relationship); anything beyond that needs a permission such as `character.sheet.update`. `character` enforces both, not the gateway.
 
@@ -404,15 +406,16 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 ### Secrets
 
 - GitHub stores only what CI needs (`GITHUB_TOKEN` for GHCR). CI uses the fake OAuth provider, so it needs no Google credentials.
-- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `SESSION_SECRET`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAILS`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
+- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAILS`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
 - Each service receives only the variables and secrets it needs.
+- Sessions need no signing secret: tokens are random and stored hashed (ADR-008), so there is no `SESSION_SECRET`. Sign-in settings are on `identity` (`OAUTH_PROVIDER`, `OAUTH_REDIRECT_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and the gateway (`PUBLIC_ORIGIN`, `SESSION_COOKIE_SECURE`); setup in `docs/runbooks/google-sign-in.md`.
 
 ### Typed configuration: a shared catalogue, picked per service
 
 **Decision.**
 - **Catalogue.** `packages/service-kit` holds an env catalogue: every variable used by more than one service is defined once, as a Zod schema with metadata (`description`, `secret: true|false`, `example`). Shared groups are defined there too: `databaseEnv`, `kafkaEnv`, `otelEnv`, `httpEnv`, `grpcClientEnv('identity')`.
 - **Per-service schema.** Each service declares its own env in `src/config/env.ts` by picking catalogue entries and groups and adding its own variables (e.g. `GOOGLE_CLIENT_SECRET` only in `identity`). There is no single global schema: a service's type contains only what it uses.
-- **Startup.** `service-kit` parses the schema once at startup into a typed, injectable config object. Missing or invalid values stop the process with a clear message. Secrets have no defaults and are redacted wherever config is logged or printed in errors.
+- **Startup.** `service-kit` parses the schema once at startup into a typed, injectable config object. Missing or invalid values stop the process with a clear message. Rules across variables (e.g. Google credentials required when `OAUTH_PROVIDER=google`) are a `check` on the service's schema and fail startup the same way. Secrets have no defaults (they may be optional) and are redacted wherever config is logged or printed in errors.
 - **Generated, not hand-written:** `pnpm env:generate` reads every service's schema and generates `docs/env.md` (which variable each service uses, secret or not) and `infra/compose/.env.example`. The example lists exactly the `${NAME}` values the compose files read from the environment, each described by the schema variable it feeds (secrets left empty); values only infra containers use are described in an `x-meridian-env:` block in the compose file.
 - **CI checks** (ADR-012, `pnpm env:check`): the generated files are up to date, and each service's compose `environment:` sets every required variable of its schema and nothing the schema doesn't declare (optional variables only when overriding a default; no `env_file:`).
 - **Web app.** The SPA has no runtime config: it is same-origin, so it needs no API URL. Anything Vite puts into the bundle at build time (`VITE_*`) is public, so it is never a secret.

@@ -1,0 +1,29 @@
+import { DomainError } from '@meridian/service-kit';
+
+/** No valid session: unknown, ended or expired. */
+export class NotAuthenticatedError extends DomainError {
+  constructor() {
+    super('unauthenticated', 'NOT_AUTHENTICATED', 'Sign in to continue.');
+  }
+}
+
+/** The sign-in attempt is unknown, was already used, or is older than 10 minutes. */
+export class SignInExpiredError extends DomainError {
+  constructor() {
+    super('precondition', 'SIGN_IN_EXPIRED', 'The sign-in expired. Start again.');
+  }
+}
+
+/** The provider refused the sign-in (bad code, mismatched state, provider error). */
+export class SignInFailedError extends DomainError {
+  constructor(reason = 'The sign-in failed.') {
+    super('unauthenticated', 'SIGN_IN_FAILED', reason);
+  }
+}
+
+/** Google doesn't vouch for the account's email, so it can't be used. */
+export class EmailNotVerifiedError extends DomainError {
+  constructor() {
+    super('forbidden', 'EMAIL_NOT_VERIFIED', 'This Google account has no verified email.');
+  }
+}

@@ -52,7 +52,7 @@ useMutation({
 
 - `useSession()` (shared hook) queries `GET /api/me` → `{ user, permissions } | null` with key `['session']`. 401 means "not logged in", not an error.
 - Any `ApiError` with status 401 from another request invalidates `['session']`; route guards then redirect to login and come back to the original URL afterwards.
-- Login: navigate the page to `/api/auth/google?returnTo=<path>`. Logout: `POST /api/auth/logout`, then `queryClient.clear()` and go to the start page.
+- Login: navigate the page to `/api/auth/google?returnTo=<path>`. Logout: `POST /api/auth/logout`, then a full page load of the start page (`navigateToUrl('/')`), which forgets all in-memory data. Don't clear the cache and `navigate()` instead: the cache update renders before the router's transition, so `<RequireSession>` sees "signed out" on the old route and redirects to the sign-in screen.
 - Don't put the session in a separate global store: the query cache is the store.
 
 ## 4. Live updates (SSE)

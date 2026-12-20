@@ -130,6 +130,13 @@ services:
       NODE_ENV: development
       DATABASE_URL: postgresql://identity:identity@postgres:5432/identity
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      # fake signs in as test users without Google (e2e). For a real local Google client, set
+      # OAUTH_PROVIDER=google, GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in infra/compose/.env
+      # (docs/google-sign-in.md).
+      OAUTH_PROVIDER: ${OAUTH_PROVIDER:-fake}
+      OAUTH_REDIRECT_URL: http://localhost:8080/api/auth/google/callback
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     depends_on:
       identity-migrate: { condition: service_completed_successfully }
 
@@ -144,6 +151,9 @@ services:
       NODE_ENV: development
       IDENTITY_GRPC_URL: identity:50051
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+      PUBLIC_ORIGIN: http://localhost:8080
+      # Plain HTTP on localhost; production keeps the default (true).
+      SESSION_COOKIE_SECURE: 'false'
     networks: [public, internal, observability]
     depends_on:
       identity: { condition: service_healthy }

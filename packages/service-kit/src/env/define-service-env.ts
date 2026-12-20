@@ -19,7 +19,21 @@ export interface ServiceEnv<S extends EnvShape = EnvShape> {
    * instance (the env CLI, through tsx) still see it.
    */
   readonly variables: readonly EnvVarInfo[];
+  /** Rules across variables (e.g. "no fake provider in production"), run after the schema. */
+  // Method syntax on purpose: a ServiceEnv<{…}> stays assignable to ServiceEnv<EnvShape>.
+  check?(values: z.output<z.ZodObject<FullShape<S>>>): readonly EnvProblem[];
 }
+
+/** A problem with one variable, as reported at startup. Never contains the value. */
+export interface EnvProblem {
+  variable: string;
+  message: string;
+}
+
+/** Cross-variable rules of a service's env: returns the problems found, empty when none. */
+export type EnvCheck<S extends EnvShape = EnvShape> = (
+  values: z.output<z.ZodObject<S>>,
+) => readonly EnvProblem[];
 
 /** Values every service has, whatever else its env declares. */
 export type CoreEnvValues = z.output<z.ZodObject<typeof coreEnv & typeof otelEnv>>;
@@ -31,13 +45,24 @@ export type EnvValues<E extends ServiceEnv> = z.output<E['schema']> & CoreEnvVal
  * Declares a service's environment from catalogue groups and its own variables (ADR-014).
  * Core and OpenTelemetry variables are always included.
  */
-export function defineServiceEnv<S extends EnvShape>(service: string, shape: S): ServiceEnv<S> {
+export function defineServiceEnv<S extends EnvShape>(
+  service: string,
+  shape: S,
+  options: { check?: EnvCheck<FullShape<S>> } = {},
+): ServiceEnv<S> {
   const full = { ...coreEnv, ...otelEnv, ...shape } as FullShape<S>;
   const variables = Object.entries(full).map(([name, schema]) => {
     if (!/^[A-Z][A-Z0-9_]*$/.test(name)) throw new Error(`Invalid env variable name: ${name}`);
     return describeEnvVar(name, schema);
   });
-  return { [SERVICE_ENV]: true, service, shape: full, schema: z.object(full), variables };
+  return {
+    [SERVICE_ENV]: true,
+    service,
+    shape: full,
+    schema: z.object(full),
+    variables,
+    ...(options.check ? { check: options.check } : {}),
+  };
 }
 
 export function isServiceEnv(value: unknown): value is ServiceEnv {
@@ -77,7 +102,11 @@ export function loadEnv<E extends ServiceEnv>(
     input[name] = value === '' ? undefined : value;
   }
   const result = env.schema.safeParse(input, { reportInput: false });
-  if (result.success) return result.data as EnvValues<E>;
+  if (result.success) {
+    const problems = env.check ? [...env.check(result.data)] : [];
+    if (problems.length === 0) return result.data as EnvValues<E>;
+    throw new EnvValidationError(env.service, problems);
+  }
 
   const problems = result.error.issues.map((issue) => {
     const variable = String(issue.path[0] ?? '(root)');
