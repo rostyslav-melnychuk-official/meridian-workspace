@@ -16,7 +16,7 @@ Meridian is a set of small NestJS services (see `docs/architecture-decisions.md`
 | New external dependency or configurable infrastructure | `backend-infra-adapter` |
 | Tests | `backend-testing` |
 
-> The workspace is not scaffolded yet. Names like `@meridian/service-kit` and `@meridian/messaging` describe the target shape. When the real code differs, follow the code and update this skill.
+> `@meridian/service-kit` exists; `@meridian/messaging` and the services describe the target shape. When the real code differs, follow the code and update this skill.
 
 ## 1. Goal
 
@@ -57,9 +57,10 @@ Lint enforces these (`eslint-plugin-boundaries` + `no-restricted-imports`). Add 
 apps/<service>/
 ├── prisma/                       # schema.prisma + migrations (see backend-persistence)
 ├── src/
-│   ├── main.ts                   # bootstrap via @meridian/service-kit
+│   ├── instrumentation.ts        # startTelemetry(env), loaded with `node --import` before main
+│   ├── main.ts                   # bootstrapService(env, { appModule, configure })
 │   ├── app.module.ts             # composition root: config, infra dynamic modules, feature modules
-│   ├── config/                   # this service's env schema (Zod), exposed as typed config
+│   ├── config/env.ts             # this service's env schema, mapped to a typed config class
 │   └── modules/
 │       └── <feature>/
 │           ├── domain/           # entities, value objects, policies, errors (pure)
@@ -78,6 +79,23 @@ apps/<service>/
 │           └── <feature>.module.ts   # binds ports → adapters
 └── test/                         # e2e / integration
 ```
+
+Startup, with `@meridian/service-kit`:
+
+```ts
+// src/instrumentation.ts: imports only the kit's env and telemetry entry points
+import { startTelemetry } from '@meridian/service-kit/telemetry';
+import { characterEnv } from './config/env.js';
+startTelemetry(characterEnv);
+
+// src/main.ts
+await bootstrapService(characterEnv, {
+  appModule: (env) => AppModule.forRoot(env),   // maps env → CharacterConfig provider
+  configure: (app, env) => { app.connectMicroservice({ transport: Transport.GRPC, options: { url: `0.0.0.0:${env.GRPC_PORT}`, /* … */ } }); },
+});
+```
+
+Run it as `node --import ./dist/instrumentation.js dist/main.js`: OpenTelemetry's ESM hooks must be in place before Nest, Express, gRPC or pg are imported. The kit adds JSON logging (nestjs-pino), `/healthz` and `/readyz` on `HTTP_PORT`, the `Clock` and `IdGenerator` ports, and graceful shutdown on `SIGTERM` (`/readyz` turns 503, `app.close()` runs the lifecycle hooks, telemetry is flushed, hard exit after `SHUTDOWN_TIMEOUT_MS`). A dependency the service needs before taking traffic is a provider extending `ReadinessCheck`; `/readyz` finds it without wiring. The gateway excludes the probes from its `/api` prefix.
 
 Small modules skip empty folders. Most Meridian services have one or two modules; don't invent modules to fill the layout.
 

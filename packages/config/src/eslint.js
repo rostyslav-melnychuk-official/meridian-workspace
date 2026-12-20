@@ -25,6 +25,8 @@ export function base({ tsconfigRootDir }) {
       rules: {
         // Nest modules are empty classes that carry a decorator.
         '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+        // Nest declares option types as classes (NestApplicationOptions...) and expects literals.
+        '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
         '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
         '@typescript-eslint/no-unused-vars': [
           'error',
