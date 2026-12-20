@@ -80,7 +80,7 @@ Keep the style in tokens and UI kit components, so feature UI composes `<Panel t
 ## Vault and player content
 
 - Content from the vault or written by players (names, lore, abilities) is shown **as written**. It is passed in as plain strings, never as message IDs.
-- Wrap it in an element with `lang="uk"` so screen readers and hyphenation use Ukrainian.
+- Vault content is Ukrainian: wrap it in an element with `lang="uk"` so screen readers and hyphenation use Ukrainian. Player-written content (character names, sheet texts) can be in any language: mark it `lang="uk"` only when it is written in Cyrillic (a small shared helper decides), otherwise leave the page language.
 - Long Ukrainian words: allow wrapping (`overflow-wrap: anywhere` / `hyphens: auto`) so they don't break phone layouts.
 - Never render content as HTML (`dangerouslySetInnerHTML`) unless it went through a sanitizer.
 
