@@ -1,0 +1,19 @@
+# Build context is the repo root (infra/docker/node-service.Dockerfile). Send only sources.
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+**/generated
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+.git
+.github
+.claude
+.env
+.env.*
+**/.env
+infra/compose/.env
+docs
+openspec
+vault

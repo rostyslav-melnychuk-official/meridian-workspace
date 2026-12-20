@@ -16,7 +16,7 @@ Meridian is a set of small NestJS services (see `docs/architecture-decisions.md`
 | New external dependency or configurable infrastructure | `backend-infra-adapter` |
 | Tests | `backend-testing` |
 
-> `@meridian/service-kit` exists; `@meridian/messaging` and the services describe the target shape. When the real code differs, follow the code and update this skill.
+> `@meridian/service-kit`, `apps/identity` and `apps/gateway` exist (walking skeleton: `IdentityService.Ping` and `GET /api/ping`); copy their wiring. `@meridian/messaging`, `character` and `activity` describe the target shape. When the real code differs, follow the code and update this skill.
 
 ## 1. Goal
 
@@ -49,7 +49,7 @@ Hard rules:
 6. **Another service is I/O.** Use cases reach other services only through a port in `application/ports/` (e.g. `PlayerDirectory`), implemented by a gRPC client adapter or by a local copy built from events. Use cases never see gRPC or Kafka types.
 7. An app never imports from another app. Share code only through `packages/*`.
 
-Lint enforces these (`eslint-plugin-boundaries` + `no-restricted-imports`). Add a rule when you add the first folder it protects.
+Lint enforces rules 1–3: a service's `eslint.config.js` adds `backendLayers()` from `@meridian/config/eslint`, which uses `no-restricted-imports` per layer folder (`src/modules/*/domain`, `src/modules/*/application`). Add a rule when you add the first folder it protects.
 
 ## 3. Layout of one service
 
@@ -59,8 +59,12 @@ apps/<service>/
 ├── src/
 │   ├── instrumentation.ts        # startTelemetry(env), loaded with `node --import` before main
 │   ├── main.ts                   # bootstrapService(env, { appModule, configure })
+│   ├── grpc-options.ts           # gRPC server options (package, protoFile, port), shared with tests
 │   ├── app.module.ts             # composition root: config, infra dynamic modules, feature modules
-│   ├── config/env.ts             # this service's env schema, mapped to a typed config class
+│   ├── config/env.ts             # this service's env schema
+│   ├── config/<service>.config.ts # typed config class built from the env, provided by AppModule
+│   ├── infrastructure/database/  # service-wide infra: DatabaseModule (Prisma client, CLS transactions, readiness)
+│   ├── generated/prisma/         # Prisma client (`pnpm generate`, not committed)
 │   └── modules/
 │       └── <feature>/
 │           ├── domain/           # entities, value objects, policies, errors (pure)
@@ -152,7 +156,7 @@ No generic repositories (`Repository<T>`). One repository port per aggregate wit
 
 ## 6. Errors
 
-- Domain and application throw **`DomainError` subclasses** (from `@meridian/service-kit`) with a stable `code` (`SHEET_NOT_FOUND`, `SHEET_NOT_ASSIGNED_TO_PLAYER`) and a `kind`:
+- Domain and application throw **`DomainError` subclasses** (from `@meridian/service-kit`: `super(kind, code, message)`) with a stable `code` (`SHEET_NOT_FOUND`, `SHEET_NOT_ASSIGNED_TO_PLAYER`) and a `kind`:
 
 | kind | gRPC status | HTTP (gateway) |
 |---|---|---|
@@ -164,7 +168,7 @@ No generic repositories (`Repository<T>`). One repository port per aggregate wit
 | `precondition` | `FAILED_PRECONDITION` | 422 |
 | (anything else) | `INTERNAL` | 500 |
 
-- Services map errors to gRPC status in one exception filter, with the code in metadata `meridian-error-code`. Only the gateway produces HTTP problem+json. Domain code never throws `RpcException` or `HttpException`.
+- Services map errors to gRPC status in one exception filter, `GrpcExceptionFilter` from `@meridian/service-kit/grpc` (registered as `APP_FILTER`), with the code in metadata `meridian-error-code`. Unknown errors become `INTERNAL` with no details. Only the gateway produces HTTP problem+json. Domain code never throws `RpcException` or `HttpException`.
 - Errors are never swallowed. Rethrow, or log with context and return an explicit result. A `catch` that drops an error says why in a comment.
 
 ## 7. Logging and correlation

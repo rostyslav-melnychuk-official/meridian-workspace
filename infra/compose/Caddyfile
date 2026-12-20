@@ -1,0 +1,30 @@
+# edge: the only container reachable from outside (ADR-009, ADR-011). TLS ends at Cloudflare.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	# edge's own liveness, for the compose healthcheck. Not proxied.
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle /api/* {
+		# Starts the trace that gateway, identity and Postgres join (ADR-010). Exports over OTLP
+		# to OTEL_EXPORTER_OTLP_ENDPOINT and propagates traceparent upstream.
+		tracing {
+			span edge
+		}
+		reverse_proxy gateway:3000 {
+			# SSE under /api/live must reach the browser unbuffered (ADR-011).
+			flush_interval -1
+		}
+	}
+
+	# The web app's static files are served here from issue #5 on.
+	handle {
+		respond "The Meridian web app is not built yet." 404
+	}
+}

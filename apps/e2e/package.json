@@ -1,0 +1,20 @@
+{
+  "name": "@meridian/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "System end-to-end tests with Playwright against the compose stack (ADR-017, e2e-testing)",
+  "scripts": {
+    "test:system": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@meridian/api-schemas": "workspace:*",
+    "@meridian/config": "workspace:*",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -3,6 +3,9 @@ pnpm-lock.yaml
 **/coverage/
 **/.turbo/
 packages/contracts/src/generated/
+apps/*/src/generated/
+**/test-results/
+**/playwright-report/
 # Docs, specs and skills are written by hand; Prettier would reflow their tables.
 **/*.md
 openspec/
