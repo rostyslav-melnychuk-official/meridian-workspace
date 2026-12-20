@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package meridian.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Envelope carried by every Kafka event as its `meta` field (backend-events).
+message EventMetadata {
+  // UUID, unique per event. Consumers deduplicate on it (processed_event).
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  // Id of the aggregate the event is about. Also the Kafka message key.
+  string aggregate_id = 3;
+  // Version of the aggregate after this change. Consumers ignore older versions.
+  int64 aggregate_version = 4;
+  // User who caused the change. Empty when the system did.
+  string actor_id = 5;
+}

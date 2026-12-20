@@ -1,0 +1,31 @@
+packages:
+  - apps/*
+  - packages/*
+
+# One version of each shared tool for the whole repo. Packages depend on `catalog:`.
+catalog:
+  '@bufbuild/buf': 1.76.0
+  '@bufbuild/protobuf': 2.17.0
+  '@eslint/js': 10.0.1
+  '@types/node': 24.19.5
+  eslint: 10.17.0
+  eslint-config-prettier: 10.2.0
+  globals: 17.15.0
+  prettier: 3.10.3
+  # Must be the major @grpc/proto-loader uses: ts-proto registers its Timestamp→Date wrapper on it.
+  protobufjs: 7.6.6
+  reflect-metadata: 0.2.2
+  ts-proto: 2.25.0
+  turbo: 2.11.17
+  # TypeScript 7 (native) is not supported by typescript-eslint yet (peer <6.1). See ADR-001.
+  typescript: 6.0.3
+  typescript-eslint: 8.76.0
+  vitest: 5.1.2
+
+engineStrict: true
+
+# Dependency install scripts that may run. Neither is needed: buf's swaps its JS shim for the
+# native binary, protobufjs's only checks the installed version.
+allowBuilds:
+  '@bufbuild/buf': false
+  protobufjs: false

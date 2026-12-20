@@ -1,0 +1,10 @@
+# Contracts for gRPC and Kafka event payloads (ADR-004, backend-grpc-endpoint, backend-events).
+version: v2
+modules:
+  - path: .
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - FILE

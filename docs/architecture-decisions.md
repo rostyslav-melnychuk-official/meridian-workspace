@@ -103,6 +103,14 @@ infra/
   k8s/            (later) Helm charts, see ADR-013
 ```
 
+**Toolchain** (versions in `pnpm-workspace.yaml`):
+- **Node 24 LTS** (`.nvmrc`, `engines`) and **pnpm 12** (`packageManager`). Shared tool versions are a pnpm `catalog:`, so every package uses the same TypeScript, ESLint and Vitest. Dependency install scripts are off unless listed in `allowBuilds`.
+- **ESM everywhere** (`"type": "module"`, `module: nodenext`). NestJS 12 ships only ESM.
+- **TypeScript 6.0**, not 7. TypeScript 7 (the native compiler) is out, but typescript-eslint supports only `<6.1`, and type-aware lint matters more than compile speed at this size. Move to 7 when typescript-eslint supports it.
+- **ESLint 10** flat config with type-aware `typescript-eslint` (`strictTypeChecked`) and **Prettier** for formatting. Presets live in `packages/config`, and each package has its own `eslint.config.js` so Turbo can cache lint per package.
+- **Vitest** for every TypeScript test. Nest DI needs decorator metadata, which Vite's own transform (oxc) emits when the shared preset turns it on, so tests need no SWC.
+- **Internal packages:** backend packages (`contracts`, `service-kit`, `messaging`, `api-schemas`) are compiled with `tsc` to `dist/`, because Node runs them. `packages/ui` is the exception: it exports TypeScript source, which Vite compiles (`frontend-ui-kit`).
+
 **Why.** One lockfile and one toolchain for many services. Contracts in `proto/` are shared by every service without publishing packages. Turborepo only rebuilds and retests what a change affects.
 
 **Consequences.** Dockerfiles build from the repo root with `turbo prune <app> --docker`, so each image contains only the packages that service needs.

@@ -1,0 +1,29 @@
+{
+  "name": "@meridian/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript generated from proto/ (never edit by hand, not committed)",
+  "exports": {
+    "./*": {
+      "types": "./dist/meridian/*.d.ts",
+      "default": "./dist/meridian/*.js"
+    }
+  },
+  "scripts": {
+    "generate": "buf generate ../../proto --template ../../proto/buf.gen.yaml",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@bufbuild/protobuf": "catalog:",
+    "protobufjs": "catalog:"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "catalog:",
+    "@meridian/config": "workspace:*",
+    "@types/node": "catalog:",
+    "ts-proto": "catalog:",
+    "typescript": "catalog:"
+  }
+}

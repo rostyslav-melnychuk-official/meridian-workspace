@@ -42,7 +42,7 @@ Rules (enforced by `buf lint` + `buf breaking --against main` in CI):
 - Use `google.protobuf.Timestamp` for times; ids are strings (UUIDs).
 - Comment every RPC: what it does and which errors (`NOT_FOUND`, `PERMISSION_DENIED`…) it returns.
 
-Run `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm buf:generate` (target script names; the generated code in `packages/contracts` is not committed).
+Run `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`, `pnpm buf:generate` from the repo root. The generated code in `packages/contracts` is not committed; Turbo regenerates it before builds. Import it by path under `meridian/`, e.g. `@meridian/contracts/character/v1/character_service`.
 
 ## 2. Serve it: a thin gRPC controller (presentation)
 

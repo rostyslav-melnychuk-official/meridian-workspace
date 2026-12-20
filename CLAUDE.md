@@ -12,7 +12,19 @@ All technical decisions and their reasons are in `docs/architecture-decisions.md
 
 How code is structured is in skills under `.claude/skills/`: `backend-*` (architecture, persistence, grpc-endpoint, events, gateway-endpoint, infra-adapter, testing), `frontend-*` (architecture, data, forms, ui-kit, testing), and `e2e-testing` (system tests in `apps/e2e`). Load `backend-architecture` or `frontend-architecture` before any backend or web change. Skills are the source of truth for code structure; update the skill when a convention changes.
 
-The repo is not scaffolded yet. Add build, test, and lint commands here once the workspace exists.
+## Commands
+
+Node 24 (`nvm use`) and pnpm 12 (`packageManager` in `package.json`). Run from the repo root:
+
+- `pnpm install`: install everything (dependency build scripts are off; see `allowBuilds` in `pnpm-workspace.yaml`).
+- `pnpm turbo run lint typecheck test build`: what CI runs. Add `--affected` to run only what changed against `main`; add `--filter <package>` for one package.
+- `pnpm test:int` (Testcontainers, needs Docker), `pnpm test:e2e`: integration and system tests.
+- `pnpm generate`: regenerate `packages/contracts` from `proto/` (Turbo also runs it before builds).
+- `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`: proto checks (breaking compares with `main`).
+- `pnpm format` / `pnpm format:check`: Prettier (Markdown and `openspec/` are not formatted).
+- One test file: `pnpm --filter <package> exec vitest run <path>`.
+
+Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. Shared tsconfig, ESLint, Prettier and Vitest presets are in `packages/config`.
 
 ## Phases
 

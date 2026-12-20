@@ -1,1 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.turbo/
+
+# Generated from proto/ by `pnpm generate` (ADR-004)
+packages/contracts/src/generated/
+
+# Local env and secrets (ADR-014)
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+*.log
+
+# The GM's Obsidian vault mirror is never committed
 vault

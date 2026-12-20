@@ -1,0 +1,30 @@
+{
+  "name": "meridian-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:int": "turbo run test:int",
+    "test:e2e": "turbo run test:e2e",
+    "generate": "turbo run generate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "buf:lint": "buf lint proto",
+    "buf:format": "buf format proto --diff --exit-code",
+    "buf:breaking": "sh scripts/buf-breaking.sh",
+    "buf:generate": "turbo run generate --filter=@meridian/contracts"
+  },
+  "devDependencies": {
+    "@bufbuild/buf": "catalog:",
+    "@meridian/config": "workspace:*",
+    "prettier": "catalog:",
+    "turbo": "catalog:"
+  }
+}

@@ -16,13 +16,11 @@ Read `backend-architecture` first. Decisions: ADR-005 in `docs/architecture-deci
 syntax = "proto3";
 package meridian.events.v1;
 
-message EventMetadata {
-  string event_id = 1;            // UUID, unique per event; consumers dedupe on it
-  google.protobuf.Timestamp occurred_at = 2;
-  string aggregate_id = 3;        // = Kafka key
-  int64 aggregate_version = 4;    // version of the aggregate after this change
-  string actor_id = 5;            // who caused it, empty for system
-}
+import "meridian/events/v1/event_metadata.proto";
+
+// EventMetadata (shared by every event, in event_metadata.proto):
+//   event_id (UUID; consumers dedupe on it), occurred_at, aggregate_id (= Kafka key),
+//   aggregate_version (after this change), actor_id (empty for system)
 
 message SheetUpdated {
   EventMetadata meta = 1;
