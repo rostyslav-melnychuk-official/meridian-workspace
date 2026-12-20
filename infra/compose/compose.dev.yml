@@ -148,27 +148,21 @@ services:
     depends_on:
       identity: { condition: service_healthy }
 
-  # Caddy in front of everything, as in production: /api → gateway. The web app's static files are
-  # added with the web skeleton (issue #5).
+  # Caddy in front of everything, as in production: the web app's build and /api → gateway.
   edge:
     <<: *app-profiles
-    image: caddy:2.11-alpine
+    image: meridian-edge:dev
+    build:
+      context: ../..
+      dockerfile: infra/docker/edge.Dockerfile
     restart: unless-stopped
-    user: '1000:1000'
     environment:
       OTEL_SERVICE_NAME: edge
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4317
       OTEL_EXPORTER_OTLP_PROTOCOL: grpc
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
     tmpfs: ['/data:uid=1000,gid=1000', '/config:uid=1000,gid=1000']
     ports: ['${EDGE_HOST_PORT:-8080}:8080']
     networks: [public, observability]
-    healthcheck:
-      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/healthz']
-      interval: 2s
-      timeout: 3s
-      retries: 30
     depends_on:
       gateway: { condition: service_healthy }
 

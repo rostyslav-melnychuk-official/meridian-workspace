@@ -17,3 +17,5 @@ infra/compose/.env
 docs
 openspec
 vault
+**/storybook-static
+packages/ui/visual/__screenshots__

@@ -98,6 +98,76 @@ export function uiKit() {
   });
 }
 
+/**
+ * Layer rules for apps/web (frontend-architecture §2): feature UI draws from props, containers
+ * only wire hooks to UI, and only hooks and api/ talk to the server. Add after `react()`.
+ */
+export function webApp() {
+  const serverState = {
+    group: ['@tanstack/*', '**/api/*', '**/shared/api', '**/shared/api/*'],
+    message:
+      'Server state lives in hooks; UI and containers get values and callbacks (frontend-architecture §2).',
+  };
+  return defineConfig(
+    {
+      files: ['src/features/*/ui/**/*.{ts,tsx}'],
+      ignores: ['**/*.test.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            paths: [
+              {
+                name: 'react-router',
+                importNames: ['useNavigate', 'useParams', 'useSearchParams', 'useLocation'],
+                message: 'Navigation and route params belong to hooks (frontend-architecture §2).',
+              },
+            ],
+            patterns: [
+              serverState,
+              {
+                group: ['react-hook-form', '@hookform/*'],
+                message:
+                  'Feature UI places form components by name; only src/shared/form touches React Hook Form (frontend-forms).',
+              },
+              {
+                group: ['**/hooks/*', '**/containers/*'],
+                message: 'Feature UI takes props only (frontend-architecture §2).',
+              },
+              {
+                group: ['@meridian/api-schemas'],
+                allowTypeImports: true,
+                message: 'Feature UI may use api-schemas types only (frontend-architecture §2).',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: ['src/features/*/containers/**/*.{ts,tsx}'],
+      rules: { 'no-restricted-imports': ['error', { patterns: [serverState] }] },
+    },
+    {
+      files: ['src/features/*/api/**/*.ts', 'src/shared/api/**/*.ts'],
+      ignores: ['**/*.test.ts'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['react', 'react-dom', '@tanstack/*', 'react-router'],
+                message: 'api/ is one plain function per endpoint, no React (frontend-data §1).',
+              },
+            ],
+          },
+        ],
+      },
+    },
+  );
+}
+
 /** Libraries only infrastructure (and presentation, for transport types) may import. */
 const INFRASTRUCTURE_LIBRARIES = [
   '@prisma/*',
