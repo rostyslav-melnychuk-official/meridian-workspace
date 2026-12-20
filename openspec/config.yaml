@@ -1,32 +1,61 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+# Project context: constraints for OpenSpec artifacts and workflows.
+# Architecture decisions live in docs/architecture-decisions.md; how-to rules live in .claude/skills/.
+context: |
+  Meridian is built as microservices on purpose (learning project): NestJS services
+  gateway, identity, character, activity (phase 1); vault-ingest, lore, wiki-builder (phase 2).
+  Decisions and their reasons: docs/architecture-decisions.md. Follow the ADRs; if a change
+  needs a different decision, say so explicitly and update the ADR as part of the change.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+  Communication: browser -> gateway over REST (Zod schemas in packages/api-schemas);
+  service -> service over gRPC when an answer is needed now; Kafka events (via transactional
+  outbox) for facts other services react to. Contracts live in proto/ and must stay
+  backward compatible (buf breaking).
 
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+  Each service owns its own Postgres database (Prisma). No cross-database access.
+  The service that owns the data enforces permissions.
+
+  Backend implementation follows these skills; load the ones that apply before designing or
+  implementing backend work:
+    backend-architecture (always, for any backend change)
+    backend-persistence, backend-grpc-endpoint, backend-events,
+    backend-gateway-endpoint, backend-infra-adapter, backend-testing
+
+  Frontend (apps/web) implementation follows these skills:
+    frontend-architecture (always, for any web change)
+    frontend-data, frontend-forms, frontend-ui-kit (packages/ui, Storybook), frontend-testing
+
+  System tests across services live in apps/e2e (Playwright against the full compose stack)
+  and follow the e2e-testing skill. Testing levels and where each runs: ADR-017.
+
+  Tests are named after the OpenSpec scenario they prove: "<capability> › <scenario title>".
+  UI is English (react-intl message IDs); vault and player content is shown as written (Ukrainian).
+
+  Phase 2 only: notes with hidden: true must never reach any output, including Kafka topics.
+
+rules:
+  proposal:
+    - Name the phase (1 character management, 2 lore) and the services affected.
+    - State what is out of scope.
+  design:
+    - For each piece of new data, name the single service that owns it.
+    - List new or changed gRPC RPCs, Kafka events/topics, REST endpoints, and ports, and say which are breaking (none should be in a published v1).
+    - Say who enforces each permission rule (must be the owning service).
+    - List which backend-* and frontend-* skills apply to the change.
+    - For UI changes, list new screens and say which run at the table on a phone.
+    - Call out any deviation from docs/architecture-decisions.md and propose the ADR update.
+  tasks:
+    - Order tasks contract-first, outside-in by dependency - proto/api-schemas, then domain and use cases with unit tests, then adapters with integration tests, then controllers/consumers, then gateway, then web.
+    - Every task that adds an adapter, consumer or publisher includes its tests per backend-testing.
+    - Every task that adds a screen part includes its tests per frontend-testing; every spec scenario maps to at least one test named after it.
+    - Every task that adds or changes a UI kit component includes its stories; update visual baselines locally when the look changes on purpose.
+    - Every requirement with a user flow has a task for its apps/e2e tests per e2e-testing.
+    - Keep tasks small enough to review on their own (about half a day or less).
+
+operations:
+  apply:
+    guidance:
+      - Before implementing a backend task, load backend-architecture and the task-specific backend-* skills listed in the design.
+      - Before implementing a web task, load frontend-architecture and the task-specific frontend-* skills listed in the design.
+      - Run the checklist from each loaded skill before marking a task done.
