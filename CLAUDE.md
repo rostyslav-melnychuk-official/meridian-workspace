@@ -4,48 +4,89 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Meridian is a web app for the superhero TTRPG campaign "NEW HEROES - MERIDIAN", played online. It serves the campaign's lore wiki, session recaps, the in-world Hero Registry ranking, and digital character sheets. Users are the GM, players, and the public. Phone (at the table) and desktop are both primary targets. The visual style is comic book.
+Meridian is a web app for the superhero TTRPG campaign "NEW HEROES - MERIDIAN", played online. It serves digital character sheets, the campaign's lore wiki, session recaps, and the in-world Hero Registry ranking. Users are the GM, players, and the public. Phone (at the table) and desktop are both primary targets. The visual style is comic book.
 
-The repo is not scaffolded yet. Add build/test/lint commands here once `app/` and `wiki/` exist.
+The architecture is deliberately over-engineered for its scale: microservices, gRPC, Kafka, and observability are used to gain real experience with them. Don't simplify them away. Every pattern still needs a real job in the product.
+
+All technical decisions and their reasons are in `docs/architecture-decisions.md` (ADRs). Read the relevant ADR before changing architecture, and update it when a decision changes.
+
+How code is structured is in skills under `.claude/skills/`: `backend-*` (architecture, persistence, grpc-endpoint, events, gateway-endpoint, infra-adapter, testing), `frontend-*` (architecture, data, forms, ui-kit, testing), and `e2e-testing` (system tests in `apps/e2e`). Load `backend-architecture` or `frontend-architecture` before any backend or web change. Skills are the source of truth for code structure; update the skill when a convention changes.
+
+The repo is not scaffolded yet. Add build, test, and lint commands here once the workspace exists.
+
+## Phases
+
+1. **Character management (current):** Google login, roles, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM.
+2. **Lore (later):** vault ingestion from LiveSync, Quartz wiki at `/wiki`, Hero Registry, session recaps.
 
 ## Layout
 
+pnpm workspaces + Turborepo monorepo, TypeScript everywhere.
+
 ```
-app/     Next.js (App Router, React) + PostgreSQL + Auth.js (Google login)
-wiki/    Quartz static site generated from the vault
-specs/   OpenSpec specs and changes (spec-driven development)
-vault →  symlink to the GM's live Obsidian vault (outside the repo)
+apps/
+  web/           React SPA (Vite, React Router, TanStack Query)
+  gateway/       NestJS backend-for-frontend: REST + OpenAPI + SSE, session cookie, gRPC client
+  identity/      NestJS gRPC: Google OAuth, users, roles, sessions
+  character/     NestJS gRPC: sheets, assignments; publishes events via outbox
+  activity/      NestJS: Kafka consumer; change history, live stream
+  e2e/           Playwright system tests against the full compose stack
+  vault-ingest/  (phase 2) vault → visibility filter → Kafka
+  lore/          (phase 2) entities, Registry, recaps
+  wiki-builder/  (phase 2) Quartz build
+proto/           .proto contracts for gRPC and Kafka events (Buf)
+packages/
+  contracts/     TypeScript generated from proto/ (never edit by hand)
+  api-schemas/   Zod schemas for the gateway REST API, shared with web
+  ui/            @meridian/ui: comic-book UI kit (shadcn/ui, Tailwind tokens) with Storybook
+  service-kit/   shared Nest bootstrap: env catalogue + typed config, logging, OpenTelemetry, health, shutdown
+  messaging/     Kafka wrappers, outbox relay, idempotent consumers, DLQ
+  vault/         (phase 2) vault parsing and isPublished()
+  config/        shared tsconfig / eslint / prettier
+openspec/        specs and changes (spec-driven development)
+infra/compose/   docker-compose files, Caddyfile, generated .env.example
+infra/observability/  OTel Collector, Loki, Tempo, Prometheus configs; Grafana provisioning
+docs/            architecture decisions (ADRs) and other docs for people; see docs/README.md
 ```
 
-## The vault
+## Architecture rules
 
-- `vault/` is the GM's real Obsidian vault. Treat it as read-only and do not edit, move, or create files in it unless explicitly asked.
+- **Browser → backend:** the SPA talks only to `gateway`, over REST/JSON at `/api` (same origin, no CORS). The browser never speaks gRPC.
+- **Service → service, needs an answer now:** gRPC. Contracts live only in `proto/`. `buf lint` and `buf breaking` must pass; never make a breaking change to a published `v1` package, add a `v2` instead.
+- **Service → service, something happened:** Kafka events (Protobuf payloads, keyed by entity id). Never write to the database and then to Kafka as two steps: write an `outbox` row in the same transaction. Consumers must be idempotent (`processed_event` table) and send poison messages to `<consumer>.dlq`.
+- **Data:** one Postgres container, one database and role per service, Prisma per service. No cross-database access. Get other services' data by gRPC or a local copy built from events.
+- **Authorization:** the gateway validates the session with `identity` and forwards `x-user-id` / `x-user-role` as gRPC metadata. The service that owns the data enforces permissions (a player edits only sheets assigned to them; the GM edits any).
+- **Config:** each service declares its env as a Zod schema built from the shared catalogue in `service-kit`; nothing else reads `process.env`. `.env.example` and `docs/env.md` are generated from the schemas, never edited by hand.
+- **Kubernetes-ready:** stateless services, config only from env, `/healthz` and `/readyz`, graceful shutdown, non-root images, migrations as separate one-shot jobs.
+- **Observability:** every service uses `packages/service-kit` for OpenTelemetry and sends OTLP only to the collector, which routes to Tempo, Loki and Prometheus, viewed in Grafana (production too, LAN only). Development uses `otel-lgtm`. Trace context must propagate through gRPC metadata and Kafka headers.
+- **Testing:** ADR-017. Unit tests with fakes, Testcontainers for real adapters, Storybook story tests for `packages/ui`, Playwright system e2e in `apps/e2e`. UI kit screenshot tests run locally only.
+
+## Build and deploy
+
+- GitHub Actions (public repo, free runners): on PRs, Buf checks, env checks, `turbo lint typecheck test build`, Testcontainers integration tests (`test:int`), and `apps/e2e` against the compose stack. Nightly/weekly: full e2e and mutation testing. On `main`, one image per changed service pushed to GHCR.
+- Runtime: Docker Compose on the GM's TrueNAS SCALE server (Custom App), exposed only through a Cloudflare Tunnel to the `edge` (Caddy) container. Kafka, Postgres, Grafana, and kafka-ui are never exposed publicly (Grafana and kafka-ui are LAN only).
+- Secrets live only in the TrueNAS app env. Never commit secrets, and never bake secrets or vault content into images.
+- Google OAuth redirect URIs need the public HTTPS domain in production and `localhost` in development.
+
+## The vault (phase 2)
+
+- The vault is the GM's real Obsidian vault, synced via Self-hosted LiveSync (CouchDB, E2E encrypted) and mirrored to plain files by `livesync-bridge`. Treat it as read-only and do not edit, move, or create files in it unless explicitly asked.
 - The vault is the source of truth for all lore. The app and wiki only read it.
 - Content is in Ukrainian, including filenames (e.g. `heroes/Чемпіон.md`). The UI is in English and vault content is displayed as written, with no translation.
 - Folders: `heroes`, `villains`, `npcs`, `characters` (player characters), `teams`, `organizations`, `locations`, `notes` (session recaps called issues, `Випуск N - <title>.md`), `Attachments` (images), and `_templates` (exclude from all output).
 - Each note has YAML frontmatter with a `type` field: `hero`, `villain`, `npc`, `pc`, `team`, `organization`, `location`, `session`. `_templates/` shows the full field set for each type.
 - Fields that drive features:
-  - `rank` / `rank_prev`: Hero Registry position and previous position. Present on `hero`, `pc`, and `team`. The Registry is a single top list that shows rank movement.
+  - `rank` / `rank_prev`: Hero Registry position and previous position, on `hero`, `pc`, and `team`. The Registry is a single top list that shows rank movement.
   - `issue`, `date`, `heroes`: on `session` notes, for recaps.
   - `image`, `first_seen`, `status`, `affiliation`, `team`: wikilinks or values used to cross-link entities.
 - Notes use Obsidian syntax: `[[wikilinks]]`, `[[Note|alias]]`, and image embeds like `![[Чемпіон - арт.jpg|300]]`.
 
 ## Visibility
 
-Notes with `hidden: true` must be excluded from every output: wiki pages, search index, graph, backlinks, and app data. The GM reads everything in Obsidian, so there is no GM view of lore in the app. Logins exist for players editing their own character sheets, not to unlock lore.
+Notes with `hidden: true` must be excluded from every output: Kafka topics, databases, wiki pages, search index, graph, backlinks, media, and app data. The GM reads everything in Obsidian, so there is no GM view of lore in the app. Logins exist for players editing their own character sheets, not to unlock lore.
 
-Quartz's built-in drafts filter reads `draft`, not `hidden`, so the wiki needs a custom filter plugin. Exclude hidden content at build time, never only in the UI.
+`isPublished(note)` in `packages/vault` is the single rule (excludes `hidden: true`, `_templates/`, and notes without a valid `type`). `vault-ingest` applies it before publishing anything to Kafka; hidden or deleted notes become tombstones. Quartz's built-in drafts filter reads `draft`, not `hidden`, so the wiki also has a custom filter plugin as a second guard. Never filter only in the UI.
 
-## Architecture
+## Specs
 
-- **Wiki (`wiki/`):** Quartz builds the non-hidden vault into static HTML served at `/wiki` on the same domain as the app. Quartz `baseUrl` must include the `/wiki` path. Quartz emits extensionless links, so Next.js serves the build through a catch-all route that resolves `<path>.html` / `index.html`; files in Next's `public/` won't resolve those links.
-- **App (`app/`):** a single Next.js app with no separate backend service. Route handlers and server actions are the backend. It reads vault frontmatter for the Registry and recaps and applies the same `hidden` rule. Character sheet state (4 stats plus free-text ability descriptions) lives in Postgres and is edited by players. The stat details are not decided yet; they will be defined in `specs/`.
-- **Specs (`specs/`):** new features start as OpenSpec specs or changes before implementation.
-
-## Build and deploy
-
-- Everything is built locally on the GM's Mac, where the vault lives, and deployed with Docker Compose to a home server that already runs Docker and a reverse proxy.
-- One multi-stage Dockerfile builds Quartz, then `next build`, into a single runtime image. Postgres runs as a separate compose service.
-- Docker can't follow the `vault` symlink because it points outside the build context. Pass the vault through compose `build.additional_contexts` (named `vault`) and `COPY --from=vault` in the Dockerfile.
-- The vault is baked into the image, so new notes reach the server by rebuilding and redeploying.
-- Google OAuth redirect URIs need the public HTTPS domain in production and `localhost` in development.
+New features start as OpenSpec changes in `openspec/` before implementation. The character sheet model (4 stats plus free-text abilities) is not defined yet and must be specified there first.
