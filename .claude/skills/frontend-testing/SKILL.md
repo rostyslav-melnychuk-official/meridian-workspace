@@ -33,7 +33,8 @@ test('character-sheets › Player cannot edit a sheet assigned to someone else',
 
 ## Unit tests
 
-- Feature UI renders with plain props, wrapped only in the test `IntlProvider` (and `MemoryRouter` if it renders links). If a UI test needs a `QueryClientProvider`, the component is doing a hook's job.
+- Feature UI renders with plain props through `renderUi` (`src/test/render.tsx`: the real catalogue in UTC, a `MemoryRouter`; a missing message ID fails the test). If a UI test needs a `QueryClientProvider`, the component is doing a hook's job.
+- Tests are `*.test.ts(x)` next to the code, in jsdom; snapshots sit beside the test (`*.test.tsx.snap`).
 - One small snapshot per visible state; review snapshot diffs in PRs like code.
 - Test behaviour by role/label, act with `userEvent`, assert on visible text or on callback props (`vi.fn()`).
 - Vault content in fixtures is real Ukrainian text (e.g. `Чемпіон`), so layout and `lang` handling are exercised.
@@ -66,14 +67,14 @@ export function renderInForm<T extends FieldValues>(
 
 ## Hook tests
 
-- `renderHook` with a fresh `QueryClient` per test (`retry: false`); mock `useNavigate` when the hook navigates.
-- Stub `fetch` with the shared helpers in `src/test/http.ts`: `json(status, body)` and `problem(status, code, extras?)`. Response bodies must satisfy the api-schemas (build them with typed fixture builders, so a schema change breaks the fixtures, not production).
+- `renderHookWithClient` (`src/test/render.tsx`): `renderHook` with a fresh `QueryClient` per test (`retry: false`); mock `useNavigate` when the hook navigates.
+- Stub `fetch` with the shared helpers in `src/test/http.ts`: `stubFetch(...responses)` with `json(status, body)` and `problem(status, code, extras?)` (anything that isn't a `Response` is thrown, like a network failure). Response bodies must satisfy the api-schemas (build them with typed fixture builders, so a schema change breaks the fixtures, not production).
 - Optimistic updates: assert the cache changes immediately and rolls back on error.
 - Live updates: use a fake `EventSource` (`src/test/fake-event-source.ts`) to emit events; assert the cache is updated, stale versions are ignored, and reconnect invalidates.
 
 ## MSW (local development only)
 
-- `src/test/msw/handlers.ts` mocks the gateway from api-schemas fixtures, so screens can be built with `pnpm --filter web dev:mock` without running the backend.
+- `src/test/msw/handlers.ts` mocks the gateway from api-schemas fixtures (`src/test/fixtures.ts`), so screens can be built with `pnpm --filter @meridian/web dev:mock` without running the backend. MSW's Vite plugin (`msw/vite`) is added only in `mock` mode and serves the worker script itself; nothing MSW reaches a build.
 - Not used by e2e; e2e always hits the real stack.
 
 ## E2E

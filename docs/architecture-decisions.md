@@ -225,7 +225,8 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
   - **Storybook** in `packages/ui` is the workbench and the documentation of the kit: every component has stories for its variants and states, and the tokens have a docs page.
   - The kit knows nothing about the app: no `react-intl`, no React Hook Form, no data fetching, no Meridian domain words. Texts come in as plain strings (the app translates first). Form components bound to React Hook Form stay in `apps/web/src/shared/form`.
   - It is a **just-in-time package**: it exports TypeScript source, with no build step of its own. Vite in `apps/web` and Storybook compile it. The web app's CSS imports the kit's theme and adds an `@source` for the package, so Tailwind finds the classes it uses.
-- Code structure: layered (api → hook → container → props-only UI) described in the `frontend-architecture` skill and the other `frontend-*` skills.
+- Code structure: layered (api → hook → container → props-only UI) described in the `frontend-architecture` skill and the other `frontend-*` skills. The `webApp()` ESLint preset in `packages/config` enforces the layer imports.
+- Development: `pnpm --filter @meridian/web dev` proxies `/api` to `edge` (http://localhost:8080); `dev:mock` answers `/api` from MSW handlers (MSW's Vite plugin, mock mode only, never in a build).
 - Tests: see ADR-017.
 
 **Why.** A REST gateway is the standard backend-for-frontend pattern: the browser gets a simple, cache-friendly API, and internal contracts can change behind it. A separate UI package with Storybook keeps the comic-book design in one place, lets components be built and reviewed without running the app, and gives a natural target for visual regression tests (ADR-017).
@@ -307,7 +308,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
   - Profiles: none (infrastructure and otel-lgtm), `full` (plus every service, `*-migrate` jobs and `edge`, built from the checkout), `e2e` (the same services, what `apps/e2e` and CI run against; later it also selects the fake OAuth provider), `tools` (kafka-ui). `pnpm stack …` wraps `docker compose -f infra/compose/compose.dev.yml …`.
   - It uses fixed development credentials, written in the file. Production (`compose.yml`) reads every secret as `${VAR}` from the TrueNAS app env.
   - Host ports (edge 8080, Grafana 3001, Postgres 5432, Kafka 9094, kafka-ui 8081) can be overridden in `infra/compose/.env`, for machines where another project holds them.
-  - Until the web app exists (issue #5), `edge` is the stock Caddy image with `infra/compose/Caddyfile` mounted. It starts each request's trace (`tracing` directive), so one trace covers edge → gateway → services → Postgres.
+  - `edge` is built from `infra/docker/edge.Dockerfile`: the web app's Vite build in `/srv` plus `infra/compose/Caddyfile`, non-root. Caddy serves `/assets/*` as immutable (a missing bundle is a 404), every other non-API path as the file or `index.html` (`no-cache`), and sends security headers on every response (CSP on the app's documents: same origin only, inline styles allowed for the toast library, fonts as files). It starts each request's trace (`tracing` directive), so one trace covers edge → gateway → services → Postgres.
 
 ---
 

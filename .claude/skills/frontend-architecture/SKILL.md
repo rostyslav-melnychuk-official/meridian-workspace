@@ -14,7 +14,9 @@ The web app is a React + TypeScript SPA built with Vite. It talks only to the ga
 | Visual components, styling, comic theme, mobile layout, accessibility | `frontend-ui-kit` |
 | Tests | `frontend-testing` |
 
-> The app is not scaffolded yet. Paths below describe the target shape. When the real code differs, follow the code and update this skill.
+> The skeleton exists (`app/`, `shared/{api,form,hooks,i18n,lib}`, `test/`, and the placeholder `features/home` calling `/api/ping`). Feature folders other than `home` are the target shape. When the real code differs, follow the code and update this skill.
+>
+> Commands: `pnpm --filter @meridian/web dev` (Vite on :5173, `/api` proxied to edge on :8080, so start the stack with `--profile full`), `dev:mock` (no backend: MSW), `test`, `build`. ESLint's `webApp()` preset enforces the import rules of §2.
 
 ## 1. Goal
 
@@ -46,7 +48,7 @@ Rules:
 - **Containers never** hold logic. About to write an `if`, a `.map` over data or a computed value in a container? Move it into the hook.
 - **Hooks never** return JSX. They return values and functions named for the UI (`sheet`, `isLoading`, `errorMessageId`, `onRetry`, `onStatChange`), not raw query objects.
 - Features don't import from other features. Shared pieces move to `src/shared/`.
-- Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them.
+- Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them. IDs are type-checked against the catalogue: hooks and props use the `MessageId` type from `src/shared/i18n`.
 - **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue (`frontend-ui-kit` covers `lang="uk"` and fonts).
 - **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Never compute permissions from roles in the browser beyond route gating.
 
@@ -57,10 +59,10 @@ apps/web/
   src/
     app/                    # providers (QueryClient, IntlProvider, Router), root layout, error boundary
     shared/
-      form/                 # form components
+      form/                 # form components, applyServerErrors / formLevelErrorId
       api/                  # client.ts (apiRequest), ApiError, live.ts (SSE helper)
       hooks/                # useSession, useLiveEvents, …
-      i18n/                 # messages/en.json, IntlProvider setup
+      i18n/                 # messages/en.json, AppIntlProvider, MessageId type
       lib/                  # pure helpers
     features/
       auth/                 # login screen, session, logout
@@ -68,7 +70,8 @@ apps/web/
       assignments/          # GM assigns sheets to players
       history/              # change history of a sheet
       table/                # GM live table view
-    test/                   # render helpers, renderInForm, http helpers, MSW handlers
+    test/                   # setup, TestIntlProvider, render (renderUi, renderHookWithClient), renderInForm,
+                            # http (json, problem, stubFetch), fake-event-source, fixtures, msw/handlers
 ```
 
 The UI kit is the `@meridian/ui` package (`packages/ui`, `frontend-ui-kit`). User-flow tests are in `apps/e2e` (`e2e-testing`).

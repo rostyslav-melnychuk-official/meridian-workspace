@@ -1,0 +1,125 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SignalCheck > announces an error with its reference and retries on tap 1`] = `
+<div>
+  <section
+    aria-busy="false"
+    aria-labelledby="_r_2_"
+    class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+    data-slot="panel"
+  >
+    <h2
+      class="mb-4"
+      id="_r_2_"
+    >
+      <span
+        class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+        data-slot="label-tag"
+      >
+        Signal check
+      </span>
+    </h2>
+    <div
+      class="space-y-3"
+    >
+      <p
+        class="font-medium text-hero-red-ink"
+        role="alert"
+      >
+        The server is busy or restarting. Try again in a moment.
+      </p>
+      <p
+        class="text-sm text-ink-muted"
+      >
+        Error reference: 4bf92f35
+      </p>
+      <button
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base"
+        data-slot="button"
+      >
+        Try again
+      </button>
+    </div>
+  </section>
+</div>
+`;
+
+exports[`SignalCheck > shows skeletons while loading 1`] = `
+<div>
+  <section
+    aria-busy="true"
+    aria-labelledby="_r_0_"
+    class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+    data-slot="panel"
+  >
+    <h2
+      class="mb-4"
+      id="_r_0_"
+    >
+      <span
+        class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+        data-slot="label-tag"
+      >
+        Signal check
+      </span>
+    </h2>
+    <div
+      class="space-y-2"
+    >
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-6 w-3/4"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-5 w-1/2"
+        data-slot="skeleton"
+      />
+      <span
+        class="sr-only"
+      >
+        Loading…
+      </span>
+    </div>
+  </section>
+</div>
+`;
+
+exports[`SignalCheck > shows the answer and when it came 1`] = `
+<div>
+  <section
+    aria-busy="false"
+    aria-labelledby="_r_1_"
+    class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+    data-slot="panel"
+  >
+    <h2
+      class="mb-4"
+      id="_r_1_"
+    >
+      <span
+        class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+        data-slot="label-tag"
+      >
+        Signal check
+      </span>
+    </h2>
+    <div
+      class="space-y-2"
+    >
+      <p
+        class="text-lg"
+      >
+        Headquarters answered: “pong”
+      </p>
+      <span
+        class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-ink text-white"
+        data-slot="badge"
+      >
+        Answered at 6:30:05 PM
+      </span>
+    </div>
+  </section>
+</div>
+`;

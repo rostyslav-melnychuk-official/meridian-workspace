@@ -12,6 +12,7 @@ catalog:
   '@fontsource-variable/sofia-sans-extra-condensed': 5.3.1
   '@grpc/grpc-js': 1.14.7
   '@grpc/proto-loader': 0.8.1
+  '@hookform/resolvers': 7.0.22
   '@nestjs-cls/transactional': 4.0.4
   '@nestjs-cls/transactional-adapter-prisma': 2.0.4
   '@nestjs/common': 12.7.3
@@ -48,7 +49,12 @@ catalog:
   '@storybook/addon-vitest': 11.0.7
   '@storybook/react-vite': 11.0.7
   '@tailwindcss/vite': 4.3.5
+  '@tanstack/react-query': 5.108.9
   '@testcontainers/postgresql': 12.2.3
+  '@testing-library/dom': 10.4.2
+  '@testing-library/jest-dom': 8.0.0
+  '@testing-library/react': 16.3.3
+  '@testing-library/user-event': 14.6.15
   '@types/express': 5.0.6
   '@types/node': 24.19.5
   '@types/react': 19.3.4
@@ -67,7 +73,9 @@ catalog:
   # Must match the version @opentelemetry/instrumentation uses: instrumentations register their
   # hooks on it, and the kit starts its loader (telemetry/start-telemetry.ts).
   import-in-the-middle: 3.7.2
+  jsdom: 31.3.0
   lucide-react: 1.94.0
+  msw: 3.0.12
   nestjs-cls: 7.1.0
   nestjs-pino: 5.3.2
   nestjs-zod: 5.6.0
@@ -81,6 +89,9 @@ catalog:
   radix-ui: 1.9.1
   react: 19.3.1
   react-dom: 19.3.1
+  react-hook-form: 7.94.0
+  react-intl: 13.0.0
+  react-router: 8.5.5
   reflect-metadata: 0.2.2
   rxjs: 7.8.2
   sonner: 2.0.8

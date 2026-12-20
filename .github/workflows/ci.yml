@@ -111,11 +111,15 @@ jobs:
           --set identity.cache-to=type=gha,scope=identity,mode=max
           --set gateway.cache-from=type=gha,scope=gateway
           --set gateway.cache-to=type=gha,scope=gateway,mode=max
-          identity gateway
+          --set edge.cache-from=type=gha,scope=edge
+          --set edge.cache-to=type=gha,scope=edge,mode=max
+          identity gateway edge
       - name: Start the stack
         run: pnpm stack --profile e2e up -d --no-build --wait --wait-timeout 300
       - name: Build what the tests import
         run: pnpm turbo run build --filter=@meridian/e2e^...
+      - name: Browsers for the phone (WebKit) and desktop (Chromium) projects
+        run: pnpm --filter @meridian/e2e exec playwright install --with-deps webkit chromium
       - name: Playwright
         run: pnpm test:system
       - name: Collect container logs

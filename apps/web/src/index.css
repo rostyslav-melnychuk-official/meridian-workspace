@@ -1,0 +1,14 @@
+/* The app's styles are the UI kit's (frontend-ui-kit): Tailwind, the kit's tokens, and the kit's
+   sources plus the app's own scanned for classes. */
+@import 'tailwindcss';
+@import '@meridian/ui/theme.css';
+@source '../../../packages/ui/src';
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    min-height: 100dvh;
+  }
+}

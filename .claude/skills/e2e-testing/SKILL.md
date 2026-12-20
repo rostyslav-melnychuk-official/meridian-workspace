@@ -7,7 +7,7 @@ description: System end-to-end tests for Meridian in apps/e2e with Playwright, a
 
 ADR-017. These tests prove the whole system works together: browser → `edge` → `gateway` → gRPC services → outbox → Kafka → `activity` → SSE. Rules are tested lower down (`backend-testing`, `frontend-testing`); here, test flows and wiring.
 
-> `apps/e2e` exists with the `@smoke` walking-skeleton test (`tests/system/ping.api.spec.ts`). `fixtures/` and the phase 1 flows below are the target shape. When the real code differs, follow the code and update this skill.
+> `apps/e2e` exists with the walking-skeleton tests in `tests/system/`: `ping.api.spec.ts`, `edge.api.spec.ts` (headers, caching) and the `@smoke` browser test `home.spec.ts`. `fixtures/` and the phase 1 flows below are the target shape. When the real code differs, follow the code and update this skill.
 
 ## Layout
 
@@ -48,7 +48,7 @@ apps/e2e/
 | `desktop` | Chromium, 1280 px | GM screens: creating and assigning sheets, history |
 | `api` | no browser | `*.api.spec.ts` |
 
-Files decide the project: `*.api.spec.ts` run only in `api`; other specs run in `phone` and `desktop` (narrow with `test.skip(({ isMobile }) => …)` when a flow belongs to one device). Don't run every test on every device. Browsers are installed only when the first browser test lands: `pnpm --filter @meridian/e2e exec playwright install --with-deps webkit chromium` (also add it to the CI job).
+Files decide the project: `*.api.spec.ts` run only in `api`; other specs run in `phone` and `desktop` (narrow with `test.skip(({ isMobile }) => …)` when a flow belongs to one device). Don't run every test on every device. Install the browsers once locally with `pnpm --filter @meridian/e2e exec playwright install webkit chromium` (CI does it with `--with-deps` in the `e2e` job). Browser tests fail on console errors and page errors where it matters (the `@smoke` home test does), which catches Content Security Policy violations from `edge`.
 
 ## What to cover
 

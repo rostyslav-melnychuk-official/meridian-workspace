@@ -23,7 +23,9 @@ test.describe('walking skeleton', () => {
   });
 
   test('service probes are not reachable through edge', async ({ request }) => {
-    expect((await request.get('/readyz')).status()).toBe(404);
+    // /readyz outside /api is a client-side route of the web app, not the gateway's probe.
+    const readyz = await request.get('/readyz');
+    expect(readyz.headers()['content-type']).toMatch(/^text\/html/);
     expect((await request.get('/api/healthz')).status()).toBe(404);
   });
 });
