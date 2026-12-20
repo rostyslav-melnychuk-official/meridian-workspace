@@ -26,6 +26,8 @@ Node 24 (`nvm use`) and pnpm 12 (`packageManager` in `package.json`). Run from t
 - `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`: proto checks (breaking compares with `main`).
 - `pnpm format` / `pnpm format:check`: Prettier (Markdown and `openspec/` are not formatted).
 - One test file: `pnpm --filter <package> exec vitest run <path>`.
+- UI kit (`packages/ui`): `pnpm --filter @meridian/ui storybook` (http://localhost:6006). Its `test` runs every story in headless Chromium with axe (once: `pnpm --filter @meridian/ui exec playwright install chromium`). `test:visual` / `test:visual:update` take screenshots inside the pinned Playwright Docker image; they are local only and the baselines are committed.
+- Playwright MCP (`.mcp.json`, project scope) lets Claude drive a real browser: open Storybook or the running app to check layout at 360 px and on desktop.
 - A built service runs as `node --import ./dist/instrumentation.js dist/main.js` (telemetry must load first).
 
 Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. Shared tsconfig, ESLint, Prettier and Vitest presets are in `packages/config`.

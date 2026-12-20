@@ -221,7 +221,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 - Live updates: `EventSource` on `/api/live/...` (SSE). SSE works through Cloudflare Tunnel and reconnects on its own.
 - Mobile-first. Phone at the table and desktop are both primary targets.
 - UI in English through `react-intl` message IDs (one English catalogue, so another language can be added without touching components). Vault and player content is shown as written (Ukrainian), marked `lang="uk"`.
-- UI kit: a separate workspace package, `packages/ui` (`@meridian/ui`): shadcn/ui on Radix with Tailwind v4 design tokens, themed as a punk-zine comic that matches the campaign's paper character sheet (black spattered page, torn paper panels, red/blue/mustard accents, brush display type, label tags, halftone). Fonts must cover Ukrainian Cyrillic and are self-hosted.
+- UI kit: a separate workspace package, `packages/ui` (`@meridian/ui`): shadcn/ui on Radix with Tailwind v4 design tokens, themed as a punk-zine comic that matches the campaign's paper character sheet (black spattered page, torn paper panels, red/blue/mustard accents, brush display type, label tags, halftone). Fonts must cover Ukrainian Cyrillic and are self-hosted: Sofia Sans Extra Condensed (display), Rubik (body) and Caveat (hand), from `@fontsource-variable` packages, each checked for `ґ є і ї ʼ`. No condensed brush typeface covers Ukrainian, so the brush look comes from brush-stroke shapes behind the display type.
   - **Storybook** in `packages/ui` is the workbench and the documentation of the kit: every component has stories for its variants and states, and the tokens have a docs page.
   - The kit knows nothing about the app: no `react-intl`, no React Hook Form, no data fetching, no Meridian domain words. Texts come in as plain strings (the app translates first). Form components bound to React Hook Form stay in `apps/web/src/shared/form`.
   - It is a **just-in-time package**: it exports TypeScript source, with no build step of its own. Vite in `apps/web` and Storybook compile it. The web app's CSS imports the kit's theme and adds an `@source` for the package, so Tailwind finds the classes it uses.
@@ -458,7 +458,7 @@ Testcontainers is a library that starts real Docker containers from inside a tes
 
 ### UI kit: Storybook and visual tests
 
-- Every component in `packages/ui` has stories for its variants and states. Stories double as tests (interactions and axe accessibility checks) and run on every PR.
+- Every component in `packages/ui` has stories for its variants and states. Stories double as tests (interactions and axe accessibility checks) and run on every PR, in headless Chromium that the CI job installs before `turbo test`.
 - Visual regression is **local only**: a script runs Playwright inside the official Playwright Docker image, pinned to the same version as `@playwright/test`, screenshots every story at phone and desktop widths, and compares them to the committed baselines. Rendering inside one pinned image keeps fonts and anti-aliasing identical on any machine. When a change is intended, update the baselines and commit them with the change, so the PR shows the before and after images.
 
 ### System e2e: `apps/e2e`

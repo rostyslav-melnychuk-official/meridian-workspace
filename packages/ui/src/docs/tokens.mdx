@@ -1,0 +1,151 @@
+import { ColorItem, ColorPalette, Meta, Typeset } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Tokens" />
+
+# Tokens
+
+The kit's look is a **punk-zine comic**, after the campaign's paper character sheet ("Реєстр героя"):
+torn paper cut-outs on a black, ink-spattered page, brush lettering, label tags, halftone and doodles.
+Every value below is a Tailwind v4 token in `src/theme.css`. Components use the tokens (`bg-paper`,
+`border-ink`, `shadow-pop`), never raw colours or arbitrary values. Tailwind's default palette,
+fonts, shadows and radii are switched off, so only these exist.
+
+## Colour
+
+Text always sits on paper, never directly on the black page, except banners and tags made for it.
+Each accent has an `on-…` colour for text on it that meets WCAG AA.
+
+<ColorPalette>
+  <ColorItem
+    title="Surfaces"
+    subtitle="page · paper · paper-aged · photo"
+    colors={{ page: '#0c0c0c', paper: '#f3e5d8', 'paper-aged': '#d5d0b4', photo: '#ffffff' }}
+  />
+  <ColorItem
+    title="Ink"
+    subtitle="ink · ink-muted (hints, 7.8:1 on paper) · rule (notebook lines, decoration)"
+    colors={{ ink: '#0c0c0c', 'ink-muted': '#4a443d', rule: '#8f8a74' }}
+  />
+  <ColorItem
+    title="Hero red"
+    subtitle="main accent: titles, banners, primary actions · on-hero-red 5.0:1 · hero-red-ink for red text on paper (5.8:1)"
+    colors={{ 'hero-red': '#cb3b30', 'on-hero-red': '#ffffff', 'hero-red-ink': '#a52a22' }}
+  />
+  <ColorItem
+    title="Hero blue"
+    subtitle="on-hero-blue 6.2:1"
+    colors={{ 'hero-blue': '#2d62a2', 'on-hero-blue': '#ffffff' }}
+  />
+  <ColorItem
+    title="Hero yellow"
+    subtitle="mustard · on-hero-yellow 8.1:1"
+    colors={{ 'hero-yellow': '#cf9f37', 'on-hero-yellow': '#0c0c0c' }}
+  />
+</ColorPalette>
+
+## Type
+
+Three roles, all self-hosted from `@fontsource` and checked for the Ukrainian letters
+`ґ Ґ є Є і І ї Ї ʼ` (not only Russian Cyrillic).
+
+**Display** (`font-display`): Sofia Sans Extra Condensed, heavy, uppercase and italic, for titles,
+banners, tags, stat names and big numbers.
+
+<Typeset
+  fontFamily="'Sofia Sans Extra Condensed Variable'"
+  fontSizes={[48, 32, 24]}
+  fontWeight={900}
+  sampleText="РЕЄСТР ГЕРОЯ · ҐАНОК ЇЖАКА · HERO REGISTRY"
+/>
+
+**Body** (`font-body`, the default): Rubik, for inputs and long text. Body text is at least 16px,
+which also stops iOS from zooming on input focus.
+
+<Typeset
+  fontFamily="'Rubik Variable'"
+  fontSizes={[20, 16]}
+  sampleText="Тіло виділяє чорнила — ними я малюю. Сімʼя невідома. Ґудзик, їжак, єнот, інжир."
+/>
+
+**Hand** (`font-hand`): Caveat, for short flavour lines only.
+
+<Typeset
+  fontFamily="'Caveat Variable'"
+  fontSizes={[24, 20]}
+  sampleText="Справжній герой не падає після першого удару."
+/>
+
+## Shadow, radius, spacing
+
+- `shadow-pop-sm` / `shadow-pop` / `shadow-pop-lg`: 2 / 4 / 6 px hard offset, no blur, for badges /
+  cards and buttons / dialogs. Pressed buttons move into the shadow (`translate-1`).
+- `drop-shadow-pop`: the same 4 px as a filter, for torn panels (a mask cuts a box shadow away).
+- `rounded-scrap`: 2px; cut paper is (almost) square.
+- `touch` (`size-touch`, `min-h-touch`): 44px, the smallest touch target.
+- `rule`: 2rem, the line height of lined inputs.
+- `max-w-phone`: 360px, the phone design width.
+
+## Textures (utilities)
+
+Decorative only: never behind body text or inputs, and always on `aria-hidden` elements.
+
+<div className="flex flex-wrap gap-6 not-prose">
+  <figure className="flex flex-col gap-2">
+    <div className="surface-page size-32" />
+    <figcaption>
+      <code>surface-page</code>: the black spattered page
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="spatter size-32 bg-paper" />
+    <figcaption>
+      <code>spatter</code>: ink flecks
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="halftone size-32" />
+    <figcaption>
+      <code>halftone</code>: ink dots
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="halftone-pop size-32" />
+    <figcaption>
+      <code>halftone-pop</code>: red→blue fade
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="drop-shadow-pop">
+      <div className="torn-edge size-32 bg-paper-aged" />
+    </div>
+    <figcaption>
+      <code>torn-edge</code>: ragged mask (Panel <code>edge="torn"</code>)
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="brush-stroke h-12 w-48 bg-hero-red" />
+    <figcaption>
+      <code>brush-stroke</code>: banners
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="paint-square size-16 bg-hero-blue" />
+    <figcaption>
+      <code>paint-square</code>: number markers
+    </figcaption>
+  </figure>
+  <figure className="flex flex-col gap-2">
+    <div className="lined h-32 w-48 bg-photo" />
+    <figcaption>
+      <code>lined</code>: notebook rules
+    </figcaption>
+  </figure>
+</div>
+
+## Focus, rotation, motion
+
+- **Focus:** `focus-ring` is a 3px outline: ink on paper, mustard inside `surface-page`. Never remove
+  an outline without this replacement.
+- **Rotation:** tags, stickers, banners and portrait frames tilt by 1–2° (`-rotate-1`, `rotate-2`).
+  Never rotate inputs, body text or anything a finger has to hit precisely.
+- **Motion:** `animate-stamp` (160ms) and `animate-wobble` (200ms), always behind `motion-safe:`.
