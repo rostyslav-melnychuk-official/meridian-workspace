@@ -1,11 +1,21 @@
-import type { MeResponse, PingResponse } from '@meridian/api-schemas';
+import type { MeResponse, PingResponse, UserSummary } from '@meridian/api-schemas';
 import type {
   CompleteSignInResponse,
   PingResponse as PingResponseProto,
+  ListUsersResponse,
   User as UserProto,
   ValidateSessionResponse,
 } from '@meridian/contracts/identity/v1/identity_service';
+import { knownPermissions } from '@meridian/permissions';
 import type { CompletedSignIn, ValidatedSession } from './identity.client.js';
+
+/**
+ * A proto `repeated` field as received. proto-loader leaves an empty one out (undefined), whatever
+ * the generated type says, so read every repeated field through this.
+ */
+function repeated<T>(list: readonly T[] | undefined): readonly T[] {
+  return list ?? [];
+}
 
 /** proto ↔ REST contract. Proto types never reach controllers. */
 export const IdentityMapper = {
@@ -21,7 +31,22 @@ export const IdentityMapper = {
       displayName: user.displayName,
       email: user.email,
       ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+      // Unknown names are dropped (ADR-019).
+      permissions: knownPermissions(repeated(user.permissions)),
     };
+  },
+
+  toUserSummary(user: UserProto): UserSummary {
+    if (!user.lastSignedInAt) throw new Error('identity user has no last_signed_in_at');
+    return {
+      ...IdentityMapper.toMe(user),
+      permissions: knownPermissions(repeated(user.permissions)),
+      lastSignedInAt: user.lastSignedInAt.toISOString(),
+    };
+  },
+
+  toUserSummaries(res: ListUsersResponse): UserSummary[] {
+    return repeated(res.users).map((u) => IdentityMapper.toUserSummary(u));
   },
 
   toCompletedSignIn(res: CompleteSignInResponse): CompletedSignIn {

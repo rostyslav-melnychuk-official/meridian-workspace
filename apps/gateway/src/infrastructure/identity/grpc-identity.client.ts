@@ -1,4 +1,6 @@
-import type { PingResponse } from '@meridian/api-schemas';
+import type { PingResponse, UserSummary } from '@meridian/api-schemas';
+import type { Actor } from '@meridian/service-kit';
+import { grpcMetadataOf } from '@meridian/service-kit/grpc';
 import type { Observable } from 'rxjs';
 import {
   IDENTITY_SERVICE_NAME,
@@ -70,6 +72,20 @@ export class GrpcIdentityClient extends IdentityClient implements OnModuleInit {
 
   async signOut(sessionToken: string): Promise<void> {
     await this.call(this.identity.signOut({ sessionToken }));
+  }
+
+  async listUsers(actor: Actor): Promise<UserSummary[]> {
+    return IdentityMapper.toUserSummaries(
+      await this.call(this.identity.listUsers({}, grpcMetadataOf(actor))),
+    );
+  }
+
+  async grantPermission(actor: Actor, userId: string, permission: string): Promise<void> {
+    await this.call(this.identity.grantPermission({ userId, permission }, grpcMetadataOf(actor)));
+  }
+
+  async revokePermission(actor: Actor, userId: string, permission: string): Promise<void> {
+    await this.call(this.identity.revokePermission({ userId, permission }, grpcMetadataOf(actor)));
   }
 
   /** One unary call with the configured deadline. */

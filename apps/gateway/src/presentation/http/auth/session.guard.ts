@@ -1,4 +1,4 @@
-import { Clock } from '@meridian/service-kit';
+import { Actor, Clock } from '@meridian/service-kit';
 import { Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
@@ -54,7 +54,10 @@ export class SessionGuard implements CanActivate {
         this.clock.now(),
       );
     }
-    req[REQUEST_SESSION] = { actor: { userId: session.user.id }, user: session.user };
+    req[REQUEST_SESSION] = {
+      actor: new Actor(session.user.id, session.user.permissions),
+      user: session.user,
+    };
     return true;
   }
 }

@@ -1,4 +1,5 @@
-import type { MeResponse, PingResponse } from '@meridian/api-schemas';
+import type { MeResponse, PingResponse, UserSummary } from '@meridian/api-schemas';
+import type { Actor } from '@meridian/service-kit';
 
 export interface StartedSignIn {
   authorizationUrl: string;
@@ -37,4 +38,11 @@ export abstract class IdentityClient {
   /** Rejects with gRPC UNAUTHENTICATED / NOT_AUTHENTICATED when the session isn't valid. */
   abstract validateSession(sessionToken: string): Promise<ValidatedSession>;
   abstract signOut(sessionToken: string): Promise<void>;
+
+  /** Every user with their permissions. Rejects with PERMISSION_REQUIRED for non-managers. */
+  abstract listUsers(actor: Actor): Promise<UserSummary[]>;
+  /** Idempotent. Rejects with PERMISSION_REQUIRED, UNKNOWN_PERMISSION, PERMISSION_NOT_GRANTABLE or USER_NOT_FOUND. */
+  abstract grantPermission(actor: Actor, userId: string, permission: string): Promise<void>;
+  /** Idempotent; the same errors as `grantPermission`. */
+  abstract revokePermission(actor: Actor, userId: string, permission: string): Promise<void>;
 }

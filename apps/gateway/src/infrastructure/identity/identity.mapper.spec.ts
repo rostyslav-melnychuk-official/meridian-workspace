@@ -24,6 +24,7 @@ describe('IdentityMapper users and sessions', () => {
     displayName: 'Чемпіон',
     email: 'champion@example.com',
     lastSignedInAt: new Date('2026-12-20T10:00:00.000Z'),
+    permissions: ['character.sheet.create'],
   };
   const expiresAt = new Date('2027-01-19T10:00:00.000Z');
 
@@ -32,6 +33,7 @@ describe('IdentityMapper users and sessions', () => {
       id: user.id,
       displayName: 'Чемпіон',
       email: 'champion@example.com',
+      permissions: ['character.sheet.create'],
     });
     expect(IdentityMapper.toMe({ ...user, avatarUrl: 'https://x/p' })).toMatchObject({
       avatarUrl: 'https://x/p',
@@ -53,5 +55,28 @@ describe('IdentityMapper users and sessions', () => {
     expect(() => IdentityMapper.toValidatedSession({ user, expiresAt: undefined })).toThrow(
       /expires_at/,
     );
+  });
+
+  it('drops permission names it does not know, and reads a missing list as none', () => {
+    expect(
+      IdentityMapper.toMe({ ...user, permissions: ['retired.old.thing', 'activity.history.read'] })
+        .permissions,
+    ).toEqual(['activity.history.read']);
+    const withoutList = { ...user } as Partial<typeof user>;
+    delete withoutList.permissions;
+    expect(IdentityMapper.toMe(withoutList as typeof user).permissions).toEqual([]);
+  });
+
+  it('maps listed users with an ISO last sign-in time', () => {
+    expect(IdentityMapper.toUserSummaries({ users: [user] })).toEqual([
+      {
+        id: user.id,
+        displayName: 'Чемпіон',
+        email: 'champion@example.com',
+        permissions: ['character.sheet.create'],
+        lastSignedInAt: '2026-12-20T10:00:00.000Z',
+      },
+    ]);
+    expect(IdentityMapper.toUserSummaries({} as { users: [] })).toEqual([]);
   });
 });

@@ -27,10 +27,10 @@
 
 ## 5. gateway
 
-- [ ] 5.1 Use `service-kit`'s `Actor`; `SessionGuard` builds it with permissions; `IdentityClient` / `GrpcIdentityClient` gain `listUsers`, `grantPermission`, `revokePermission` (sending `actorMetadata`) and map `permissions`; verify mapper unit tests (unknown names dropped) and that `GET /api/me` returns `permissions` with a faked `IdentityClient`.
-- [ ] 5.2 `SessionCache.deleteUser(userId)` (secondary index, kept in step with eviction and expiry); verify unit tests (entries for that user gone, others kept, index doesn't grow past the bound).
-- [ ] 5.3 `@RequirePermission` and global `PermissionGuard` after `SessionGuard`; verify a gateway e2e test with a test-only controller: "access-control › Request without the permission is refused" (403, `PERMISSION_REQUIRED`, `detail` names it) and allowed with the permission.
-- [ ] 5.4 Gateway `users` module: `GET /api/users`, `PUT` / `DELETE /api/users/{userId}/permissions/{permission}` (Origin-checked, `@RequirePermission('identity.permission.manage')`), dropping the target's cache entries on success; verify gateway e2e tests with a faked `IdentityClient`: 204s, `PERMISSION_REQUIRED` → 403, `USER_NOT_FOUND` → 404, `UNKNOWN_PERMISSION` / `PERMISSION_NOT_GRANTABLE` → 400, missing Origin → 403, "access-control › Caller's permissions reach the service" (the fake sees the actor's id and permissions), and `/api/docs-json` lists the routes.
+- [x] 5.1 Use `service-kit`'s `Actor`; `SessionGuard` builds it with permissions; `IdentityClient` / `GrpcIdentityClient` gain `listUsers`, `grantPermission`, `revokePermission` (sending `actorMetadata`) and map `permissions`; verify mapper unit tests (unknown names dropped) and that `GET /api/me` returns `permissions` with a faked `IdentityClient`.
+- [x] 5.2 `SessionCache.deleteUser(userId)` (secondary index, kept in step with eviction and expiry); verify unit tests (entries for that user gone, others kept, index doesn't grow past the bound).
+- [x] 5.3 `@RequirePermission` and global `PermissionGuard` after `SessionGuard`; verify a gateway e2e test with a test-only controller: "access-control › Request without the permission is refused" (403, `PERMISSION_REQUIRED`, `detail` names it) and allowed with the permission.
+- [x] 5.4 Gateway `users` module: `GET /api/users`, `PUT` / `DELETE /api/users/{userId}/permissions/{permission}` (Origin-checked, `@RequirePermission('identity.permission.manage')`), dropping the target's cache entries on success; verify gateway e2e tests with a faked `IdentityClient`: 204s, `PERMISSION_REQUIRED` → 403, `USER_NOT_FOUND` → 404, `UNKNOWN_PERMISSION` / `PERMISSION_NOT_GRANTABLE` → 400, missing Origin → 403, "access-control › Caller's permissions reach the service" (the fake sees the actor's id and permissions), and `/api/docs-json` lists the routes.
 
 ## 6. Dev stack
 

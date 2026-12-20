@@ -1,6 +1,6 @@
 import { Metadata, status } from '@grpc/grpc-js';
 import { describe, expect, it } from 'vitest';
-import { actorFromMetadata } from '../grpc/actor-from-metadata.js';
+import { actorFromMetadata, grpcMetadataOf } from '../grpc/actor-from-metadata.js';
 import { toGrpcError, ERROR_CODE_METADATA_KEY } from '../grpc/grpc-exception.filter.js';
 import { Actor, actorMetadata, PermissionRequiredError } from './actor.js';
 
@@ -56,5 +56,10 @@ describe('Actor', () => {
     expect(() => {
       new Actor('u', ['character.sheet.create']).require('character.sheet.create');
     }).not.toThrow();
+  });
+
+  it('builds gRPC metadata from an actor', () => {
+    const actor = actorFromMetadata(grpcMetadataOf(new Actor('u', ['activity.history.read'])));
+    expect([actor.userId, [...actor.permissions]]).toEqual(['u', ['activity.history.read']]);
   });
 });
