@@ -34,7 +34,7 @@
 
 ## 6. Dev stack
 
-- [ ] 6.1 Compose dev and e2e: identity `ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@test.meridian.local}`; document in `docs/` how to make your own Google account the admin locally, and the production steps (set `ADMIN_EMAIL`, deploy, sign in once); MSW handlers for `/api/users` and grant/revoke, and an admin user for `dev:mock`; verify `pnpm env:check`, the e2e stack comes up healthy, and `dev:mock` shows the Users screen.
+- [x] 6.1 Compose dev and e2e: identity `ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@test.meridian.local}`; document in `docs/` how to make your own Google account the admin locally, and the production steps (set `ADMIN_EMAIL`, deploy, sign in once); MSW handlers for `/api/users` and grant/revoke, and an admin user for `dev:mock`; verify `pnpm env:check`, the e2e stack comes up healthy, and `dev:mock` shows the Users screen.
 
 ## 7. Web
 
@@ -47,8 +47,8 @@
 
 ## 8. System tests
 
-- [ ] 8.1 `apps/e2e/fixtures/auth.ts`: `admin` user and a `gm` fixture granted the four `character.sheet.*` permissions by `admin` through the public API; a helper to grant or revoke as `admin`; verify in the `phone` and `desktop` projects.
-- [ ] 8.2 `tests/access-control/`: "Admin grants a permission on the Users screen" (`@smoke`), "Non-admin cannot open the Users screen", "Admin's first sign-in on an empty database" (api: `admin` holds every permission), "Granted permission arrives without signing in again" (api, `expect.poll` up to 35 s), "Revoked permission stops working without signing in again" (api), "User without the manage permission cannot grant" (api), "Permission management cannot be granted" (api), "Unknown permission cannot be granted" (api), "User sees their permissions on the Account page"; verify `pnpm test:system` passes against the e2e stack.
+- [x] 8.1 `apps/e2e/fixtures/auth.ts`: `admin` user and a `gm` fixture granted the four `character.sheet.*` permissions by `admin` through the public API; a helper to grant or revoke as `admin`; verify in the `phone` and `desktop` projects.
+- [x] 8.2 `tests/access-control/`: "Admin grants a permission on the Users screen" (`@smoke`), "Non-admin cannot open the Users screen", "Admin's first sign-in on an empty database" (api: `admin` holds every permission), "Granted permission arrives without signing in again" (api, `expect.poll` up to 35 s), "Revoked permission stops working without signing in again" (api), "User without the manage permission cannot grant" (api), "Permission management cannot be granted" (api), "Unknown permission cannot be granted" (api), "User sees their permissions on the Account page"; verify `pnpm test:system` passes against the e2e stack.
 
 ## 9. Integration check
 

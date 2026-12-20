@@ -528,6 +528,9 @@ importers:
       '@meridian/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1

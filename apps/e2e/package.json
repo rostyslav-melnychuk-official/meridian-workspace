@@ -12,6 +12,7 @@
   "devDependencies": {
     "@meridian/api-schemas": "workspace:*",
     "@meridian/config": "workspace:*",
+    "@meridian/permissions": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "eslint": "catalog:",
