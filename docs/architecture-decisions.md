@@ -497,8 +497,9 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 1. **Character sheet model.** To be specified in `openspec/` before building `character`. Known so far (GM, 2026-12-20; the paper sheet in the vault is the reference):
    - All UI text, including field and stat names, is English. Player-written content (names, texts) can be in any language, often Ukrainian, and is shown as written.
    - Identity: hero name, real name, portrait image (optional, uploaded by the player or GM).
-   - 4 stats, each a plain integer (the paper sheet shows −1 to +4). English names to be confirmed.
-   - Power reserve: works like a health bar, a scale from 0 (fresh, unhurt) to 5 (out of the fight: unconscious, or worse depending on the story). It changes during sessions, so it's a natural fit for the GM's live table view (question 3).
+   - 4 stats: **Brawler, Stuntman, Tactician, Symbol** (Таран, Трюкач, Тактик, Символ on the paper sheet). Each is an integer from **−6 to +6**.
+   - Power reserve: works like a health bar. Stored as one integer from **0** (fresh, unhurt) to **5** (out of the fight: unconscious, or worse depending on the story). The UI shows an English flavour line per level (message IDs, not stored data). It changes during sessions, so it's a natural fit for the GM's live table view (question 3).
+   - Editing: a player edits the sheets assigned to them (all fields); the GM edits any sheet.
    - Plain text: origin, abilities, limitations; lists of plain text: signature moves, allies and enemies.
 2. **Sheet ↔ PC note link (phase 2).** Sheets need a stable link to their PC note even if renamed. Options: vault path (breaks on rename), a frontmatter `id` in the PC template, or the LiveSync document id. *Leaning:* frontmatter `id`. Phase 1 leaves a nullable `pcNoteId` on the sheet.
 3. **Live view scope.** Does the GM's live view show only sheet changes, or also things like dice rolls or HP during a session later?
@@ -509,7 +510,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 8. **Schema registry.** Is `buf breaking` enough, or add Apicurio/Confluent Schema Registry for runtime schema checks?
 9. **Alert channel.** Grafana alerts to Telegram or Discord (ADR-010).
 10. **Browser telemetry.** Add Grafana Faro for browser errors and page performance? It needs a public, rate-limited ingest route behind `edge`.
-11. **Image storage.** Portraits (phase 1) and vault media (phase 2) need storage that isn't the service's container. Options: an S3-compatible object store on the NAS behind a storage port (learning value, Kubernetes-ready), or Postgres `bytea` in `character` (simplest). Uploads are resized and stripped of EXIF metadata (GPS) before storing.
+11. **Image storage.** Portraits need storage that isn't the service's container. Either way `character` uses a `PortraitStorage` port, so the choice is an adapter. Options: Postgres `bytea` in `character` (simplest; *leaning*), or an S3-compatible store on the NAS (RustFS, Garage or SeaweedFS; MinIO's community edition is archived). Uploads are resized and stripped of EXIF metadata (GPS) before storing. GM is investigating.
 
 ---
 
