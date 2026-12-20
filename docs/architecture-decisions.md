@@ -129,7 +129,7 @@ infra/
 | `activity` | change history (audit log) | gRPC `ActivityService` (incl. server streaming) | — | `character.sheet.v1`, `identity.user.v1` |
 
 - **`gateway`** is a backend-for-frontend. It is the only service the browser reaches. It turns REST calls into gRPC calls, handles the session cookie, and holds no data.
-- **`identity`** does the Google OAuth exchange, creates users on first login, keeps permission grants and admins from `ADMIN_EMAILS` (ADR-019), and creates and validates sessions.
+- **`identity`** does the Google OAuth exchange, creates users on first login, keeps permission grants and gives the `ADMIN_EMAIL` user every permission (ADR-019), and creates and validates sessions.
 - **`character`** owns everything about a sheet: stats, abilities, notes, which player it is assigned to. It enforces "a player edits only sheets assigned to them; the GM edits any sheet".
 - **`activity`** builds a read model from events: who changed what on which sheet and when. It also pushes changes live to the GM's table view.
 
@@ -271,7 +271,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 - On success `identity` creates a server-side session and the gateway sets its opaque token in an `httpOnly`, `Secure`, `SameSite=Lax` cookie (`meridian_session`). No JWTs in the browser. Only `sha256(token)` is stored, so a database dump can't be replayed; sessions slide to 30 days after the last use (written at most once an hour).
 - On each request the gateway calls `identity.ValidateSession` (cached in memory for about 30 s, keyed by the token's hash) and forwards `x-user-id` / `x-user-permissions` as gRPC metadata (ADR-019).
 - Same origin for the SPA and the API, so no CORS. CSRF: `SameSite=Lax` plus an `Origin` check on state-changing requests at the gateway.
-- ~~Roles: `gm` (emails in `GM_EMAILS`) and `player`.~~ Replaced by ADR-019: namespaced permissions granted by admins, admins from `ADMIN_EMAILS`. A player still edits the sheets assigned to them (a relationship); anything beyond that needs a permission such as `character.sheet.update`. `character` enforces both, not the gateway.
+- ~~Roles: `gm` (emails in `GM_EMAILS`) and `player`.~~ Replaced by ADR-019: namespaced permissions granted in the app, the admin from `ADMIN_EMAIL`. A player still edits the sheets assigned to them (a relationship); anything beyond that needs a permission such as `character.sheet.update`. `character` enforces both, not the gateway.
 
 **Why.** Sessions are easy to revoke. Checking ownership in the service that owns the data means a bug in the gateway can't grant edit rights.
 
@@ -406,7 +406,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 ### Secrets
 
 - GitHub stores only what CI needs (`GITHUB_TOKEN` for GHCR). CI uses the fake OAuth provider, so it needs no Google credentials.
-- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAILS`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
+- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
 - Each service receives only the variables and secrets it needs.
 - Sessions need no signing secret: tokens are random and stored hashed (ADR-008), so there is no `SESSION_SECRET`. Sign-in settings are on `identity` (`OAUTH_PROVIDER`, `OAUTH_REDIRECT_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and the gateway (`PUBLIC_ORIGIN`, `SESSION_COOKIE_SECURE`); setup in `docs/runbooks/google-sign-in.md`.
 
@@ -508,7 +508,7 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
 
 ---
 
-## ADR-019 — Authorization: namespaced permissions, admins from config, relationships in the owning service
+## ADR-019 — Authorization: namespaced permissions, the admin from config, relationships in the owning service
 **Status:** Accepted (replaces the roles part of ADR-008)
 
 **Context.** Sign-up is open to anyone with a Google account (ADR-008), so being signed in can't mean being trusted. ADR-008 had two fixed roles (`gm` from `GM_EMAILS`, otherwise `player`), with checks like "is the GM". The GM wants finer control: an admin grants specific powers to specific users, and more powers will come (campaigns, lore tools) without reworking every check. Google is the only sign-in method, so the first admin can't be created in the app.
@@ -525,20 +525,22 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
   - A permission grants its action on **every** resource of that type (site-wide). Examples for phase 1, added by the specs that need them: `character.sheet.create`, `character.sheet.assign`, `character.sheet.update`, `character.sheet.delete`, `activity.history.read`.
   - No wildcards in grants or checks. Each check names exactly one permission.
 - **Catalogue.** Every permission is declared once in a small shared package, `packages/permissions` (`@meridian/permissions`): its name, a one-line description, and the domain that enforces it. It exports a `Permission` string-literal type, so a misspelt name fails to compile. Every service, the gateway and the web app use it; `identity` refuses to grant a name that isn't in it. On the wire (gRPC, REST, metadata) a permission is its plain string. A permission is never renamed or removed while granted: deprecate it, migrate the grants in `identity`, then delete it. An OpenSpec change that adds a permission adds it to the `access-control` spec's catalogue requirement.
-- **Admins come from config.** `ADMIN_EMAILS` (comma-separated, compared case-insensitively against the Google-verified email at sign-in) is the only way to become an admin. An admin implicitly holds **every** permission in the catalogue, and can't be demoted or locked out in the app. Removing an email from `ADMIN_EMAILS` takes effect at that user's next session validation.
-- **Only admins grant and revoke.** Managing users and grants is admin-only and is **not** itself a permission, so nobody can grant themselves more. Grants are direct, user → permission (`identity` table `user_permission`: `user_id`, `permission`, `granted_by`, `granted_at`). Deny by default: no grant, no access.
+- **Access is only permissions.** There is no admin flag or role at request time: a user holds exactly the permissions stored for them. Grants are direct, user → permission (`identity` table `user_permission`: `user_id`, `permission`, `granted_by` (null = the system), `granted_at`). Deny by default: no grant, no access.
+- **The admin comes from config.** `identity`'s `ADMIN_EMAIL` (one email, compared case-insensitively with the email Google verified at the last sign-in) names the admin. *Admin setup* gives that user every catalogue permission they lack, as ordinary grants by the system: when they sign in (including the first sign-in, which creates the account, so an empty production database needs no seed or redeploy) and when `identity` starts (so permissions added by a deploy reach them). Startup also removes `identity.permission.manage` from every other user, so the setting alone decides who manages permissions. No request compares emails. Removing or changing `ADMIN_EMAIL` applies at the next `identity` restart; a former admin keeps their other permissions until someone revokes them.
+- **Managing permissions is a permission that only config gives.** Listing users, granting and revoking need `identity.permission.manage`. The catalogue marks it not grantable: the API refuses to grant or revoke it (`PERMISSION_NOT_GRANTABLE`), so nobody can make themselves admin; only admin setup gives it and only startup takes it away.
 - **Roles are optional bundles, later.** If named sets of permissions become useful (e.g. "GM" = the four `character.sheet.*` permissions), they are added in `identity` as a way to grant several at once. Code never checks a role, so adding them changes no check.
 - **How permissions travel.**
-  - `identity.ValidateSession` returns the user's **effective** permissions (an admin gets the whole catalogue), so no other service knows what an admin is.
+  - `identity.ValidateSession` returns the user's stored permissions, so no other service knows what an admin is.
   - The gateway caches them with the session (~30 s, ADR-008) and forwards `x-user-id` and `x-user-permissions` (comma-separated) as gRPC metadata on every call made for a user. It replaces `x-user-role`.
   - Services build an `Actor` `{ userId, permissions }` with `can(permission)` from that metadata (`actorFromMetadata` in `service-kit`) and trust it, as they trust `x-user-id`: only the gateway can reach them (ADR-009 networks).
-  - `identity` reads grants and admin status from its own database when it changes them, not from metadata, so a just-revoked admin can't act during the cache window.
+  - `identity` reads `identity.permission.manage` from its own database when it lists users or changes grants, not from metadata, so a just-revoked manager can't act during the cache window.
+  - Readers (services, gateway, web) drop permission names they don't know instead of failing, so an old browser tab or a deprecated grant breaks nothing.
   - A grant or revoke reaches the user's requests within about 30 s, without signing in again.
-- **Who enforces.** The service named by the permission's domain, in its use cases (`backend-architecture` §5). The gateway may refuse early with `@RequirePermission('…')`, but that is only a shortcut, never the real check. The web app gets the effective permissions from `GET /api/me` and uses them only to hide actions and gate routes (`<RequirePermission>`); it decides nothing.
-- **Errors.** A missing permission is `PERMISSION_DENIED` / HTTP 403 with code `PERMISSION_REQUIRED` and the permission's name in `detail`. A failed relationship check keeps its own domain code (`SHEET_NOT_ASSIGNED_TO_PLAYER`).
+- **Who enforces.** The service named by the permission's domain, in its use cases (`backend-architecture` §5). The gateway may refuse early with `@RequirePermission('…')`, but that is only a shortcut, never the real check. The web app gets the permissions from `GET /api/me` (permissions only: no admin flag) and uses them only to hide actions and gate routes (`<RequirePermission>`); it decides nothing.
+- **Errors.** A missing permission is `PERMISSION_DENIED` / HTTP 403 with code `PERMISSION_REQUIRED` and the permission's name in `detail`. Granting or revoking a non-grantable permission is 400 `PERMISSION_NOT_GRANTABLE`; a name outside the catalogue is 400 `UNKNOWN_PERMISSION`. A failed relationship check keeps its own domain code (`SHEET_NOT_ASSIGNED_TO_PLAYER`).
 - **Later: scoped grants.** When campaigns exist, a grant may gain a scope (`campaign:<id>`) and the check becomes `actor.can(permission, scope)`. Names and the catalogue don't change; the metadata format gets a versioned header when that happens.
 
-**Why.** Checks against named permissions survive new features and new ways of bundling them; checks against roles have to be rewritten each time the meaning of a role shifts. Naming by domain makes the owner of each rule obvious and fits one-service-per-domain. Admins from config solve the first-admin problem with Google-only sign-in, without a setup race or a shell command on the NAS. Keeping relationship checks in the owning service keeps ADR-008's rule that a gateway bug can't grant edit rights. A policy engine (OPA, Casbin, OpenFGA) was considered and is overkill for a handful of permissions; OpenFGA is worth revisiting when campaign relationships arrive.
+**Why.** Checks against named permissions survive new features and new ways of bundling them; checks against roles have to be rewritten each time the meaning of a role shifts. Naming by domain makes the owner of each rule obvious and fits one-service-per-domain. The admin from config solves the first-admin problem with Google-only sign-in, without a setup race, a seed, a redeploy or a shell command on the NAS: the admin's first sign-in creates the account with every permission. Storing the admin's permissions as grants, instead of deciding "admin" on each request, keeps one source of access (the grants) and keeps emails out of request handling. Keeping relationship checks in the owning service keeps ADR-008's rule that a gateway bug can't grant edit rights. A policy engine (OPA, Casbin, OpenFGA) was considered and is overkill for a handful of permissions; OpenFGA is worth revisiting when campaign relationships arrive.
 
 **Consequences.** `identity` owns users, sessions and grants. The `identity.user.v1` topic will carry `UserPermissionsChanged`, so `activity` can show who granted what. A user with no grants can sign in, read public lore, and edit sheets assigned to them; nothing else.
 
