@@ -1,0 +1,142 @@
+---
+name: frontend-architecture
+description: Core rules for any code in Meridian's React web app (apps/web). Covers the layers (UI kit, form components, feature UI, hooks, api, containers, routes), import direction, feature folder layout, props-only UI, logic-free containers, hooks that return view values, routing with lazy routes and role gates, react-intl message IDs, and the pre-PR checklist. Use before adding or changing a screen, component, hook, API call or route in apps/web. Other frontend-* skills build on this one.
+---
+
+# Frontend architecture (apps/web)
+
+The web app is a React + TypeScript SPA built with Vite. It talks only to the gateway's REST API at `/api` (ADR-006 in `docs/architecture-decisions.md`). This skill is the core; task skills add detail:
+
+| Task | Also read |
+|---|---|
+| API calls, server state, caching, live updates, session | `frontend-data` |
+| A form | `frontend-forms` |
+| Visual components, styling, comic theme, mobile layout, accessibility | `frontend-ui-kit` |
+| Tests | `frontend-testing` |
+
+> The app is not scaffolded yet. Paths below describe the target shape. When the real code differs, follow the code and update this skill.
+
+## 1. Goal
+
+UI has no data fetching and no business logic, so every component renders and tests from props alone.
+
+- **UI kit**: generic, styled, accessible building blocks.
+- **Form components**: UI kit inputs bound to the surrounding form by `name`.
+- **Feature UI**: draws one part of a screen from props.
+- **Hooks**: all integration logic: API, server state, mapping, forms, actions, navigation.
+- **Containers**: call hooks, pass results to feature UI. Wiring only.
+
+## 2. Layers and import direction
+
+One way only: route → container → (hook, feature UI) → (api, form components → UI kit).
+
+| Layer | Where | Responsibility | May import |
+|---|---|---|---|
+| **UI kit** | `packages/ui` (`@meridian/ui`) | Generic components (shadcn/ui on Radix, Tailwind tokens), built in Storybook. No Meridian domain words ("sheet", "hero"), no `react-intl`; texts arrive as strings. | Radix, Tailwind utilities, its own `lib/` (never `apps/web`) |
+| **Form components** | `src/shared/form/` | `TextField`, `NumberStepperField`, `TextareaField`, `SelectField`…: label, input, hint, translated error. The only UI code that touches React Hook Form. | UI kit, React Hook Form, `react-intl` |
+| **Feature UI** | `features/<area>/ui/` | One screen part. Props in, JSX and callbacks out. Purely visual state allowed (open/closed, active tab). | UI kit, form components, `react-intl`, `@meridian/api-schemas` **types only**, the feature's `lib/` |
+| **Hooks** | `features/<area>/hooks/`, `src/shared/hooks/` | TanStack Query queries/mutations, mapping API data to view values, form state, error mapping, live updates, navigation after actions. | The feature's `api/`, `src/shared/api`, api-schemas, TanStack Query, React Hook Form, router hooks |
+| **API** | `features/<area>/api/` | One function per endpoint via `apiRequest` with schemas from `@meridian/api-schemas`. No React. | `src/shared/api`, api-schemas |
+| **Containers** | `features/<area>/containers/` | Call hooks, pass values to feature UI; wrap forms in `<FormProvider>`. No layout, no logic, no styling. | The feature's hooks and UI, `FormProvider` |
+| **Routes** | `features/<area>/routes.tsx` | Lazy routes. The page lays out containers. Role-gated routes use `<RequireRole>`. | Containers, UI kit (page layout only) |
+
+Rules:
+
+- **Feature UI never** calls `apiRequest`, `useQuery`, `useMutation`, `useNavigate`, reads the session, opens an `EventSource`, or imports React Hook Form. Data and actions arrive as props; inputs are form components placed by `name`.
+- **Containers never** hold logic. About to write an `if`, a `.map` over data or a computed value in a container? Move it into the hook.
+- **Hooks never** return JSX. They return values and functions named for the UI (`sheet`, `isLoading`, `errorMessageId`, `onRetry`, `onStatChange`), not raw query objects.
+- Features don't import from other features. Shared pieces move to `src/shared/`.
+- Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them.
+- **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue (`frontend-ui-kit` covers `lang="uk"` and fonts).
+- **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Never compute permissions from roles in the browser beyond route gating.
+
+## 3. Layout
+
+```
+apps/web/
+  src/
+    app/                    # providers (QueryClient, IntlProvider, Router), root layout, error boundary
+    shared/
+      form/                 # form components
+      api/                  # client.ts (apiRequest), ApiError, live.ts (SSE helper)
+      hooks/                # useSession, useLiveEvents, …
+      i18n/                 # messages/en.json, IntlProvider setup
+      lib/                  # pure helpers
+    features/
+      auth/                 # login screen, session, logout
+      sheets/               # sheet list, sheet view and edit (player + GM)
+      assignments/          # GM assigns sheets to players
+      history/              # change history of a sheet
+      table/                # GM live table view
+    test/                   # render helpers, renderInForm, http helpers, MSW handlers
+```
+
+The UI kit is the `@meridian/ui` package (`packages/ui`, `frontend-ui-kit`). User-flow tests are in `apps/e2e` (`e2e-testing`).
+
+One feature folder, organised by role:
+
+```
+features/sheets/
+  api/sheets.api.ts              getSheet(), updateSheetStats()
+  hooks/useSheet.ts (+ .test.ts) useQuery, maps the response to view values
+  ui/SheetView.tsx (+ .test.tsx) props only
+  containers/SheetViewContainer.tsx
+  lib/stats.ts (+ .test.ts)      optional pure helpers
+  routes.tsx
+```
+
+Name files after what they hold: `SheetView.tsx`, `useSheet.ts`, `SheetViewContainer.tsx`, `sheets.api.ts`.
+
+## 4. Example
+
+```ts
+// api/sheets.api.ts
+export const getSheet = (id: string) => apiRequest(routes.sheet(id), { schema: SheetResponseSchema });
+
+// hooks/useSheet.ts
+export function useSheet(id: string) {
+  const query = useQuery({ queryKey: sheetKeys.detail(id), queryFn: () => getSheet(id) });
+  return {
+    isLoading: query.isPending,
+    errorMessageId: toErrorMessageId(query.error),   // shared: ApiError.code → 'error.<code>'
+    sheet: query.data && toSheetView(query.data),     // lib/ mapping to view values
+    onRetry: () => query.refetch(),
+  };
+}
+
+// ui/SheetView.tsx
+export interface SheetViewProps { isLoading: boolean; errorMessageId: string | null; sheet?: SheetViewModel; onRetry: () => void }
+export function SheetView({ isLoading, errorMessageId, sheet, onRetry }: SheetViewProps) { /* skeleton | alert | content */ }
+
+// containers/SheetViewContainer.tsx
+export function SheetViewContainer({ id }: { id: string }) {
+  return <SheetView {...useSheet(id)} />;
+}
+```
+
+## 5. Text and i18n
+
+- `react-intl` with a single **English** catalogue (`src/shared/i18n/messages/en.json`). Adding a language later means adding a catalogue, not changing components.
+- Message IDs are dotted and scoped: `sheets.stats.title`, `error.SHEET_NOT_FOUND`, `validation.stat.range`.
+- API errors map `ApiError.code` → `error.<CODE>` (codes are the backend's stable codes, upper snake case). Unknown codes fall back to `error.INTERNAL`.
+- Zod schemas in `@meridian/api-schemas` use message IDs as their messages, so web and gateway validation show the same text.
+
+## 6. Routing and access
+
+- React Router (data mode). Every feature route is lazy (`lazy: () => import('./…')`).
+- `<RequireSession>` wraps screens that need login; `<RequireRole role="gm">` wraps GM-only screens. Both read `useSession()` (`frontend-data`) and redirect to the login screen or show a "not allowed" page.
+- Public screens (phase 2 lore, Registry, recaps) need no login.
+- Login is a full-page navigation to `/api/auth/google`, not a fetch.
+
+## 7. Checklist before a PR
+
+- [ ] New screen parts split into api → hook → UI → container; the page only lays out containers.
+- [ ] Feature UI takes props only: no API calls, queries, SSE, navigation or session reads.
+- [ ] Containers hold no logic; hooks return view values and functions.
+- [ ] Generic visuals come from `@meridian/ui` and follow `frontend-ui-kit`; texts passed to kit components are already formatted.
+- [ ] Form inputs are form components placed by `name`; feature UI doesn't import React Hook Form (`frontend-forms`).
+- [ ] All UI texts are message IDs; errors map `ApiError.code` → `error.<CODE>`; vault content shown as written.
+- [ ] Request/response shapes and validation come from `@meridian/api-schemas`.
+- [ ] No permission logic beyond route gating and API-provided flags.
+- [ ] Tests per `frontend-testing`, named after the OpenSpec scenario they cover.
+- [ ] Routes lazy-loaded; role-gated routes use `<RequireRole>`.
