@@ -26,6 +26,11 @@ export const identityEnv = defineServiceEnv(
       description: 'Google OAuth client secret. Required when OAUTH_PROVIDER=google.',
       secret: true,
     }),
+    ADMIN_EMAIL: envVar(z.email().optional(), {
+      description:
+        "The admin's Google email (ADR-019). That user is given every permission when they sign in (the first sign-in creates the account) and when identity starts. Empty: no admin.",
+      example: 'gm@example.com',
+    }),
   },
   {
     check: (env) => [

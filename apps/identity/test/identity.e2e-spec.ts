@@ -1,10 +1,11 @@
-import type { Metadata } from '@grpc/grpc-js';
+import { Metadata } from '@grpc/grpc-js';
 import { protoFile, protoRoot } from '@meridian/contracts';
 import {
   IDENTITY_SERVICE_NAME,
   MERIDIAN_IDENTITY_V1_PACKAGE_NAME,
   type IdentityServiceClient,
 } from '@meridian/contracts/identity/v1/identity_service';
+import { ALL_PERMISSIONS } from '@meridian/permissions';
 import { loadEnv } from '@meridian/service-kit';
 import { createTestServiceApp } from '@meridian/service-kit/testing';
 import type { INestApplication } from '@nestjs/common';
@@ -18,10 +19,12 @@ import { InMemoryPingRepository } from '../src/modules/ping/application/ports/__
 import { PingRepository } from '../src/modules/ping/application/ports/ping.repository.js';
 import {
   InMemoryIdentityData,
+  InMemoryPermissionGrantRepository,
   InMemorySessionRepository,
   InMemorySignInStore,
   InMemoryUserRepository,
 } from '../src/modules/users/application/ports/__fakes__/in-memory-identity.store.js';
+import { PermissionGrantRepository } from '../src/modules/users/application/ports/permission-grant.repository.js';
 import { SessionRepository } from '../src/modules/users/application/ports/session.repository.js';
 import { SignInStore } from '../src/modules/users/application/ports/sign-in.store.js';
 import { UserRepository } from '../src/modules/users/application/ports/user.repository.js';
@@ -47,6 +50,7 @@ describe('identity gRPC', () => {
       NODE_ENV: 'test',
       OAUTH_PROVIDER: 'fake',
       OAUTH_REDIRECT_URL: 'http://localhost:8080/api/auth/google/callback',
+      ADMIN_EMAIL: 'admin@test.meridian.local',
     });
     app = await createTestServiceApp(identityEnv, env, {
       appModule: (e) => AppModule.forRoot(e),
@@ -62,7 +66,9 @@ describe('identity gRPC', () => {
           .overrideProvider(SessionRepository)
           .useValue(new InMemorySessionRepository(data))
           .overrideProvider(SignInStore)
-          .useValue(new InMemorySignInStore(data)),
+          .useValue(new InMemorySignInStore(data))
+          .overrideProvider(PermissionGrantRepository)
+          .useValue(new InMemoryPermissionGrantRepository(data)),
     });
     await app.startAllMicroservices();
     await app.init();
@@ -168,5 +174,106 @@ describe('identity gRPC', () => {
     await expect(
       grpcErrorOf(firstValueFrom(identity.completeSignIn({ state: refused.state, code: 'bad' }))),
     ).resolves.toEqual({ code: 16, errorCode: 'SIGN_IN_FAILED' }); // UNAUTHENTICATED
+  });
+
+  /** Signs `name` in through the fake provider; returns the session token and user id. */
+  async function signIn(name: string) {
+    const start = await firstValueFrom(identity.startSignIn({ returnTo: '/', loginHint: name }));
+    const done = await firstValueFrom(
+      identity.completeSignIn({ state: start.state, code: codeFrom(start.authorizationUrl) }),
+    );
+    return {
+      token: done.sessionToken,
+      userId: done.user?.id ?? '',
+      // proto-loader leaves an empty repeated field out, whatever the generated type says.
+      permissions: done.user?.permissions ?? [],
+    };
+  }
+
+  /** Metadata the gateway sends for a user: id plus their (claimed) permissions. */
+  function actor(userId: string, permissions: readonly string[] = []): Metadata {
+    const metadata = new Metadata();
+    metadata.set('x-user-id', userId);
+    metadata.set('x-user-permissions', permissions.join(','));
+    return metadata;
+  }
+
+  it('gives the admin every permission and lets them grant and revoke for another user', async () => {
+    const admin = await signIn('admin');
+    expect(admin.permissions).toEqual(ALL_PERMISSIONS);
+    const player = await signIn('player2');
+    expect(player.permissions).toEqual([]);
+    const asAdmin = actor(admin.userId, ALL_PERMISSIONS);
+
+    await firstValueFrom(
+      identity.grantPermission(
+        { userId: player.userId, permission: 'character.sheet.create' },
+        asAdmin,
+      ),
+    );
+    const validated = await firstValueFrom(
+      identity.validateSession({ sessionToken: player.token }),
+    );
+    expect(validated.user?.permissions).toEqual(['character.sheet.create']);
+
+    const listed = await firstValueFrom(identity.listUsers({}, asAdmin));
+    expect(listed.users.find((u) => u.id === player.userId)?.permissions).toEqual([
+      'character.sheet.create',
+    ]);
+
+    await firstValueFrom(
+      identity.revokePermission(
+        { userId: player.userId, permission: 'character.sheet.create' },
+        asAdmin,
+      ),
+    );
+    const after = await firstValueFrom(identity.validateSession({ sessionToken: player.token }));
+    expect(after.user?.permissions ?? []).toEqual([]);
+  });
+
+  it('refuses permission management to non-managers and to calls without an actor', async () => {
+    const player = await signIn('player3');
+
+    // Claiming the permission in metadata isn't enough: identity reads its own grants.
+    await expect(
+      grpcErrorOf(
+        firstValueFrom(
+          identity.listUsers({}, actor(player.userId, ['identity.permission.manage'])),
+        ),
+      ),
+    ).resolves.toEqual({ code: 7, errorCode: 'PERMISSION_REQUIRED' }); // PERMISSION_DENIED
+    await expect(
+      grpcErrorOf(
+        firstValueFrom(
+          identity.grantPermission(
+            { userId: player.userId, permission: 'character.sheet.create' },
+            actor(player.userId),
+          ),
+        ),
+      ),
+    ).resolves.toEqual({ code: 7, errorCode: 'PERMISSION_REQUIRED' });
+    await expect(
+      grpcErrorOf(firstValueFrom(identity.listUsers({}, new Metadata()))),
+    ).resolves.toEqual({ code: 16, errorCode: 'NOT_AUTHENTICATED' }); // UNAUTHENTICATED
+  });
+
+  it('reports grant errors with their status and code', async () => {
+    const admin = await signIn('admin');
+    const player = await signIn('player4');
+    const asAdmin = actor(admin.userId);
+    const grant = (userId: string, permission: string) =>
+      grpcErrorOf(firstValueFrom(identity.grantPermission({ userId, permission }, asAdmin)));
+
+    await expect(grant(player.userId, 'character.sheet.fly')).resolves.toEqual({
+      code: 3, // INVALID_ARGUMENT
+      errorCode: 'UNKNOWN_PERMISSION',
+    });
+    await expect(grant(player.userId, 'identity.permission.manage')).resolves.toEqual({
+      code: 3,
+      errorCode: 'PERMISSION_NOT_GRANTABLE',
+    });
+    await expect(
+      grant('00000000-0000-7000-8000-00000000ffff', 'character.sheet.create'),
+    ).resolves.toEqual({ code: 5, errorCode: 'USER_NOT_FOUND' }); // NOT_FOUND
   });
 });

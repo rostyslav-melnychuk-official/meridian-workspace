@@ -54,3 +54,4 @@ gRPC clients add `<SERVICE>_GRPC_URL` for each service they call (`grpcClientEnv
 | `OAUTH_REDIRECT_URL` | yes |  |  | The gateway's sign-in callback, exactly as registered in the Google Cloud Console. |
 | `GOOGLE_CLIENT_ID` | no |  |  | Google OAuth client id (Google Cloud Console). Required when OAUTH_PROVIDER=google. |
 | `GOOGLE_CLIENT_SECRET` | no |  | yes | Google OAuth client secret. Required when OAUTH_PROVIDER=google. |
+| `ADMIN_EMAIL` | no |  |  | The admin's Google email (ADR-019). That user is given every permission when they sign in (the first sign-in creates the account) and when identity starts. Empty: no admin. |

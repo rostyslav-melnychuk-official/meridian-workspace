@@ -12,10 +12,13 @@ export class IdentityConfig {
   readonly database: { url: string };
   readonly grpc: { port: number };
   readonly oauth: OAuthConfig;
+  /** ADR-019: the admin's email; null when there is none. Personal data: never log it. */
+  readonly adminEmail: string | null;
 
   constructor(env: IdentityEnv) {
     this.database = { url: env.DATABASE_URL };
     this.grpc = { port: env.GRPC_PORT };
+    this.adminEmail = env.ADMIN_EMAIL ?? null;
     // identityEnv's check guarantees the Google credentials when the provider is google.
     this.oauth =
       env.OAUTH_PROVIDER === 'fake'

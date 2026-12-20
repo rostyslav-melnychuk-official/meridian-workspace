@@ -13,11 +13,12 @@ const profile = {
 
 describe('UsersGrpcMapper', () => {
   it('maps a user without an avatar, leaving the optional field out', () => {
-    expect(UsersGrpcMapper.user(User.register('u1', profile, at))).toEqual({
+    expect(UsersGrpcMapper.user(User.register('u1', profile, at), [])).toEqual({
       id: 'u1',
       displayName: 'Чемпіон',
       email: 'champion@example.com',
       lastSignedInAt: at,
+      permissions: [],
     });
   });
 
@@ -30,6 +31,7 @@ describe('UsersGrpcMapper', () => {
         expiresAt: at,
         returnTo: '/account',
         user,
+        permissions: ['character.sheet.create'],
       }),
     ).toEqual({
       sessionToken: 't',
@@ -41,7 +43,23 @@ describe('UsersGrpcMapper', () => {
         email: 'champion@example.com',
         avatarUrl: 'https://x/photo',
         lastSignedInAt: at,
+        permissions: ['character.sheet.create'],
       },
     });
+  });
+
+  it('maps every listed user with their permissions', () => {
+    const a = User.register('u1', profile, at);
+    const b = User.register('u2', { ...profile, subject: 'google-2' }, at);
+
+    const res = UsersGrpcMapper.listUsers([
+      { user: a, permissions: ['identity.permission.manage'] },
+      { user: b, permissions: [] },
+    ]);
+
+    expect(res.users.map((u) => [u.id, u.permissions])).toEqual([
+      ['u1', ['identity.permission.manage']],
+      ['u2', []],
+    ]);
   });
 });
