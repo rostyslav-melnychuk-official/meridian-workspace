@@ -3,16 +3,20 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "TypeScript generated from proto/ (never edit by hand, not committed)",
+  "description": "TypeScript generated from proto/ (never edit by hand, not committed), plus the .proto files for runtime loading",
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./*": {
-      "types": "./dist/meridian/*.d.ts",
-      "default": "./dist/meridian/*.js"
+      "types": "./dist/generated/meridian/*.d.ts",
+      "default": "./dist/generated/meridian/*.js"
     }
   },
   "scripts": {
-    "generate": "buf generate ../../proto --template ../../proto/buf.gen.yaml",
-    "build": "tsc -p tsconfig.json",
+    "generate": "buf generate ../../proto --template ../../proto/buf.gen.yaml && mkdir -p src/generated/proto && cp -R ../../proto/meridian src/generated/proto/",
+    "build": "rm -rf dist && tsc -p tsconfig.json && cp -R src/generated/proto dist/proto",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
@@ -24,6 +28,20 @@
     "@meridian/config": "workspace:*",
     "@types/node": "catalog:",
     "ts-proto": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "@grpc/grpc-js": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/core": "catalog:",
+    "@nestjs/microservices": "catalog:",
+    "reflect-metadata": "catalog:",
+    "rxjs": "catalog:"
+  },
+  "files": [
+    "dist"
+  ],
+  "peerDependencies": {
+    "@grpc/grpc-js": "catalog:",
+    "@nestjs/microservices": "catalog:",
+    "rxjs": "catalog:"
   }
 }

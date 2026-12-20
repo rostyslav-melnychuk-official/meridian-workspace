@@ -38,6 +38,7 @@ export type SheetResponse = z.infer<typeof SheetResponseSchema>;
 // apps/gateway/src/modules/sheets/presentation/http/sheets.controller.ts
 class UpdateSheetStatsDto extends createZodDto(UpdateSheetStatsRequestSchema) {}
 class SheetResponseDto extends createZodDto(SheetResponseSchema) {}
+class ProblemDto extends createZodDto(ProblemSchema) {}
 
 @ApiTags('sheets')
 @Controller('sheets')
@@ -46,15 +47,16 @@ export class SheetsController {
   constructor(private readonly characters: CharacterGateway) {}
 
   @Patch(':id/stats')
-  @ZodSerializerDto(SheetResponseDto)
+  @ZodResponse({ status: 200, type: SheetResponseDto })      // serializer + OpenAPI response
+  @ApiResponse({ status: 403, type: ProblemDto })
   async updateStats(@Param('id', ParseUUIDPipe) id: string, @Body() body: UpdateSheetStatsDto, @CurrentActor() actor: Actor) {
     return this.characters.updateStats(actor, id, body.stats); // returns SheetResponse
   }
 }
 ```
 
-- Global `ZodValidationPipe` validates input; `ZodSerializerDto` checks the response shape. OpenAPI is generated from the same DTOs (served at `/api/docs` outside production).
-- The controller calls one method on a **client adapter** (`CharacterGateway` in `infrastructure/clients/`), which:
+- Global `ZodValidationPipe` validates input; `@ZodResponse` (serializer interceptor) checks the response shape, and a response outside its schema is a 500. OpenAPI is generated from the same DTOs (`/api/docs`, JSON at `/api/docs-json`, outside production); give schemas an id with `.meta({ id: 'Sheet' })`, and expect `@ZodResponse` schemas to appear as `<id>_Output`.
+- The controller calls one method on a **client adapter**: an abstract `<Service>Client` in `src/infrastructure/<service>/` (e.g. `IdentityClient`), implemented by `Grpc<Service>Client` and bound in `<Service>ClientModule`, which exports only the abstract class. The adapter:
   - sends the gRPC request with metadata `x-user-id` / `x-user-role` from the `Actor`,
   - applies the timeout,
   - maps proto ↔ api-schema types (mappers next to the adapter).
@@ -70,7 +72,7 @@ export class SheetsController {
 
 ## 4. Errors: problem+json
 
-One global exception filter turns everything into RFC 7807:
+One global exception filter (`src/presentation/http/problem-details.filter.ts`, mapping in `problem-details.ts`) turns everything into RFC 9457 problem details:
 
 ```json
 { "type": "https://meridian/errors/sheet-not-assigned-to-player", "title": "Forbidden", "status": 403,
@@ -81,6 +83,7 @@ One global exception filter turns everything into RFC 7807:
 - Zod validation errors → 400 with `code: "VALIDATION_FAILED"` and an `errors` list of field paths.
 - `UNAVAILABLE` / timeout from a service → 503 with `code: "SERVICE_UNAVAILABLE"`. Unknown → 500, logged with stack; never leak internal messages.
 - Every response carries `X-Request-Id` = trace id; the web app shows it in error reports.
+- 5xx responses never carry internal messages (a failed response schema, a service's `INTERNAL`).
 
 ## 5. Live endpoints (SSE)
 
@@ -96,4 +99,4 @@ One global exception filter turns everything into RFC 7807:
 - [ ] Proto ↔ api-schema mapping in the adapter; proto types never reach controllers.
 - [ ] Errors come out as problem+json with `code` and `correlationId`.
 - [ ] State-changing route covered by the Origin check.
-- [ ] e2e test through the HTTP layer with the gRPC adapter faked (`backend-testing`).
+- [ ] e2e test through the HTTP layer with the client adapter faked (`createTestServiceApp`, `backend-testing`).

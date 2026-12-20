@@ -1,0 +1,9 @@
+{
+  "extends": "@meridian/config/tsconfig/node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["*.ts", "*.js", "fixtures", "tests"]
+}

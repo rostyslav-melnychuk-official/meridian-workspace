@@ -13,6 +13,7 @@
     "test": "turbo run test",
     "test:int": "turbo run test:int",
     "test:e2e": "turbo run test:e2e",
+    "test:system": "pnpm --filter @meridian/e2e test:system",
     "generate": "turbo run generate",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -21,7 +22,8 @@
     "buf:breaking": "sh scripts/buf-breaking.sh",
     "buf:generate": "turbo run generate --filter=@meridian/contracts",
     "env:generate": "turbo run build --filter=@meridian/service-kit --output-logs=errors-only && node packages/service-kit/dist/env/cli/main.js generate",
-    "env:check": "turbo run build --filter=@meridian/service-kit --output-logs=errors-only && node packages/service-kit/dist/env/cli/main.js check"
+    "env:check": "turbo run build --filter=@meridian/service-kit --output-logs=errors-only && node packages/service-kit/dist/env/cli/main.js check",
+    "stack": "docker compose -f infra/compose/compose.dev.yml"
   },
   "devDependencies": {
     "@bufbuild/buf": "catalog:",

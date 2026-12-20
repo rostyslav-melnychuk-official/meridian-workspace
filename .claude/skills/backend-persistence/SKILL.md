@@ -15,15 +15,23 @@ Read `backend-architecture` first. Decisions: ADR-007 in `docs/architecture-deci
 
 ## Prisma setup per service
 
+Prisma 7 (`apps/identity` is the reference):
+
 ```
-apps/<service>/prisma/
-  schema.prisma
-  migrations/
+apps/<service>/
+  prisma.config.ts              CLI config: schema and migrations paths, DATABASE_URL for the CLI only
+  prisma/schema.prisma          generator `prisma-client`, output ../src/generated/prisma, moduleFormat esm, importFileExtension js
+  prisma/migrations/
+  src/generated/prisma/         generated client (`pnpm generate`, not committed)
+  src/infrastructure/database/  DatabaseModule: PrismaService, nestjs-cls transactions, PostgresReadinessCheck
+  turbo.json                    `generate` inputs: the schema and prisma.config.ts
 ```
 
-- The client is generated into the service (explicit `output`), never shared between services.
-- `DATABASE_URL` comes from the service config, never read elsewhere.
+- The client is generated into the service, never shared between services. Turbo runs `prisma generate` as the service's `generate` task before typecheck, lint, test and build.
+- `PrismaService extends PrismaClient` and connects through `@prisma/adapter-pg`, so the pg instrumentation traces every query. It connects lazily: entry-point tests with faked repositories never reach a database.
+- The running service gets `DATABASE_URL` from its typed config (`DatabaseModule.forRootAsync`). `prisma.config.ts` reads it for the CLI only; nothing else reads it.
 - Prisma is imported **only** in `infrastructure/` (and the persistence module that provides the client).
+- `prisma` is a runtime dependency of the service, because its image also runs the `<service>-migrate` job. The Dockerfile fetches the schema engine at build time.
 
 ### Schema conventions
 
@@ -49,7 +57,7 @@ model CharacterSheet {
 
 ### Migrations
 
-- Create: `pnpm --filter <service> prisma migrate dev --name <what_changed>`.
+- Create (dev stack up, `pnpm stack up -d`): `DATABASE_URL=postgresql://<service>:<service>@localhost:5432/<service> pnpm --filter @meridian/<service> prisma migrate dev --name <what_changed>`. Dev roles have `CREATEDB` for the shadow database; production roles don't.
 - Review the generated SQL. Hand-edit when needed (data backfills, safe column renames).
 - Production runs `prisma migrate deploy` as the one-shot `<service>-migrate` compose service (later a Kubernetes Job). **Never run migrations on service startup.**
 - Migrations must be backward compatible with the previous service version for one release (expand → migrate → contract), because old and new instances overlap during deploys.

@@ -37,6 +37,18 @@ export async function createServiceApp<E extends ServiceEnv>(
   env: EnvValues<E>,
   options: ServiceAppOptions<E>,
 ): Promise<INestApplication> {
+  const app = await NestFactory.create(serviceRootModule(serviceEnv, env, options), {
+    bufferLogs: true,
+  });
+  return finishServiceApp(app, env, options);
+}
+
+/** The kit around the service's module. Shared with `createTestServiceApp` (testing). */
+export function serviceRootModule<E extends ServiceEnv>(
+  serviceEnv: E,
+  env: EnvValues<E>,
+  options: ServiceAppOptions<E>,
+): Type {
   @Module({
     imports: [
       ServiceKitModule.forRoot(serviceEnv.service, env, options.logStream),
@@ -44,8 +56,15 @@ export async function createServiceApp<E extends ServiceEnv>(
     ],
   })
   class ServiceRootModule {}
+  return ServiceRootModule;
+}
 
-  const app = await NestFactory.create(ServiceRootModule, { bufferLogs: true });
+/** Logging through nestjs-pino, then the service's own `configure`. */
+export async function finishServiceApp<E extends ServiceEnv>(
+  app: INestApplication,
+  env: EnvValues<E>,
+  options: ServiceAppOptions<E>,
+): Promise<INestApplication> {
   app.useLogger(app.get(Logger));
   await options.configure?.(app, env);
   return app;

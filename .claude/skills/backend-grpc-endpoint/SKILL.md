@@ -44,6 +44,8 @@ Rules (enforced by `buf lint` + `buf breaking --against main` in CI):
 
 Run `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`, `pnpm buf:generate` from the repo root. The generated code in `packages/contracts` is not committed; Turbo regenerates it before builds. Import it by path under `meridian/`, e.g. `@meridian/contracts/character/v1/character_service`.
 
+Nest loads `.proto` files at runtime. `@meridian/contracts` ships them: point servers and clients at `protoFile('meridian/<svc>/v1/<svc>_service.proto')` with `loader: { includeDirs: [protoRoot] }` (both from `@meridian/contracts`). A server keeps these options in `src/grpc-options.ts`, so `main.ts` and its entry-point test use the same ones, and connects with `app.connectMicroservice(options, { inheritAppConfig: true })` so the global error filter applies.
+
 ## 2. Serve it: a thin gRPC controller (presentation)
 
 ts-proto with `nestJs=true` generates a `CharacterServiceController` interface and a `CharacterServiceControllerMethods()` decorator.
@@ -71,7 +73,7 @@ export class CharacterGrpcController implements CharacterServiceController {
 
 ### Errors
 
-A single gRPC exception filter from `@meridian/service-kit` is registered globally. It maps `DomainError.kind` to a gRPC status (table in `backend-architecture` §6), puts the message in `details` and the stable code in metadata `meridian-error-code`. Unknown errors become `INTERNAL` and are logged with the stack. Controllers don't catch errors.
+A single gRPC exception filter, `GrpcExceptionFilter` from `@meridian/service-kit/grpc`, is registered globally (`{ provide: APP_FILTER, useClass: GrpcExceptionFilter }` in `AppModule`). It maps `DomainError.kind` to a gRPC status (table in `backend-architecture` §6), puts the message in `details` and the stable code in metadata `meridian-error-code`. Unknown errors become `INTERNAL` and are logged with the stack. Controllers don't catch errors.
 
 ## 3. Call another service: client adapter behind a port
 
