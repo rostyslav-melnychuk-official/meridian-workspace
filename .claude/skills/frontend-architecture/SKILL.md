@@ -47,7 +47,7 @@ Rules:
 - **Feature UI never** calls `apiRequest`, `useQuery`, `useMutation`, `useNavigate`, reads the session, opens an `EventSource`, or imports React Hook Form. Data and actions arrive as props; inputs are form components placed by `name`.
 - **Containers never** hold logic. About to write an `if`, a `.map` over data or a computed value in a container? Move it into the hook.
 - **Hooks never** return JSX. They return values and functions named for the UI (`sheet`, `isLoading`, `errorMessageId`, `onRetry`, `onStatChange`), not raw query objects.
-- Features don't import from other features. Shared pieces move to `src/shared/`.
+- Features don't import from other features. Shared pieces move to `src/shared/` (UI used by two features goes to `src/shared/ui`, with the same rules as feature UI).
 - Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them. IDs are type-checked against the catalogue: hooks and props use the `MessageId` type from `src/shared/i18n`.
 - **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue (`frontend-ui-kit` covers `lang="uk"` and fonts).
 - **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Use the permissions from `useSession()` only to hide actions and gate routes; never derive access from anything else (there are no roles, ADR-019).
@@ -60,6 +60,7 @@ apps/web/
     app/                    # providers (QueryClient, IntlProvider, Router), root layout, error boundary
     shared/
       form/                 # form components, applyServerErrors / formLevelErrorId
+      ui/                   # feature-free UI used by several features (ConfirmDialog); props only, like feature UI
       api/                  # client.ts (apiRequest), ApiError, live.ts (SSE helper)
       hooks/                # useSession, useLiveEvents, …
       i18n/                 # messages/en.json, AppIntlProvider, MessageId type

@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import type { MessageId } from '../../../shared/i18n';
 import type { CampaignView, MemberView } from '../lib/campaigns';
 import { CampaignNameDialog, type CampaignNameFormProps } from './CampaignNameDialog';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
 
 export interface CampaignScreenProps {
   isLoading: boolean;
