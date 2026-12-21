@@ -48,8 +48,8 @@
 
 ## 9. System tests
 
-- [ ] 9.1 `apps/e2e` fixtures: the `gm` fixture is also granted `game.campaign.create`; helpers to create a campaign as `gm` and to join with a code through the public API; verify in the `phone` and `desktop` projects.
-- [ ] 9.2 `tests/campaigns/`: "GM invites a player from a phone" (`@smoke`; browser, GM and player contexts), "Signed-out user signs in from the invite link" (browser), "Player cannot create a campaign" (api), "Non-member cannot see a campaign" (api), "Admin cannot see other people's campaigns" (api), "GM regenerates the invite link" (api: the old code gives 404), "GM removes a player" (api), "GM cannot leave their campaign" (api), "Joining twice changes nothing" (api), "GM keeps their campaign after losing the permission" (api, `expect.poll` for the permission cache), and "access-control › Admin gets the campaign permission" (api: `admin`'s `/api/me` includes it); verify `pnpm test:system` against the e2e stack.
+- [x] 9.1 `apps/e2e` fixtures: the `gm` fixture is also granted `game.campaign.create`; helpers to create a campaign as `gm` and to join with a code through the public API; verify in the `phone` and `desktop` projects.
+- [x] 9.2 `tests/campaigns/`: "GM invites a player from a phone" (`@smoke`; browser, GM and player contexts), "Signed-out user signs in from the invite link" (browser), "Player cannot create a campaign" (api), "Non-member cannot see a campaign" (api), "Admin cannot see other people's campaigns" (api), "GM regenerates the invite link" (api: the old code gives 404), "GM removes a player" (api), "GM cannot leave their campaign" (api), "Joining twice changes nothing" (api), "GM keeps their campaign after losing the permission" (api, `expect.poll` for the permission cache), and "access-control › Admin gets the campaign permission" (api: `admin`'s `/api/me` includes it); verify `pnpm test:system` against the e2e stack.
 
 ## 10. Integration check
 

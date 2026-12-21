@@ -41,7 +41,7 @@ test.describe('access-control', () => {
     const row = page.getByRole('row', { name: new RegExp(`^${displayNameOf(ADMIN)} `) });
     await expect(row).toContainText('Admin');
     await row.getByRole('button', { name: `Permissions of ${displayNameOf(ADMIN)}` }).click();
-    await expect(page.getByRole('menuitemcheckbox')).toHaveCount(5);
+    await expect(page.getByRole('menuitemcheckbox')).toHaveCount(6);
     await expect(page.getByRole('menuitemcheckbox', { name: /manage/i })).toHaveCount(0);
   });
 
