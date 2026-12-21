@@ -17,7 +17,9 @@ test.describe('access-control', () => {
     const row = page.getByRole('row', { name: new RegExp(displayNameOf(player.name)) });
     await expect(row).toContainText('None');
     await row.getByRole('button', { name: `Permissions of ${displayNameOf(player.name)}` }).click();
-    const item = page.getByRole('menuitemcheckbox', { name: 'Create campaigns, becoming their GM' });
+    const item = page.getByRole('menuitemcheckbox', {
+      name: 'Create campaigns, becoming their GM',
+    });
     await expect(item).toHaveAttribute('aria-checked', 'false');
     await item.click();
     await expect(item).toHaveAttribute('aria-checked', 'true');

@@ -16,6 +16,18 @@ test.describe('access-control', () => {
     expect([...user.permissions].sort()).toEqual([...ALL_PERMISSIONS].sort());
   });
 
+  test('access-control › Retired sheet permissions are removed', async ({ admin }) => {
+    // character.sheet.* left the catalogue (ADR-020: sheet rules are relationships) and the
+    // identity migration deleted their grants. Neither the admin's session nor the users list
+    // shows them any more.
+    const retired = (permissions: readonly string[]) =>
+      permissions.filter((p) => p.startsWith('character.sheet.'));
+
+    expect(retired((await me(admin)).permissions)).toEqual([]);
+    const list = UserListResponseSchema.parse(await (await admin.get('/api/users')).json());
+    expect(list.users.flatMap((u) => retired(u.permissions))).toEqual([]);
+  });
+
   test('access-control › New user holds no permissions', async ({ player }) => {
     expect((await me(player.request)).permissions).toEqual([]);
   });
@@ -44,9 +56,7 @@ test.describe('access-control', () => {
 
     expect((await revoke(admin, baseURL, gm.id, 'game.campaign.create')).status()).toBe(204);
 
-    await expect
-      .poll(async () => (await me(gm.request)).permissions, WITHIN_THE_CACHE)
-      .toEqual([]);
+    await expect.poll(async () => (await me(gm.request)).permissions, WITHIN_THE_CACHE).toEqual([]);
   });
 
   test('access-control › Granting twice changes nothing', async ({ admin, player, baseURL }) => {
