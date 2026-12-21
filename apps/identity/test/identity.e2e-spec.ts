@@ -231,6 +231,23 @@ describe('identity gRPC', () => {
     expect(after.user?.permissions ?? []).toEqual([]);
   });
 
+  it('gives any signed-in caller profiles without email, and refuses calls without an actor', async () => {
+    const gm = await signIn('profile-gm');
+    const player = await signIn('profile-player');
+
+    const res = await firstValueFrom(
+      identity.getUserProfiles({ userIds: [gm.userId, gm.userId] }, actor(player.userId)),
+    );
+
+    expect(res.profiles).toHaveLength(1);
+    expect(res.profiles[0]?.id).toBe(gm.userId);
+    expect(res.profiles[0]?.displayName).toBeTruthy();
+    expect(Object.keys(res.profiles[0] ?? {})).not.toContain('email');
+    await expect(
+      grpcErrorOf(firstValueFrom(identity.getUserProfiles({ userIds: [] }, new Metadata()))),
+    ).resolves.toEqual({ code: 16, errorCode: 'NOT_AUTHENTICATED' }); // UNAUTHENTICATED
+  });
+
   it('refuses permission management to non-managers and to calls without an actor', async () => {
     const player = await signIn('player3');
 

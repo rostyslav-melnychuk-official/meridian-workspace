@@ -4,8 +4,8 @@
 
 - [x] 1.1 Write ADR-020 and update ADR-002 (`game` replaces `character`; `activity` consumes `game`'s sheet events; `identity`'s `GetUserProfiles`; the overview diagram; the delivery-phases table), ADR-019 ("Later: scoped grants" and examples), open question 12 (resolved), and `CLAUDE.md` (layout: `apps/game` replaces `apps/character`; phases; architecture rules that name `character`), as in design §12; verify by reading the changed sections, and that `grep -rn "apps/character\|character\.sheet\.v1\|deferred until after the phase 1 MVP" docs CLAUDE.md .claude/skills` finds nothing outside superseded history (the `character.sheet.*` permission names stay until `add-character-sheets`).
 - [x] 1.2 `@meridian/permissions`: add `game.campaign.create` (domain `game`, grantable, "Create campaigns, becoming their GM"), in catalogue order after `identity.permission.manage`; verify the catalogue tests ("access-control › Catalogue names are well formed", and the exact-list test updated) and `pnpm turbo run lint typecheck test build --filter @meridian/permissions`.
-- [ ] 1.3 `proto/meridian/game/v1/campaign_service.proto` (`CampaignService`, the 8 RPCs and messages of design §7, each documented with who may call it and its error codes), and `GetUserProfiles` in `meridian.identity.v1`; verify `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking` and `pnpm generate`.
-- [ ] 1.4 `packages/api-schemas/src/campaigns.ts`: `CampaignName` (trimmed, 1–80 code points, message IDs), `CreateCampaignRequest`, `RenameCampaignRequest`, `CampaignSummary`, `CampaignListResponse`, `CampaignDetail` (members, optional `inviteCode`), `InviteCodeResponse`, `InvitePreview`, `JoinResponse`, each with `.meta({ id })`; the five new error codes; verify schema unit tests (blank, 81 code points and "  Нові герої  " cases; `inviteCode` optional; no email in members) and typecheck.
+- [x] 1.3 `proto/meridian/game/v1/campaign_service.proto` (`CampaignService`, the 8 RPCs and messages of design §7, each documented with who may call it and its error codes), and `GetUserProfiles` in `meridian.identity.v1`; verify `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking` and `pnpm generate`.
+- [x] 1.4 `packages/api-schemas/src/campaigns.ts`: `CampaignName` (trimmed, 1–80 code points, message IDs), `CreateCampaignRequest`, `RenameCampaignRequest`, `CampaignSummary`, `CampaignListResponse`, `CampaignDetail` (members, optional `inviteCode`), `InviteCodeResponse`, `InvitePreview`, `JoinResponse`, each with `.meta({ id })`; the five new error codes; verify schema unit tests (blank, 81 code points and "  Нові герої  " cases; `inviteCode` optional; no email in members) and typecheck.
 
 ## 2. game service skeleton
 
@@ -27,7 +27,7 @@
 
 ## 5. identity: user profiles
 
-- [ ] 5.1 `GetUserProfilesUseCase` (requires an actor, at most 200 ids, unknown ids left out, no email or permissions) with `UserRepository.findByIds` in the fake, Prisma and contract suite; gRPC handler and mapper; verify unit tests, the contract suite against the fake and against Postgres (`pnpm test:int`), and a case in `test/identity.e2e-spec.ts` showing the response has no email field.
+- [x] 5.1 `GetUserProfilesUseCase` (requires an actor, at most 200 ids, unknown ids left out, no email or permissions) with `UserRepository.findByIds` in the fake, Prisma and contract suite; gRPC handler and mapper; verify unit tests, the contract suite against the fake and against Postgres (`pnpm test:int`), and a case in `test/identity.e2e-spec.ts` showing the response has no email field.
 
 ## 6. Infrastructure and CI
 

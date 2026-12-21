@@ -60,6 +60,14 @@ export class InMemoryUserRepository extends UserRepository {
         .map((props) => User.restore(props)),
     );
   }
+
+  findByIds(ids: readonly string[]): Promise<User[]> {
+    const users = [...new Set(ids)].flatMap((id) => {
+      const props = this.data.users.get(id);
+      return props ? [User.restore(props)] : [];
+    });
+    return Promise.resolve(users);
+  }
 }
 
 export class InMemoryPermissionGrantRepository extends PermissionGrantRepository {

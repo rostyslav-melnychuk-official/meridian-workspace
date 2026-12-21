@@ -12,6 +12,18 @@ const profile = {
 };
 
 describe('UsersGrpcMapper', () => {
+  it('maps profiles with name and avatar only, never email or permissions', () => {
+    const withAvatar = User.register('u1', { ...profile, avatarUrl: 'https://x/photo' }, at);
+    const without = User.register('u2', { ...profile, subject: 'google-2' }, at);
+
+    expect(UsersGrpcMapper.userProfiles([withAvatar, without])).toEqual({
+      profiles: [
+        { id: 'u1', displayName: 'Чемпіон', avatarUrl: 'https://x/photo' },
+        { id: 'u2', displayName: 'Чемпіон' },
+      ],
+    });
+  });
+
   it('maps a user without an avatar, leaving the optional field out', () => {
     expect(UsersGrpcMapper.user(User.register('u1', profile, at), [])).toEqual({
       id: 'u1',

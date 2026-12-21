@@ -62,3 +62,10 @@ export class UserAlreadyRegisteredError extends DomainError {
     super('conflict', 'USER_ALREADY_REGISTERED', 'This Google account is already registered.');
   }
 }
+
+/** More user ids than one profile lookup allows. */
+export class TooManyUserIdsError extends DomainError {
+  constructor(max: number) {
+    super('invalid', 'VALIDATION_FAILED', `Ask for at most ${max.toString()} users at once.`);
+  }
+}
