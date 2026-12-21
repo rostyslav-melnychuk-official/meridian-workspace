@@ -22,8 +22,8 @@
 
 ## 4. campaign: adapters and gRPC
 
-- [ ] 4.1 `PrismaCampaignRepository` (create in one transaction; `addPlayerIfAbsent` as `ON CONFLICT DO NOTHING`) and `CryptoInviteCodeGenerator` (16 bytes, base64url); verify the contract suites against Postgres in Testcontainers (`pnpm test:int`), including two concurrent joins giving one row, rollback of the campaign when the GM insert fails, and generator output that is 22 URL-safe characters and unique across 10 000 calls.
-- [ ] 4.2 `CampaignsGrpcController` and mapper using `actorFromMetadata`, with invite codes kept out of logs and span attributes; verify mapper unit tests and an in-process e2e test (`test/game.e2e-spec.ts` against Testcontainers Postgres): create → get → join through the code → list for both users → remove; a missing `x-user-id` gives `UNAUTHENTICATED`, a non-member gets `NOT_FOUND` + `CAMPAIGN_NOT_FOUND`, and the GM removing themselves gets `FAILED_PRECONDITION` + `GM_CANNOT_LEAVE`.
+- [x] 4.1 `PrismaCampaignRepository` (create in one transaction; `addPlayerIfAbsent` as `ON CONFLICT DO NOTHING`) and `CryptoInviteCodeGenerator` (16 bytes, base64url); verify the contract suites against Postgres in Testcontainers (`pnpm test:int`), including two concurrent joins giving one row, rollback of the campaign when the GM insert fails, and generator output that is 22 URL-safe characters and unique across 10 000 calls.
+- [x] 4.2 `CampaignsGrpcController` and mapper using `actorFromMetadata`, with invite codes kept out of logs and span attributes; verify mapper unit tests and an in-process e2e test (`test/game.e2e-spec.ts` against Testcontainers Postgres): create → get → join through the code → list for both users → remove; a missing `x-user-id` gives `UNAUTHENTICATED`, a non-member gets `NOT_FOUND` + `CAMPAIGN_NOT_FOUND`, and the GM removing themselves gets `FAILED_PRECONDITION` + `GM_CANNOT_LEAVE`.
 
 ## 5. identity: user profiles
 
