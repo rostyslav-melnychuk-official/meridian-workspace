@@ -2,6 +2,7 @@ import type { CampaignDetail, UserSummary } from '@meridian/api-schemas';
 import { ALL_PERMISSIONS, isGrantable, isPermission } from '@meridian/permissions';
 import { delay, http, HttpResponse } from 'msw';
 import { aCampaignDetail, aMeResponse, aPingResponse, aUserSummary } from '../fixtures';
+import { sheetHandlers } from './sheet-handlers';
 
 /**
  * `pnpm dev:mock` starts signed in. Sign-out is remembered in this cookie, and the dev server's
@@ -35,8 +36,9 @@ const users: UserSummary[] = [
 ];
 
 /**
- * `dev:mock` campaigns: one you run (GM, with an invite link) and one you play in. Create, rename,
- * regenerate, remove and join change them until the page reloads.
+ * `dev:mock` campaigns: one you run (GM, with an invite link) and one you play in, each with
+ * sheets (`sheet-handlers.ts`). Create, rename, regenerate, remove and join change them until the
+ * page reloads.
  */
 const campaigns: CampaignDetail[] = [
   aCampaignDetail({
@@ -203,6 +205,7 @@ export const handlers = [
     }),
   ),
   ...campaignHandlers,
+  ...sheetHandlers(me, campaigns),
   http.post('/api/auth/logout', async () => {
     await delay(200);
     document.cookie = `${MOCK_SIGNED_OUT_COOKIE}=1; Path=/; SameSite=Lax`;

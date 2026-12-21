@@ -119,6 +119,7 @@
   "sheets.createMine.title": "Create my character",
   "sheets.createMine.description": "Name your hero. You fill in the rest of the sheet next.",
   "sheets.new.submit": "Create character",
+  "sheets.new.created": "{name} is on the list. Hand the sheet to a player from its menu.",
   "sheets.assign.title": "Who plays {name}?",
   "sheets.assign.description": "Pick a player of this campaign.",
   "sheets.assign.players": "Players",

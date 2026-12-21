@@ -46,7 +46,13 @@ describe('AccountDetails', () => {
     const { container } = renderUi(
       <AccountDetails
         isLoading={false}
-        account={{ ...account, permissions: ['Create campaigns, becoming their GM', 'Read the change history of any sheet'] }}
+        account={{
+          ...account,
+          permissions: [
+            'Create campaigns, becoming their GM',
+            'Read the change history of any sheet',
+          ],
+        }}
       />,
     );
 

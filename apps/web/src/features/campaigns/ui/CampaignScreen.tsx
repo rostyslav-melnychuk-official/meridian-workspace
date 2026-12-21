@@ -1,5 +1,5 @@
 import { Avatar, Badge, Banner, Button, Input, LabelTag, Panel, Skeleton } from '@meridian/ui';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 import type { MessageId } from '../../../shared/i18n';
@@ -23,6 +23,8 @@ export interface CampaignScreenProps {
   onLeave: () => void;
   /** The member being removed (or leaving) right now. */
   removingUserId: string | null;
+  /** The sheets feature's Characters panel, laid out by the page; shown once the campaign is. */
+  charactersPanel?: ReactNode;
 }
 
 type Confirming =
@@ -46,6 +48,7 @@ export function CampaignScreen({
   onRemoveMember,
   onLeave,
   removingUserId,
+  charactersPanel,
 }: CampaignScreenProps) {
   const intl = useIntl();
   const [confirming, setConfirming] = useState<Confirming | null>(null);
@@ -117,6 +120,8 @@ export function CampaignScreen({
               isRegenerating={isRegenerating}
             />
           )}
+
+          {charactersPanel}
 
           <Panel as="section" tone="paper-aged" aria-labelledby={membersTitleId}>
             <h2 id={membersTitleId} className="mb-4">

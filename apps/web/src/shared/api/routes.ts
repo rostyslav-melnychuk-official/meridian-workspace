@@ -19,6 +19,17 @@ export const apiRoutes = {
   /** `DELETE`: remove a player, or leave with your own id. */
   campaignMember: (campaignId: string, userId: string) =>
     `/api/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(userId)}`,
+  /** A campaign's sheets the caller sees; `POST` creates one. */
+  campaignSheets: (campaignId: string) => `/api/campaigns/${encodeURIComponent(campaignId)}/sheets`,
+  /** One sheet; `PUT` saves its content, `DELETE` deletes it (GM). */
+  sheet: (sheetId: string) => `/api/sheets/${encodeURIComponent(sheetId)}`,
+  /** `PUT { level }`: the quick power-reserve change. */
+  sheetPowerReserve: (sheetId: string) =>
+    `/api/sheets/${encodeURIComponent(sheetId)}/power-reserve`,
+  /** `PUT { userId }`: assign or unassign (GM). */
+  sheetAssignee: (sheetId: string) => `/api/sheets/${encodeURIComponent(sheetId)}/assignee`,
+  /** `PUT { status }`: archive or restore (GM). */
+  sheetStatus: (sheetId: string) => `/api/sheets/${encodeURIComponent(sheetId)}/status`,
   /** `POST { code }`. Invite codes go in the body, never in an API URL (campaigns design §8). */
   invitePreview: () => '/api/invites/preview',
   /** `POST { code }`. */

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { anInvitePreview, CAMPAIGN_ID } from '../../../test/fixtures';
 import { json, problem } from '../../../test/http';
 import { renderHookWithClient } from '../../../test/render';
-import { stubApi } from './campaign-test-api';
+import { stubApi } from '../../../test/stub-api';
 import { useJoinScreen } from './useJoinScreen';
 
 const navigate = vi.fn();
