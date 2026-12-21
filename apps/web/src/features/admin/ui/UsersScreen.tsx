@@ -1,5 +1,24 @@
-import { Avatar, Badge, Banner, Button, Checkbox, LabelTag, Panel, Skeleton } from '@meridian/ui';
-import { useId } from 'react';
+import {
+  Avatar,
+  Badge,
+  Banner,
+  Button,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Panel,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@meridian/ui';
+import { ChevronDownIcon } from 'lucide-react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import type { MessageId } from '../../../shared/i18n';
 import type { PermissionChange, UserRowView } from '../lib/users';
@@ -12,7 +31,11 @@ export interface UsersScreenProps {
   onToggle: (change: PermissionChange) => void;
 }
 
-/** `/admin/users`: one card per user with a checkbox per grantable permission. */
+/**
+ * `/admin/users`: a table of users with the permissions each holds and a menu per row to tick or
+ * untick them. Built for desktop; on a narrow screen the table scrolls sideways (access-control
+ * spec, Users screen).
+ */
 export function UsersScreen({
   isLoading,
   errorMessageId,
@@ -20,6 +43,7 @@ export function UsersScreen({
   onRetry,
   onToggle,
 }: UsersScreenProps) {
+  const intl = useIntl();
   return (
     <div className="flex flex-col gap-6">
       <Banner as="h1" size="lg" tilt="right" className="self-start">
@@ -30,8 +54,9 @@ export function UsersScreen({
       </p>
       {isLoading ? (
         <Panel tone="paper-aged" aria-busy="true" className="space-y-3">
-          <Skeleton tone="paper" className="h-8 w-1/2" />
-          <Skeleton tone="paper" className="h-24 w-full" />
+          <Skeleton tone="paper" className="h-8 w-full" />
+          <Skeleton tone="paper" className="h-8 w-full" />
+          <Skeleton tone="paper" className="h-8 w-full" />
           <span className="sr-only">
             <FormattedMessage id="common.loading" />
           </span>
@@ -52,19 +77,44 @@ export function UsersScreen({
           </p>
         </Panel>
       ) : (
-        <ul className="grid gap-5 lg:grid-cols-2">
-          {users.map((user) => (
-            <li key={user.id}>
-              <UserCard user={user} onToggle={onToggle} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <Table aria-label={intl.formatMessage({ id: 'admin.users.table' })}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>
+                  <FormattedMessage id="admin.users.user" />
+                </TableHead>
+                <TableHead>
+                  <FormattedMessage id="admin.users.email" />
+                </TableHead>
+                <TableHead>
+                  <FormattedMessage id="admin.users.permissions" />
+                </TableHead>
+                <TableHead>
+                  <span className="sr-only">
+                    <FormattedMessage id="admin.users.change" />
+                  </span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {users.map((user) => (
+                <UserRow key={user.id} user={user} onToggle={onToggle} />
+              ))}
+            </TableBody>
+          </Table>
+          {users.some((user) => user.managesPermissions) && (
+            <p className="max-w-prose text-sm">
+              <FormattedMessage id="admin.users.adminHint" />
+            </p>
+          )}
+        </>
       )}
     </div>
   );
 }
 
-function UserCard({
+function UserRow({
   user,
   onToggle,
 }: {
@@ -72,61 +122,77 @@ function UserCard({
   onToggle: UsersScreenProps['onToggle'];
 }) {
   const intl = useIntl();
-  const id = useId();
+  const granted = user.permissions.filter((p) => p.granted);
   return (
-    <Panel as="article" tone="paper-aged" aria-labelledby={`${id}-name`} className="h-full">
-      <div className="mb-4 flex items-center gap-3">
-        <Avatar name={user.displayName} src={user.avatarUrl} lang={user.nameLang} alt="" />
-        <div className="min-w-0 flex-1">
-          <h2 id={`${id}-name`} lang={user.nameLang} className="text-lg font-medium wrap-anywhere">
+    <TableRow>
+      <TableCell>
+        <span className="flex items-center gap-3">
+          <Avatar
+            name={user.displayName}
+            src={user.avatarUrl}
+            lang={user.nameLang}
+            alt=""
+            size="sm"
+          />
+          <span lang={user.nameLang} className="font-medium">
             {user.displayName}
-          </h2>
-          <p className="text-sm text-ink-muted wrap-anywhere">{user.email}</p>
-        </div>
-        {user.managesPermissions && (
-          <Badge tone="red" tilt="right">
-            <FormattedMessage id="admin.users.admin" />
-          </Badge>
-        )}
-      </div>
-      <fieldset>
-        <legend className="mb-2">
-          <LabelTag>
-            <FormattedMessage id="admin.users.permissions" />
-          </LabelTag>
-          <span className="sr-only">
-            {intl.formatMessage({ id: 'admin.users.permissionsOf' }, { name: user.displayName })}
           </span>
-        </legend>
-        <ul className="space-y-3">
-          {user.permissions.map((p) => {
-            const boxId = `${id}-${p.permission}`;
-            return (
-              <li key={p.permission} className="flex items-center gap-3">
-                <Checkbox
-                  id={boxId}
-                  checked={p.granted}
-                  onCheckedChange={(checked) => {
-                    onToggle({
-                      userId: user.id,
-                      permission: p.permission,
-                      granted: checked === true,
-                    });
-                  }}
-                />
-                <label htmlFor={boxId} className="cursor-pointer">
-                  {p.label}
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-      </fieldset>
-      {user.managesPermissions && (
-        <p className="mt-4 text-sm text-ink-muted">
-          <FormattedMessage id="admin.users.adminHint" />
-        </p>
-      )}
-    </Panel>
+          {user.managesPermissions && (
+            <Badge tone="red" tilt="right">
+              <FormattedMessage id="admin.users.admin" />
+            </Badge>
+          )}
+        </span>
+      </TableCell>
+      <TableCell className="text-ink-muted">{user.email}</TableCell>
+      <TableCell>
+        {granted.length === 0 ? (
+          <span className="text-ink-muted">
+            <FormattedMessage id="admin.users.none" />
+          </span>
+        ) : (
+          <ul className="space-y-0.5 text-sm">
+            {granted.map((p) => (
+              <li key={p.permission}>{p.label}</li>
+            ))}
+          </ul>
+        )}
+      </TableCell>
+      <TableCell className="text-right">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="paper" size="sm">
+              <FormattedMessage id="admin.users.permissions" />{' '}
+              <span className="sr-only">
+                {intl.formatMessage(
+                  { id: 'admin.users.permissionsOf' },
+                  { name: user.displayName },
+                )}
+              </span>
+              <ChevronDownIcon aria-hidden strokeWidth={3} className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-80">
+            <DropdownMenuLabel lang={user.nameLang}>{user.displayName}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            {user.permissions.map((p) => (
+              <DropdownMenuCheckboxItem
+                key={p.permission}
+                checked={p.granted}
+                // Stay open, so the admin can tick several in a row.
+                onSelect={(event) => {
+                  event.preventDefault();
+                }}
+                onCheckedChange={(checked) => {
+                  onToggle({ userId: user.id, permission: p.permission, granted: checked });
+                }}
+              >
+                {p.label}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
   );
 }

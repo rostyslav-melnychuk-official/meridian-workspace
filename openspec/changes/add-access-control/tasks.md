@@ -58,3 +58,9 @@
 
 - Next: specify the character sheet model (open question 1) and propose the `character` service change, which enforces the `character.sheet.*` permissions with `SheetPolicy`.
 - Archive this change after review and merge.
+
+## 10. Users screen as a table
+
+- [x] 10.1 `@meridian/ui`: `Table` (`Table`, `TableHeader`, `TableBody`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`) and `DropdownMenuCheckboxItem`; exported; stories (default, long Ukrainian text, on the page, keyboard toggling); verify story tests with axe and update visual baselines.
+- [x] 10.2 Users screen: replace the cards with a `Table` (user, email, permissions held, permissions menu), the "Admin" badge in the user cell, a per-row `DropdownMenu` of checkbox items that stays open while toggling; no phone layout (sideways scroll); verify UI snapshots and behaviour tests "access-control › Admin grants a permission on the Users screen" and "access-control › Admin is marked on the Users screen"; check desktop with Playwright MCP.
+- [x] 10.3 System tests: Users screen steps use the row and the permissions menu; verify `pnpm test:system` against the e2e stack.

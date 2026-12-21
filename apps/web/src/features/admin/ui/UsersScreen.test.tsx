@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aUserSummary } from '../../../test/fixtures';
@@ -24,6 +24,15 @@ const base: UsersScreenProps = {
   onToggle: vi.fn(),
 };
 
+function rowOf(name: string) {
+  return screen.getByRole('row', { name: new RegExp(name) });
+}
+
+async function openPermissionsOf(name: string) {
+  await userEvent.click(screen.getByRole('button', { name: `Permissions of ${name}` }));
+  return screen.findByRole('menu');
+}
+
 describe('UsersScreen', () => {
   it('shows a placeholder while loading', () => {
     const { container } = renderUi(<UsersScreen {...base} isLoading users={[]} />);
@@ -32,38 +41,64 @@ describe('UsersScreen', () => {
     expect(container).toMatchSnapshot();
   });
 
-  it('lists users with a checkbox per permission', () => {
+  it('lists users in a table with the permissions they hold', () => {
     const { container } = renderUi(<UsersScreen {...base} />);
 
-    const card = screen.getByRole('article', { name: 'Тактик' });
-    expect(card).toHaveTextContent('tactician@example.com');
+    const table = screen.getByRole('table', { name: 'Users and their permissions' });
     expect(
-      screen.getAllByRole('checkbox', { name: 'Edit any sheet, assigned or not' })[1],
-    ).toBeChecked();
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['User', 'Email', 'Permissions', 'Change']);
+    const row = rowOf('Тактик');
+    expect(row).toHaveTextContent('tactician@example.com');
+    expect(row).toHaveTextContent('Edit any sheet, assigned or not');
+    expect(row).not.toHaveTextContent('Create character sheets');
     expect(container).toMatchSnapshot();
+  });
+
+  it('says None for a user without permissions', () => {
+    renderUi(<UsersScreen {...base} users={[toUserRow(aUserSummary())]} />);
+
+    expect(rowOf('Тактик')).toHaveTextContent('None');
   });
 
   it('access-control › Admin grants a permission on the Users screen', async () => {
     const onToggle = vi.fn();
     renderUi(<UsersScreen {...base} onToggle={onToggle} />);
 
-    const boxes = screen.getAllByRole('checkbox', { name: 'Create character sheets' });
-    await userEvent.click(boxes[1] as HTMLElement);
+    const menu = await openPermissionsOf('Тактик');
+    const items = within(menu).getAllByRole('menuitemcheckbox');
+    expect(items.map((i) => [i.textContent, i.getAttribute('aria-checked')])).toEqual([
+      ['Create character sheets', 'false'],
+      ['Assign sheets to players and unassign them', 'false'],
+      ['Edit any sheet, assigned or not', 'true'],
+      ['Delete sheets', 'false'],
+      ['Read the change history of any sheet', 'false'],
+    ]);
+    await userEvent.click(
+      within(menu).getByRole('menuitemcheckbox', { name: 'Create character sheets' }),
+    );
 
     expect(onToggle).toHaveBeenCalledWith({
       userId: player.id,
       permission: 'character.sheet.create',
       granted: true,
     });
+    // The menu stays open for the next tick.
+    expect(screen.getByRole('menu')).toBeInTheDocument();
   });
 
-  it('access-control › Admin is marked on the Users screen', () => {
+  it('access-control › Admin is marked on the Users screen', async () => {
     renderUi(<UsersScreen {...base} />);
 
-    const adminCard = screen.getByRole('article', { name: 'Чемпіон Сили' });
-    expect(adminCard).toHaveTextContent('Admin');
-    expect(screen.getByRole('article', { name: 'Тактик' })).not.toHaveTextContent('Admin');
-    expect(screen.queryByRole('checkbox', { name: /manage/i })).not.toBeInTheDocument();
+    expect(rowOf('Чемпіон Сили')).toHaveTextContent('Admin');
+    expect(rowOf('Тактик')).not.toHaveTextContent('Admin');
+    expect(screen.getByText(/ADMIN_EMAIL/)).toBeInTheDocument();
+    const menu = await openPermissionsOf('Чемпіон Сили');
+    expect(
+      within(menu).queryByRole('menuitemcheckbox', { name: /manage/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('offers a retry when the list fails, and says when nobody has signed in', async () => {

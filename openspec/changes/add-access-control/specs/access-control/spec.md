@@ -123,11 +123,11 @@ Every permission check SHALL be made by the service named by the permission's do
 - **THEN** the service sees an actor with the user's id that can `character.sheet.create` and cannot `character.sheet.delete`
 
 ### Requirement: Users screen
-The web app SHALL have a Users screen at `/admin/users` for users holding `identity.permission.manage`, listing every user (avatar, display name, email) with a checkbox per grantable catalogue permission to grant or revoke it. A user holding `identity.permission.manage` SHALL be marked "Admin". The account menu SHALL link to the screen only for users holding `identity.permission.manage`. Anyone else signed in who opens it SHALL see a "not allowed" screen; a signed-out visitor SHALL be sent to sign in. The screen SHALL work on a phone at 360 px wide.
+The web app SHALL have a Users screen at `/admin/users` for users holding `identity.permission.manage`: a table with one row per user (avatar, display name, email, the permissions they hold) and, in each row, a permissions menu with a checkable item per grantable catalogue permission that grants or revokes it. A user holding `identity.permission.manage` SHALL be marked "Admin". The account menu SHALL link to the screen only for users holding `identity.permission.manage`. Anyone else signed in who opens it SHALL see a "not allowed" screen; a signed-out visitor SHALL be sent to sign in. The screen is built for desktop; on a narrow screen the table scrolls sideways, with no separate phone layout.
 
 #### Scenario: Admin grants a permission on the Users screen
-- **WHEN** the admin opens `/admin/users` and ticks "Create character sheets" for a player
-- **THEN** the box stays ticked after a reload, and the player's Account page lists that permission
+- **WHEN** the admin opens `/admin/users`, opens a player's permissions menu and ticks "Create character sheets"
+- **THEN** the player's row lists that permission, it is still ticked after a reload, and the player's Account page lists it
 
 #### Scenario: Non-admin cannot open the Users screen
 - **WHEN** a signed-in user without `identity.permission.manage` opens `/admin/users`
@@ -135,4 +135,4 @@ The web app SHALL have a Users screen at `/admin/users` for users holding `ident
 
 #### Scenario: Admin is marked on the Users screen
 - **WHEN** the admin views the Users screen
-- **THEN** their own row is marked "Admin" and has no checkbox for `identity.permission.manage`
+- **THEN** their own row is marked "Admin" and their permissions menu has no item for `identity.permission.manage`

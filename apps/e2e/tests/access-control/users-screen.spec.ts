@@ -14,11 +14,15 @@ test.describe('access-control', () => {
     await page.getByRole('menuitem', { name: 'Users' }).click();
     await expect(page).toHaveURL(/\/admin\/users$/);
 
-    const card = page.getByRole('article', { name: displayNameOf(player.name) });
-    const box = card.getByRole('checkbox', { name: 'Create character sheets' });
-    await expect(box).not.toBeChecked();
-    await box.click();
-    await expect(box).toBeChecked();
+    const row = page.getByRole('row', { name: new RegExp(displayNameOf(player.name)) });
+    await expect(row).toContainText('None');
+    await row.getByRole('button', { name: `Permissions of ${displayNameOf(player.name)}` }).click();
+    const item = page.getByRole('menuitemcheckbox', { name: 'Create character sheets' });
+    await expect(item).toHaveAttribute('aria-checked', 'false');
+    await item.click();
+    await expect(item).toHaveAttribute('aria-checked', 'true');
+    await page.keyboard.press('Escape');
+    await expect(row).toContainText('Create character sheets');
 
     // Stored: the player has it, and the screen still shows it after a reload.
     await expect
@@ -26,19 +30,19 @@ test.describe('access-control', () => {
       .toEqual(['character.sheet.create']);
     await page.reload();
     await expect(
-      page
-        .getByRole('article', { name: displayNameOf(player.name) })
-        .getByRole('checkbox', { name: 'Create character sheets' }),
-    ).toBeChecked();
+      page.getByRole('row', { name: new RegExp(displayNameOf(player.name)) }),
+    ).toContainText('Create character sheets');
     expect(errors).toEqual([]);
   });
 
   test('access-control › Admin is marked on the Users screen', async ({ page }) => {
     await signIn(page, ADMIN, '/admin/users');
 
-    const card = page.getByRole('article', { name: displayNameOf(ADMIN) });
-    await expect(card).toContainText('Admin');
-    await expect(page.getByRole('checkbox', { name: /manage/i })).toHaveCount(0);
+    const row = page.getByRole('row', { name: new RegExp(`^${displayNameOf(ADMIN)} `) });
+    await expect(row).toContainText('Admin');
+    await row.getByRole('button', { name: `Permissions of ${displayNameOf(ADMIN)}` }).click();
+    await expect(page.getByRole('menuitemcheckbox')).toHaveCount(5);
+    await expect(page.getByRole('menuitemcheckbox', { name: /manage/i })).toHaveCount(0);
   });
 
   test('access-control › Non-admin cannot open the Users screen', async ({ page, gm }) => {
