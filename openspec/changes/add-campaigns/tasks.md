@@ -1,0 +1,61 @@
+# Tasks
+
+## 1. Decisions and contracts
+
+- [ ] 1.1 Write ADR-020 and update ADR-002 (the `campaign` row, `identity`'s `GetUserProfiles`, the overview diagram, the delivery-phases table), ADR-019 ("Later: scoped grants" and examples), open question 12 (resolved), and `CLAUDE.md` (layout, phases), as in design §12; verify by reading the changed sections, and that `grep -n "campaign" docs/architecture-decisions.md` shows no remaining "deferred until after the phase 1 MVP".
+- [ ] 1.2 `@meridian/permissions`: add `campaign.campaign.create` (domain `campaign`, grantable, "Create campaigns, becoming their GM"), in catalogue order after `identity.permission.manage`; verify the catalogue tests ("access-control › Catalogue names are well formed", and the exact-list test updated) and `pnpm turbo run lint typecheck test build --filter @meridian/permissions`.
+- [ ] 1.3 `proto/meridian/campaign/v1/campaign_service.proto` (`CampaignService`, the 8 RPCs and messages of design §7, each documented with who may call it and its error codes), and `GetUserProfiles` in `meridian.identity.v1`; verify `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking` and `pnpm generate`.
+- [ ] 1.4 `packages/api-schemas/src/campaigns.ts`: `CampaignName` (trimmed, 1–80 code points, message IDs), `CreateCampaignRequest`, `RenameCampaignRequest`, `CampaignSummary`, `CampaignListResponse`, `CampaignDetail` (members, optional `inviteCode`), `InviteCodeResponse`, `InvitePreview`, `JoinResponse`, each with `.meta({ id })`; the five new error codes; verify schema unit tests (blank, 81 code points and "  Нові герої  " cases; `inviteCode` optional; no email in members) and typecheck.
+
+## 2. campaign service skeleton
+
+- [ ] 2.1 Create `apps/campaign` by following `identity`'s layout: `main.ts`, `instrumentation.ts`, `grpc-options.ts`, `config/env.ts` (`DATABASE_URL`, gRPC port and the shared telemetry entries from the `service-kit` catalogue), Prisma setup, database module and Postgres readiness check, `/healthz` and `/readyz`, graceful shutdown; package scripts and Turbo config as in `identity`; verify `pnpm turbo run lint typecheck build --filter @meridian/campaign`, that `pnpm env:generate` adds the campaign section, and `pnpm env:check`.
+- [ ] 2.2 Prisma schema `Campaign` / `CampaignMember` (design §6) and the first migration, including the raw-SQL partial unique index for one GM per campaign; verify `prisma migrate dev` applies against a local `campaign` database, and that inserting a second `gm` row for one campaign fails.
+
+## 3. campaign: domain and use cases
+
+- [ ] 3.1 Domain in `modules/campaigns/domain/`: `CampaignName`, `Campaign`, `Membership` (`gm` | `player`), `CampaignPolicy` (`canSee`, `canManage`, `canRemove`), errors `CampaignNotFoundError`, `CampaignGmRequiredError`, `InviteNotFoundError`, `MemberNotFoundError`, `GmCannotLeaveError`, mapped to gRPC status and codes as in design §7; verify unit tests "campaigns › Campaign name is checked", "campaigns › Ukrainian campaign name is kept as written", and the policy table (GM, player, non-member × each action).
+- [ ] 3.2 Ports `CampaignRepository` (`create` with its GM, `findById`, `findByInviteCode`, `listForUser`, `membership`, `members`, `rename`, `setInviteCode`, `addPlayerIfAbsent`, `removePlayer`) and `InviteCodeGenerator`; in-memory and sequential fakes; contract suites (adding an existing member keeps their membership; `listForUser` sorted by name with member counts; `removePlayer` never removes a `gm`; an unknown code finds nothing); verify the contract suites pass against the fakes.
+- [ ] 3.3 `CreateCampaignUseCase` and `ListMyCampaignsUseCase` (with `FixedClock` and the id generator); verify unit tests "campaigns › GM creates a campaign", "campaigns › Player cannot create a campaign" (`PERMISSION_REQUIRED`, nothing stored), "campaigns › Member lists their campaigns", and "campaigns › Admin cannot see other people's campaigns" (list part).
+- [ ] 3.4 `GetCampaignUseCase`, `RenameCampaignUseCase`, `RegenerateInviteCodeUseCase`; verify unit tests "campaigns › Member sees the campaign's members", "campaigns › Non-member cannot see a campaign", "campaigns › Admin cannot see other people's campaigns" (an actor with every permission gets `CAMPAIGN_NOT_FOUND`), "campaigns › GM sees the invite link", "campaigns › Player does not see the invite link", "campaigns › GM renames the campaign", "campaigns › Player cannot rename the campaign", "campaigns › GM regenerates the invite link", "campaigns › Player cannot regenerate the invite link", and "campaigns › GM keeps their campaign after losing the permission".
+- [ ] 3.5 `GetInviteUseCase`, `JoinCampaignUseCase`, `RemoveMemberUseCase`; verify unit tests "campaigns › Invite preview shows the campaign", "campaigns › Player joins a campaign", "campaigns › Joining twice changes nothing" (GM and player), "campaigns › Unknown invite code", "campaigns › GM removes a player", "campaigns › Player leaves a campaign", "campaigns › GM cannot leave their campaign", "campaigns › Player cannot remove another player", "campaigns › Removed player rejoins", "campaigns › GM of one campaign plays in another", and `MEMBER_NOT_FOUND` for a non-member target.
+
+## 4. campaign: adapters and gRPC
+
+- [ ] 4.1 `PrismaCampaignRepository` (create in one transaction; `addPlayerIfAbsent` as `ON CONFLICT DO NOTHING`) and `CryptoInviteCodeGenerator` (16 bytes, base64url); verify the contract suites against Postgres in Testcontainers (`pnpm test:int`), including two concurrent joins giving one row, rollback of the campaign when the GM insert fails, and generator output that is 22 URL-safe characters and unique across 10 000 calls.
+- [ ] 4.2 `CampaignsGrpcController` and mapper using `actorFromMetadata`, with invite codes kept out of logs and span attributes; verify mapper unit tests and an in-process e2e test (`test/campaign.e2e-spec.ts` against Testcontainers Postgres): create → get → join through the code → list for both users → remove; a missing `x-user-id` gives `UNAUTHENTICATED`, a non-member gets `NOT_FOUND` + `CAMPAIGN_NOT_FOUND`, and the GM removing themselves gets `FAILED_PRECONDITION` + `GM_CANNOT_LEAVE`.
+
+## 5. identity: user profiles
+
+- [ ] 5.1 `GetUserProfilesUseCase` (requires an actor, at most 200 ids, unknown ids left out, no email or permissions) with `UserRepository.findByIds` in the fake, Prisma and contract suite; gRPC handler and mapper; verify unit tests, the contract suite against the fake and against Postgres (`pnpm test:int`), and a case in `test/identity.e2e-spec.ts` showing the response has no email field.
+
+## 6. Infrastructure and CI
+
+- [ ] 6.1 Compose (dev and e2e profiles): add `campaign` to `MERIDIAN_DATABASES` with `CAMPAIGN_DB_PASSWORD`, add `campaign-migrate` (one-shot) and `campaign` (healthcheck, non-root, OTLP to the collector), and make the gateway depend on `campaign` being healthy; `CAMPAIGN_GRPC_URL` in the `service-kit` env catalogue and the gateway schema; document creating the database by hand on an existing install in `docs/`; verify `pnpm env:generate`, `pnpm env:check`, `pnpm stack --profile e2e up -d --build --wait` comes up healthy, and the campaign service's traces show in Grafana.
+- [ ] 6.2 CI: build and cache the `campaign` image in the e2e job and push it to GHCR on `main` like the other services; verify by reading the workflow diff, then a green PR run.
+
+## 7. gateway
+
+- [ ] 7.1 `CampaignClient` port and `GrpcCampaignClient` adapter (actor metadata, timeouts), and `IdentityClient.getUserProfiles`; fakes for both; verify mapper unit tests (proto → client types; members without a profile become "Unknown user" in the composition step).
+- [ ] 7.2 `campaigns` module: the 8 routes of design §8, with Zod validation, Origin checks, `@RequirePermission('campaign.campaign.create')` on create, composition of profiles, and `/api/invites/:code` as the logged route template; verify gateway e2e tests with faked clients: status and body for each route; `PERMISSION_REQUIRED` → 403, `CAMPAIGN_NOT_FOUND` / `INVITE_NOT_FOUND` / `MEMBER_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `GM_CANNOT_LEAVE` → 422, invalid name → 400 `VALIDATION_FAILED`, "campaigns › Signed-out request is refused" (401 `NOT_AUTHENTICATED`), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
+
+## 8. Web
+
+- [ ] 8.1 `features/campaigns/api` and hooks: `useCampaigns`, `useCreateCampaign`, `useCampaign`, `useRenameCampaign`, `useRegenerateInviteCode`, `useRemoveMember` (also used to leave), `useInvite`, `useJoinCampaign`, with a query-key factory and invalidation after each mutation; MSW handlers and `dev:mock` data (a GM campaign and a player campaign); verify hook tests (lists parse, create invalidates the list, `CAMPAIGN_NOT_FOUND` surfaces as an `ApiError` code, join navigates to the campaign id).
+- [ ] 8.2 Campaigns screen (`CampaignList` UI, a "New campaign" dialog form bound to `CampaignName`), container, lazy route `/campaigns` under `<RequireSession>`, a "Campaigns" link in the header for signed-in users, message IDs; verify snapshots (loading, list, empty, error), behaviour tests "campaigns › Player sees their campaigns" (no "New campaign"), "campaigns › User without campaigns sees how to start", and "campaigns › GM creates a campaign on the Campaigns screen" (validation message for a blank name, navigation on success); axe-clean; check 360 px and desktop with Playwright MCP.
+- [ ] 8.3 Campaign screen (members list; GM-only invite panel with copy and regenerate-with-confirm, rename dialog, remove-with-confirm; player "Leave campaign"), container, route `/campaigns/:campaignId`; a "not found" state for `CAMPAIGN_NOT_FOUND`; verify snapshots (GM view, player view, not found, loading), behaviour tests "campaigns › GM sees the invite link" (copy writes the full `/join/<code>` URL), "campaigns › Player does not see the invite link", "campaigns › Ukrainian names are shown as written", and "campaigns › Campaign screen on a phone" (360 px layout check with Playwright MCP); axe-clean.
+- [ ] 8.4 Join screen, container and route `/join/:code` under `<RequireSession>`: preview, "Join campaign", "Open campaign" when already a member, and "This invite link doesn't work" for `INVITE_NOT_FOUND`; verify snapshots per state and behaviour tests "campaigns › Invite preview shows the campaign" and "campaigns › Unknown invite code"; axe-clean; check 360 px.
+
+## 9. System tests
+
+- [ ] 9.1 `apps/e2e` fixtures: the `gm` fixture is also granted `campaign.campaign.create`; helpers to create a campaign as `gm` and to join with a code through the public API; verify in the `phone` and `desktop` projects.
+- [ ] 9.2 `tests/campaigns/`: "GM invites a player from a phone" (`@smoke`; browser, GM and player contexts), "Signed-out user signs in from the invite link" (browser), "Player cannot create a campaign" (api), "Non-member cannot see a campaign" (api), "Admin cannot see other people's campaigns" (api), "GM regenerates the invite link" (api: the old code gives 404), "GM removes a player" (api), "GM cannot leave their campaign" (api), "Joining twice changes nothing" (api), "GM keeps their campaign after losing the permission" (api, `expect.poll` for the permission cache), and "access-control › Admin gets the campaign permission" (api: `admin`'s `/api/me` includes it); verify `pnpm test:system` against the e2e stack.
+
+## 10. Integration check
+
+- [ ] 10.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`. Then, at http://localhost:8080, as `admin` create a campaign on desktop and as `player1` join it from a 360 px viewport. Find the join's trace (edge → gateway → campaign → Postgres, and gateway → identity for profiles) in Grafana, with no invite code or email in span attributes or logs.
+
+## Workflow follow-up
+
+- Next: `add-character-sheets`. It covers the sheet model (open question 1), sheets in a campaign with an `active` / `archived` status and one active character per player per campaign, `campaign.membership.v1` events with a backfill into a local membership copy in `character`, and replacing the global `character.sheet.*` permissions with campaign-membership rules.
+- Archive this change after review and merge.
