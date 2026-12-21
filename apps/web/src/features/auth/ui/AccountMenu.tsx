@@ -23,6 +23,8 @@ export interface AccountMenuProps {
   user: AccountMenuUser | null;
   signInHref: string;
   accountHref: string;
+  /** The Campaigns screen, linked in the header for signed-in users. */
+  campaignsHref: string;
   /** The Users screen, for holders of `identity.permission.manage`; null hides the item. */
   usersHref: string | null;
   isSigningOut: boolean;
@@ -35,6 +37,7 @@ export function AccountMenu({
   user,
   signInHref,
   accountHref,
+  campaignsHref,
   usersHref,
   isSigningOut,
   onSignOut,
@@ -61,37 +64,44 @@ export function AccountMenu({
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="paper"
-          size="sm"
-          loading={isSigningOut}
-          className="max-w-full min-w-0 pl-1.5"
-        >
-          <Avatar name={user.displayName} src={user.avatarUrl} alt="" size="sm" />
-          <span lang={user.nameLang} className="max-w-36 truncate sm:max-w-60">
-            {user.displayName}
-          </span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuItem asChild>
-          <Link to={accountHref}>
-            <FormattedMessage id="auth.menu.account" />
-          </Link>
-        </DropdownMenuItem>
-        {usersHref && (
+    <div className="flex min-w-0 items-center gap-3">
+      <Button asChild variant="accent" size="sm">
+        <Link to={campaignsHref}>
+          <FormattedMessage id="auth.menu.campaigns" />
+        </Link>
+      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="paper"
+            size="sm"
+            loading={isSigningOut}
+            className="max-w-full min-w-0 pl-1.5"
+          >
+            <Avatar name={user.displayName} src={user.avatarUrl} alt="" size="sm" />
+            <span lang={user.nameLang} className="max-w-36 truncate sm:max-w-60">
+              {user.displayName}
+            </span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
           <DropdownMenuItem asChild>
-            <Link to={usersHref}>
-              <FormattedMessage id="auth.menu.users" />
+            <Link to={accountHref}>
+              <FormattedMessage id="auth.menu.account" />
             </Link>
           </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onSelect={onSignOut}>
-          <FormattedMessage id="auth.menu.signOut" />
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          {usersHref && (
+            <DropdownMenuItem asChild>
+              <Link to={usersHref}>
+                <FormattedMessage id="auth.menu.users" />
+              </Link>
+            </DropdownMenuItem>
+          )}
+          <DropdownMenuItem onSelect={onSignOut}>
+            <FormattedMessage id="auth.menu.signOut" />
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

@@ -2,6 +2,11 @@
 export const appPaths = {
   home: '/',
   account: '/account',
+  /** The signed-in user's campaigns. */
+  campaigns: '/campaigns',
+  campaign: (campaignId: string) => `/campaigns/${encodeURIComponent(campaignId)}`,
+  /** An invite link: the GM shares `<origin>/join/<code>`. */
+  join: (code: string) => `/join/${encodeURIComponent(code)}`,
   /** Users and their permissions; needs `identity.permission.manage`. */
   adminUsers: '/admin/users',
   /** The sign-in screen, remembering where to go afterwards. */
