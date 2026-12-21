@@ -190,3 +190,6 @@ export function toSheetView(sheet: SheetDetail): SheetView {
 export function toFormValues(sheet: SheetDetail): SheetContentInput {
   return { ...sheet.content };
 }
+
+/** Field limits for the form's steppers and lists (UI may not import api-schemas values). */
+export { SHEET_LIMITS } from '@meridian/api-schemas';

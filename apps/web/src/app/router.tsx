@@ -3,6 +3,7 @@ import { adminRoutes } from '../features/admin/routes';
 import { accountRoutes, authRoutes } from '../features/auth/routes';
 import { campaignRoutes } from '../features/campaigns/routes';
 import { homeRoutes } from '../features/home/routes';
+import { sheetRoutes } from '../features/sheets/routes';
 import { NotFoundPage } from './NotFoundPage';
 import { RequirePermission } from './RequirePermission';
 import { RequireSession } from './RequireSession';
@@ -20,7 +21,10 @@ export const routes: RouteObject[] = [
       ...homeRoutes,
       ...authRoutes,
       // Everything that needs sign-in (frontend-architecture §6).
-      { element: <RequireSession />, children: [...accountRoutes, ...campaignRoutes] },
+      {
+        element: <RequireSession />,
+        children: [...accountRoutes, ...campaignRoutes, ...sheetRoutes],
+      },
       // Everything that needs a permission (ADR-019).
       {
         element: <RequirePermission permission="identity.permission.manage" />,

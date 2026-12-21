@@ -1,0 +1,12 @@
+import { FormProvider } from 'react-hook-form';
+import { useSheetScreen } from '../hooks/useSheetScreen';
+import { SheetScreen } from '../ui/SheetScreen';
+
+export function SheetScreenContainer() {
+  const { form, props } = useSheetScreen();
+  return (
+    <FormProvider {...form}>
+      <SheetScreen {...props} />
+    </FormProvider>
+  );
+}

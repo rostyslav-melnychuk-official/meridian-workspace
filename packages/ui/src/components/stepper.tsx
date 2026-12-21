@@ -95,7 +95,7 @@ export function Stepper({
         aria-describedby={ariaDescribedBy}
         onKeyDown={onKeyDown}
         className={cn(
-          'flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2',
+          'flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink',
           'font-display text-3xl leading-none font-black select-none focus-visible:focus-ring',
           'aria-invalid:border-hero-red-ink aria-disabled:opacity-60',
         )}

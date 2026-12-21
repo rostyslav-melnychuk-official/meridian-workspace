@@ -87,7 +87,7 @@ const burstTone = {
 } as const;
 
 const statTileVariants = cva(
-  'flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 shadow-pop-sm',
+  'flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm',
   {
     variants: {
       size: {
