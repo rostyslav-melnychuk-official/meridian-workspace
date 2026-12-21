@@ -9,9 +9,9 @@ Read `backend-architecture` first. Decisions: ADR-007 in `docs/architecture-deci
 
 ## Ownership
 
-- One Postgres container, **one database and one role per service** (`identity`, `character`, `activity`, later `lore`). A service never connects to another service's database.
+- One Postgres container, **one database and one role per service** (`identity`, `game`, `activity`, later `lore`). A service never connects to another service's database.
 - Need another service's data? Call it via a port + gRPC adapter (`backend-grpc-endpoint`), or keep a local copy from its events (`backend-events`). Never a cross-database query.
-- Only `identity` and `character` hold irreplaceable data. Read models (e.g. `activity`) must be rebuildable by replaying Kafka; don't put anything there that can't be rebuilt.
+- Only `identity` and `game` hold irreplaceable data. Read models (e.g. `activity`) must be rebuildable by replaying Kafka; don't put anything there that can't be rebuilt.
 
 ## Prisma setup per service
 

@@ -23,7 +23,7 @@ proto/
 
 ```proto
 syntax = "proto3";
-package meridian.character.v1;
+package meridian.game.v1;
 
 service CharacterService {
   rpc GetSheet(GetSheetRequest) returns (GetSheetResponse);

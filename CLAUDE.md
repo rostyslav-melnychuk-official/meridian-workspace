@@ -35,7 +35,7 @@ Shared versions live in the `catalog:` of `pnpm-workspace.yaml`. Shared tsconfig
 
 ## Phases
 
-1. **Character management (current):** Google login, permissions, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM.
+1. **Character management (current):** Google login, permissions, campaigns (GM creates, players join by invite link), character sheets in a campaign, GM assigns sheets to players, change history, live sheet updates for the GM.
 2. **Lore (later):** vault ingestion from LiveSync, Quartz wiki at `/wiki`, Hero Registry, session recaps.
 
 ## Layout
@@ -47,7 +47,7 @@ apps/
   web/           React SPA (Vite, React Router, TanStack Query)
   gateway/       NestJS backend-for-frontend: REST + OpenAPI + SSE, session cookie, gRPC client
   identity/      NestJS gRPC: Google OAuth, users, permissions, sessions
-  character/     NestJS gRPC: sheets, assignments; publishes events via outbox
+  game/          NestJS gRPC: campaigns and members, then sheets and assignments (ADR-020); publishes events via outbox
   activity/      NestJS: Kafka consumer; change history, live stream
   e2e/           Playwright system tests against the full compose stack
   vault-ingest/  (phase 2) vault → visibility filter → Kafka
@@ -76,7 +76,7 @@ docs/            architecture decisions (ADRs) and other docs for people; see do
 - **Service → service, needs an answer now:** gRPC. Contracts live only in `proto/`. `buf lint` and `buf breaking` must pass; never make a breaking change to a published `v1` package, add a `v2` instead.
 - **Service → service, something happened:** Kafka events (Protobuf payloads, keyed by entity id). Never write to the database and then to Kafka as two steps: write an `outbox` row in the same transaction. Consumers must be idempotent (`processed_event` table) and send poison messages to `<consumer>.dlq`.
 - **Data:** one Postgres container, one database and role per service, Prisma per service. No cross-database access. Get other services' data by gRPC or a local copy built from events.
-- **Authorization:** ADR-019. The gateway validates the session with `identity` and forwards `x-user-id` / `x-user-permissions` as gRPC metadata. Permissions are named `<domain>.<resource>.<action>` (e.g. `character.sheet.update`), declared once in `packages/permissions`, granted to users in the app by holders of `identity.permission.manage`; the user named by `ADMIN_EMAIL` is given every permission (as stored grants) at sign-in and on `identity` startup. Access is only a list of permissions, with no admin flag. Code checks permissions, never roles. The service that owns the data enforces both permissions and relationships (a player edits the sheets assigned to them without any permission).
+- **Authorization:** ADR-019. The gateway validates the session with `identity` and forwards `x-user-id` / `x-user-permissions` as gRPC metadata. Permissions are named `<domain>.<resource>.<action>` (e.g. `game.campaign.create`), declared once in `packages/permissions`, granted to users in the app by holders of `identity.permission.manage`; the user named by `ADMIN_EMAIL` is given every permission (as stored grants) at sign-in and on `identity` startup. Access is only a list of permissions, with no admin flag. Code checks permissions, never roles. The service that owns the data enforces both permissions and relationships (a player edits the sheets assigned to them without any permission). "Player", "GM" and "admin" are business terms, not roles: being a campaign's GM or player is a relationship that `game` stores (ADR-020).
 - **Config:** each service declares its env as a Zod schema built from the shared catalogue in `service-kit`; nothing else reads `process.env`. `.env.example` and `docs/env.md` are generated from the schemas, never edited by hand.
 - **Kubernetes-ready:** stateless services, config only from env, `/healthz` and `/readyz`, graceful shutdown, non-root images, migrations as separate one-shot jobs.
 - **Observability:** every service uses `packages/service-kit` for OpenTelemetry and sends OTLP only to the collector, which routes to Tempo, Loki and Prometheus, viewed in Grafana (production too, LAN only). Development uses `otel-lgtm`. Trace context must propagate through gRPC metadata and Kafka headers.
@@ -110,4 +110,4 @@ Notes with `hidden: true` must be excluded from every output: Kafka topics, data
 
 ## Specs
 
-New features start as OpenSpec changes in `openspec/` before implementation. The character sheet model (4 stats plus free-text abilities) is not defined yet and must be specified there first.
+New features start as OpenSpec changes in `openspec/` before implementation. The character sheet model (4 stats plus free-text abilities) is not defined yet and must be specified there first; sheets live in the `characters` module of `game`, inside a campaign.

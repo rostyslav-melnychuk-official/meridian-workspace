@@ -12,7 +12,7 @@ Status values: **Accepted** (build on it) · **Proposed** (default, still to be 
 
 | Phase | Scope | Services |
 |---|---|---|
-| **1 — Character management** | Google login, permissions, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM at the table | `gateway`, `identity`, `character`, `activity`, `web` |
+| **1 — Character management** | Google login, permissions, character sheets, GM assigns sheets to players, change history, live sheet updates for the GM at the table | `gateway`, `identity`, `game`, `activity`, `web` |
 | **2 — Lore** | Vault ingestion from LiveSync, Quartz wiki at `/wiki`, Hero Registry, session recaps, linking sheets to PC notes | `vault-ingest`, `lore`, `wiki-builder`, `livesync-bridge` |
 
 Phase 1 is designed and built first. Phase 2 decisions are recorded here so phase 1 doesn't block them, but they are **Proposed** until phase 2 starts.
@@ -34,16 +34,16 @@ Phase 1 is designed and built first. Phase 2 decisions are recorded here so phas
 │                     gateway (NestJS, REST + SSE, sessions cookie)                    │
 │                 gRPC │            │ gRPC              │ gRPC (server stream)         │
 │                 ┌────▼────┐  ┌────▼──────┐   ┌────────▼───┐                          │
-│                 │identity │  │ character │   │  activity  │                          │
+│                 │identity │  │   game    │   │  activity  │                          │
 │                 └──┬───┬──┘  └──┬─────┬──┘   └──▲─────┬───┘                          │
 │                    │   │outbox  │     │outbox   │     │                              │
 │                    │   ▼        │     ▼         │     │                              │
 │                    │  ┌─────────┴─────────────────────┐│                             │
 │                    │  │  Kafka (KRaft, single broker)  ││   identity.user.v1         │
-│                    │  │                                ├┘   character.sheet.v1       │
+│                    │  │                                ├┘   game.sheet.v1            │
 │                    │  └────────────────────────────────┘                            │
 │                    ▼            ▼                     ▼                              │
-│                 postgres: db identity · db character · db activity                   │
+│                 postgres: db identity · db game · db activity                        │
 │                                                                                      │
 │   otel-collector ◀── OTLP traces / logs / metrics from all services                  │
 │        └─▶ Tempo (traces) · Loki (logs) · Prometheus (metrics) ─▶ Grafana (LAN only) │
@@ -80,7 +80,7 @@ apps/
   web/            React SPA (Vite)
   gateway/        NestJS: REST + OpenAPI + SSE for the browser, sessions cookie, gRPC client
   identity/       NestJS gRPC server: Google login, users, permissions, sessions
-  character/      NestJS gRPC server: sheets, assignments; publishes events via outbox
+  game/           NestJS gRPC server: campaigns, members, sheets, assignments; publishes events via outbox
   activity/       NestJS: Kafka consumer; change history; live stream over gRPC
   e2e/            Playwright system tests against the full compose stack (ADR-017)
   # phase 2
@@ -124,16 +124,16 @@ infra/
 | Service | Owns | Exposes | Publishes | Consumes |
 |---|---|---|---|---|
 | `gateway` | nothing (stateless) | REST `/api/*` + OpenAPI, SSE `/api/live/*` | — | — |
-| `identity` | users, sessions, permission grants | gRPC `IdentityService` | `identity.user.v1` | — |
-| `character` | character sheets, assignments, local copy of player names | gRPC `CharacterService` | `character.sheet.v1` | `identity.user.v1` |
-| `activity` | change history (audit log) | gRPC `ActivityService` (incl. server streaming) | — | `character.sheet.v1`, `identity.user.v1` |
+| `identity` | users, sessions, permission grants | gRPC `IdentityService` (incl. `GetUserProfiles` for names) | `identity.user.v1` | — |
+| `game` | campaigns and their members (GM, players), invite codes; next: character sheets, assignments, later game features | gRPC `meridian.game.v1` (`CampaignService`; `CharacterService` next) | `game.sheet.v1` (with sheets) | — (later `identity.user.v1`, the vault in phase 2) |
+| `activity` | change history (audit log) | gRPC `ActivityService` (incl. server streaming) | — | `game.sheet.v1`, `identity.user.v1` |
 
 - **`gateway`** is a backend-for-frontend. It is the only service the browser reaches. It turns REST calls into gRPC calls, handles the session cookie, and holds no data.
 - **`identity`** does the Google OAuth exchange, creates users on first login, keeps permission grants and gives the `ADMIN_EMAIL` user every permission (ADR-019), and creates and validates sessions.
-- **`character`** owns everything about a sheet: stats, abilities, notes, which player it is assigned to. It enforces "a player edits only sheets assigned to them; the GM edits any sheet".
+- **`game`** owns everything played in a campaign (ADR-020): the campaign, its GM and players, and (next) every character sheet in it: stats, abilities, notes, which player it is assigned to. It enforces membership ("only members see a campaign") and the sheet rules that depend on it ("a player edits the sheets assigned to them; the campaign's GM edits any sheet in it"). One module per aggregate (`campaigns`, `characters`), joined only through facades. It replaces the earlier `character` service: sheet rules need membership in the same transaction.
 - **`activity`** builds a read model from events: who changed what on which sheet and when. It also pushes changes live to the GM's table view.
 
-**Why these boundaries.** Each service owns one clear piece of data and changes for its own reasons. `activity` is a pure consumer, which makes it the natural place to learn event-driven projections without risking the core data.
+**Why these boundaries.** Each service owns one clear piece of data and changes for its own reasons. Campaigns and sheets share one service because they share a consistency boundary (ADR-020). `activity` is a pure consumer, which makes it the natural place to learn event-driven projections without risking the core data.
 
 ---
 
@@ -142,7 +142,7 @@ infra/
 
 **Decision.** All backend services are NestJS on Node.js 24 LTS.
 
-- `identity`, `character`, `activity` run as **gRPC servers** via `@nestjs/microservices` (`Transport.GRPC`). `identity` also serves two plain HTTP routes for the OAuth redirect and callback (proxied by the gateway).
+- `identity`, `game`, `activity` run as **gRPC servers** via `@nestjs/microservices` (`Transport.GRPC`). `identity` also serves two plain HTTP routes for the OAuth redirect and callback (proxied by the gateway).
 - `gateway` runs an HTTP server (Express adapter) with `@nestjs/swagger` for OpenAPI and gRPC clients for the other services.
 - Request validation: Zod schemas with `nestjs-zod` at the gateway (validation pipe and OpenAPI generation from the same schema). REST request/response schemas live in a shared Zod package, `packages/api-schemas`, which the web app reuses for forms. gRPC services validate again at their boundary (never trust the caller).
 - Inside each service, code follows the layered (ports and adapters) structure described in the `backend-architecture` skill: domain → application (use cases, ports) ← infrastructure (Prisma, gRPC clients, Kafka) and presentation (gRPC controllers, Kafka consumers, REST controllers in the gateway).
@@ -157,7 +157,7 @@ infra/
 **Status:** Accepted
 
 **Decision.**
-- All `.proto` files live in `proto/`, versioned by package: `meridian.identity.v1`, `meridian.character.v1`, `meridian.activity.v1`, and `meridian.events.v1` for Kafka event payloads.
+- All `.proto` files live in `proto/`, versioned by package: `meridian.identity.v1`, `meridian.game.v1`, `meridian.activity.v1`, and `meridian.events.v1` for Kafka event payloads.
 - **Buf** manages them: `buf lint` (style rules) and `buf breaking --against main` (no breaking changes) run in CI.
 - Code generation with `buf generate` + `ts-proto` (`nestJs=true`) into `packages/contracts`. Generated code is not committed; Turborepo runs generation before builds. Nest's gRPC transport loads `.proto` files at runtime, so `packages/contracts` also ships a copy of `proto/` and exports `protoFile()` / `protoRoot` to find it.
 - Generated proto types are transport types. Domain code never imports them: gRPC controllers (presentation) and event publishers (infrastructure) map between proto messages and domain types.
@@ -179,9 +179,9 @@ Kafka is for **facts that already happened** that other services react to in the
 
 | Use | Phase | Why Kafka fits |
 |---|---|---|
-| **Sheet change history.** `character` publishes `SheetCreated`, `SheetUpdated` (changed fields with old and new values), `SheetAssigned`, `SheetArchived`. `activity` stores them as an audit log: "Player X changed Strength 3→4 during Issue 12". | 1 | `character` doesn't know or care who listens. History can be rebuilt by replaying the topic. |
-| **Live table view.** The GM's screen shows players' sheet changes as they happen. `activity` consumes the events and streams them to the gateway, which pushes them to the browser over SSE. | 1 | Fan-out of the same events to a second job, with no extra work in `character`. |
-| **Copy of player data.** `identity` publishes `UserRegistered`, `UserUpdated`, `UserPermissionsChanged`. `character` keeps a local copy of player names, so listing sheets doesn't call `identity` once per row. | 1 | Classic way to avoid chatty service-to-service calls and a hard runtime dependency. |
+| **Sheet change history.** `game` publishes `SheetCreated`, `SheetUpdated` (changed fields with old and new values), `SheetAssigned`, `SheetArchived`. `activity` stores them as an audit log: "Player X changed Strength 3→4 during Issue 12". | 1 | `game` doesn't know or care who listens. History can be rebuilt by replaying the topic. |
+| **Live table view.** The GM's screen shows players' sheet changes as they happen. `activity` consumes the events and streams them to the gateway, which pushes them to the browser over SSE. | 1 | Fan-out of the same events to a second job, with no extra work in `game`. |
+| **Copy of player data.** `identity` publishes `UserRegistered`, `UserUpdated`, `UserPermissionsChanged`. `game` keeps a local copy of player names, so listing sheets doesn't call `identity` once per row. Until then the gateway asks `identity.GetUserProfiles` (ADR-020). | 1 (later) | Classic way to avoid chatty service-to-service calls and a hard runtime dependency. |
 | **Vault content stream.** `vault-ingest` publishes each published note to a **compacted** topic keyed by note id. `lore` (database), `wiki-builder` (Quartz) and later a search indexer each consume it independently. Deleted or newly hidden notes become tombstones. | 2 | Several independent consumers of one change feed. Compaction keeps the latest version of every note, so a new consumer can rebuild the whole vault state by reading from the beginning. |
 | **Registry movement.** `lore` publishes `RankChanged` when `rank` / `rank_prev` change, for "Hero moved to #2" notifications or a Discord webhook. | 2 (optional) | A new reaction to an existing fact, added without changing the publisher. |
 
@@ -197,14 +197,14 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 | Topic | Key | Partitions | Retention | Producer |
 |---|---|---|---|---|
 | `identity.user.v1` | user id | 3 | forever | `identity` |
-| `character.sheet.v1` | sheet id | 3 | forever | `character` |
+| `game.sheet.v1` | sheet id | 3 | forever | `game` |
 | `lore.note.v1` | note id | 3 | compacted | `vault-ingest` (phase 2) |
 | `<consumer>.dlq` | original key | 1 | 30 days | any consumer |
 
   Keying by entity id keeps all events for one sheet (or user) in order on one partition. Domain topics are kept forever because the volume is tiny and replay is a feature.
 - **Payloads:** Protobuf messages from `proto/meridian/events/v1`. Every event carries `event_id` (UUID), `occurred_at`, `aggregate_id`, and `aggregate_version`. Event type, content type and trace context (`traceparent`) go in Kafka headers. Compatibility is enforced by `buf breaking` in CI. A schema registry (Apicurio or Confluent) is optional later.
 - **Reliable publishing: transactional outbox.** A service never writes to its database and then to Kafka as two separate steps. It writes the change and an `outbox` row in one Postgres transaction. A relay inside the service (from `packages/messaging`) reads unsent outbox rows, publishes them, and marks them sent. This gives at-least-once delivery without losing events if the process crashes between the two writes.
-- **Consuming: idempotent handlers.** Each consumer records processed `event_id`s in its own database, in the same transaction as the effect, so redelivered events are skipped. Consumer groups are named after the service (`activity`, `character`).
+- **Consuming: idempotent handlers.** Each consumer records processed `event_id`s in its own database, in the same transaction as the effect, so redelivered events are skipped. Consumer groups are named after the service (`activity`, `game`).
 - **Failures:** a handler retries with backoff, then sends the message to `<consumer>.dlq` with the error in headers, and moves on. DLQ size is a dashboard metric.
 - **Client library:** `@confluentinc/kafka-javascript` (maintained, librdkafka-based, KafkaJS-compatible API), wrapped by `packages/messaging`. Nest's built-in Kafka transport is not used, because it depends on the unmaintained KafkaJS and hides the outbox and idempotency patterns that are the point of the exercise.
 - **Tooling:** `kafbat/kafka-ui` for browsing topics and consumer lag, reachable on the LAN only, never through the tunnel.
@@ -238,7 +238,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 **Status:** Accepted
 
 **Decision.**
-- One Postgres 18 container. Each service has **its own database and its own role** (`identity`, `character`, `activity`, later `lore`). A service's role can't connect to another service's database.
+- One Postgres 18 container. Each service has **its own database and its own role** (`identity`, `game`, `activity`, later `lore`). A service's role can't connect to another service's database.
 - Each service has its own Prisma schema and migrations in its app folder. A one-shot `<service>-migrate` compose service runs `prisma migrate deploy` before that service starts.
 - **Prisma 7:** the `prisma-client` generator writes the client into the service (`src/generated/prisma`, not committed) and the service connects through the `@prisma/adapter-pg` driver adapter, so queries are plain node-postgres calls that the OpenTelemetry pg instrumentation traces. The CLI reads its database URL from `prisma.config.ts`; the running service gets it from its typed env.
 - **Roles:** `infra/compose/postgres/init-databases.sh` creates each service's database and role on first start of an empty volume (`MERIDIAN_DATABASES`, `<SERVICE>_DB_PASSWORD`). Every role owns its database, and `CONNECT` is revoked from `PUBLIC` on every database, so a role can't open another service's database.
@@ -250,13 +250,13 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 | Database | Main tables (indicative) |
 |---|---|
 | `identity` | `User`, `Session`, `outbox` |
-| `character` | `CharacterSheet`, `Assignment`, `PlayerCopy`, `outbox`, `processed_event` |
+| `game` | `Campaign`, `CampaignMember` (ADR-020); next `CharacterSheet`, `Assignment`, `outbox`; later `PlayerCopy`, `processed_event` |
 | `activity` | `SheetChange`, `processed_event` |
 | `lore` (phase 2) | `Entity`, `Issue`, `EntityLink` (rebuildable from `lore.note.v1`) |
 
 **Why.** Database per service is the rule that keeps services independent. Sharing one Postgres container keeps it cheap to run on the NAS, and it can be split later without code changes.
 
-**Consequences.** Only `identity` and `character` hold data that can't be rebuilt. `activity` can be rebuilt by replaying `character.sheet.v1`. `lore` can be rebuilt from the compacted vault topic.
+**Consequences.** Only `identity` and `game` hold data that can't be rebuilt. `activity` can be rebuilt by replaying `game.sheet.v1`. `lore` can be rebuilt from the compacted vault topic.
 
 ---
 
@@ -271,7 +271,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 - On success `identity` creates a server-side session and the gateway sets its opaque token in an `httpOnly`, `Secure`, `SameSite=Lax` cookie (`meridian_session`). No JWTs in the browser. Only `sha256(token)` is stored, so a database dump can't be replayed; sessions slide to 30 days after the last use (written at most once an hour).
 - On each request the gateway calls `identity.ValidateSession` (cached in memory for about 30 s, keyed by the token's hash) and forwards `x-user-id` / `x-user-permissions` as gRPC metadata (ADR-019).
 - Same origin for the SPA and the API, so no CORS. CSRF: `SameSite=Lax` plus an `Origin` check on state-changing requests at the gateway.
-- ~~Roles: `gm` (emails in `GM_EMAILS`) and `player`.~~ Replaced by ADR-019: namespaced permissions granted in the app, the admin from `ADMIN_EMAIL`. A player still edits the sheets assigned to them (a relationship); anything beyond that needs a permission such as `character.sheet.update`. `character` enforces both, not the gateway.
+- ~~Roles: `gm` (emails in `GM_EMAILS`) and `player`.~~ Replaced by ADR-019: namespaced permissions granted in the app, the admin from `ADMIN_EMAIL`. A player still edits the sheets assigned to them (a relationship); anything beyond that needs a permission such as `character.sheet.update`. `game` enforces both, not the gateway.
 
 **Why.** Sessions are easy to revoke. Checking ownership in the service that owns the data means a bug in the gateway can't grant edit rights.
 
@@ -290,7 +290,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 | `edge` | `ghcr.io/<owner>/meridian-edge` (Caddy + web build) | Serves the SPA, proxies `/api` → `gateway`. Security headers. |
 | `gateway` | `ghcr.io/<owner>/meridian-gateway` | |
 | `identity` | `ghcr.io/<owner>/meridian-identity` | |
-| `character` | `ghcr.io/<owner>/meridian-character` | |
+| `game` | `ghcr.io/<owner>/meridian-game` | |
 | `activity` | `ghcr.io/<owner>/meridian-activity` | |
 | `*-migrate` | same image as the service | One-shot `prisma migrate deploy` |
 | `postgres` | `postgres:18` | One database per service. Init script creates databases and roles. |
@@ -335,7 +335,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
   - Processors: `memory_limiter`, `batch`, and redaction of sensitive attributes (cookies, `authorization` headers, session ids, emails) before anything is stored.
   - Receivers beyond OTLP: `kafkametrics` (consumer lag per group), `postgresql` (connections, database size; a read-only monitoring role), `docker_stats` (CPU and memory per container; the Docker socket mounted read-only into the collector only). For these the collector also joins the `internal` network.
   - Sampling: keep 100% of traces (the volume is tiny). Tail sampling is a later experiment.
-- **Traces → Tempo.** Auto-instrumentation for HTTP, gRPC, Prisma/pg. Trace context is propagated through gRPC metadata and through Kafka headers (`traceparent`), so one trace follows a sheet edit from the browser request, through `character`, the outbox relay, Kafka, and into `activity`. Tempo's metrics generator writes span metrics and the service graph to Prometheus.
+- **Traces → Tempo.** Auto-instrumentation for HTTP, gRPC, Prisma/pg. Trace context is propagated through gRPC metadata and through Kafka headers (`traceparent`), so one trace follows a sheet edit from the browser request, through `game`, the outbox relay, Kafka, and into `activity`. Tempo's metrics generator writes span metrics and the service graph to Prometheus.
 - **Logs → Loki.** pino JSON with `trace_id` and `span_id` (added by a pino mixin from the active span). Each service writes to stdout (so `docker logs` still works) and sends the same records over OTLP through the collector into Loki's native OTLP endpoint.
 - **Metrics → Prometheus.** Request rate, error rate and latency per RPC and per REST route; Kafka consumer lag per group; outbox backlog (unsent rows); DLQ size; Node runtime metrics; container resources. The collector pushes to Prometheus's OTLP receiver, so there are no scrape targets to maintain per service.
 - **Grafana** is the single UI. Datasources, dashboards and alert rules are provisioned from files in `infra/observability/grafana/` (no click-ops that would be lost on a rebuild). Datasources are linked: a log line's `trace_id` opens the trace in Tempo, a span opens its logs in Loki, and latency panels show exemplars that link to traces. Logs are browsed in Explore and the Logs Drilldown app with LogQL.
@@ -425,7 +425,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 
 ### Backups
 
-- Nightly `pg_dump` of the `identity` and `character` databases to a dataset with ZFS snapshots and retention. `activity` and `lore` are rebuildable by replaying Kafka. A restore is tested once before players rely on sheets. Kafka data is not backed up (Postgres plus the outbox are the source of truth).
+- Nightly `pg_dump` of the `identity` and `game` databases to a dataset with ZFS snapshots and retention. `activity` and `lore` are rebuildable by replaying Kafka. A restore is tested once before players rely on sheets. Kafka data is not backed up (Postgres plus the outbox are the source of truth).
 
 ---
 
@@ -490,17 +490,17 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
 **Context.** Character sheets have an optional portrait. Services are stateless (ADR-013), so images can't live in a container's filesystem. An S3-compatible store was considered; Postgres is simpler at this scale (a few dozen images of about 200 KB). The GM wants the storage swappable later with a change to one place only.
 
 **Decision.**
-- **Port.** `character` defines a `PortraitStorage` port in `application/ports`, in storage-neutral terms:
+- **Port.** `game` defines a `PortraitStorage` port in `application/ports`, in storage-neutral terms:
   - `put(image: ProcessedImage): Promise<StoredImageRef>`: stores bytes and returns a ref (`key`, `contentType`, `sha256`, `size`, `width`, `height`).
   - `get(key): Promise<StoredImage | null>`: bytes and metadata.
   - `delete(key): Promise<void>`: idempotent.
   - Keys are opaque strings made by the adapter's caller from the content hash (`portraits/<sha256>.webp`), never database ids or URLs.
-- **First adapter: Postgres.** A `portrait_blob` table in the `character` database (`key` primary key, `content_type`, `bytes`, `sha256`, `size`, `width`, `height`, `created_at`). The sheet stores only `portrait_key`, with **no foreign key** to the blob table, exactly as it would point at an object in S3.
+- **First adapter: Postgres.** A `portrait_blob` table in the `game` database (`key` primary key, `content_type`, `bytes`, `sha256`, `size`, `width`, `height`, `created_at`). The sheet stores only `portrait_key`, with **no foreign key** to the blob table, exactly as it would point at an object in S3.
 - **Processing is a separate port**, `ImageProcessor` (adapter: `sharp`): validates the format, resizes to at most 1024 px, converts to WebP, strips EXIF (GPS). Changing storage never touches it.
 - **Use case written for the weaker guarantee.** `SetPortrait` assumes storage is **not** in the database transaction (true for S3): process → `put` the new image → in one transaction update `portrait_key` and write the outbox event → after commit, `delete` the old key. A failed step leaves at most an orphaned image, never a sheet pointing at a missing one. A small periodic job removes blobs no sheet references.
 - **Stable HTTP surface.** The web app only knows `GET /api/sheets/:id/portrait` (gateway → gRPC `GetPortrait`), served with `ETag` = `sha256` and long cache headers; `PUT` and `DELETE` on the same path. No storage URLs or keys reach the browser.
 - **Contract suite.** One `PortraitStorage` contract test suite runs against the in-memory fake and the Postgres adapter (`backend-testing`). A future adapter must pass the same suite.
-- **Limits:** gateway accepts up to 5 MB, image types only; gRPC carries the original to `character` (raise the max message size for that one RPC) and the processed WebP back.
+- **Limits:** gateway accepts up to 5 MB, image types only; gRPC carries the original to `game` (raise the max message size for that one RPC) and the processed WebP back.
 
 **Switching later (e.g. to RustFS, SeaweedFS or Garage over S3):** add an S3 adapter that passes the contract suite, select it by config in the composition root, add the store to compose and backups, and run a one-off copy of existing blobs by key. Use cases, gRPC and REST contracts, and the web app don't change.
 
@@ -519,10 +519,10 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
   - **Permissions** are powers a user holds everywhere: "may create sheets", "may update any sheet". They are granted to a user by an admin and stored in `identity`.
   - **Relationships** are rights over one specific thing: "may edit *this* sheet because it is assigned to me". They need no permission. The service that owns the data decides them in a domain policy (`SheetPolicy.canUpdate(actor, sheet)`): it checks the relationship first, then falls back to the permission (`actor.can('character.sheet.update')`).
 - **Permission names: `<domain>.<resource>.<action>`**, lowercase, words in a segment joined by `-`.
-  - `domain` is the bounded context that enforces it, which is the owning service: `identity`, `character`, `activity`, later `lore`, `campaign`.
+  - `domain` is the bounded context that enforces it, which is the owning service: `identity`, `game`, `activity`, later `lore`.
   - `resource` is the aggregate in that domain, singular: `sheet`, `history`, `user`.
   - `action` is a verb: `create`, `read`, `update`, `delete`, or a domain verb such as `assign`.
-  - A permission grants its action on **every** resource of that type (site-wide). Examples for phase 1, added by the specs that need them: `character.sheet.create`, `character.sheet.assign`, `character.sheet.update`, `character.sheet.delete`, `activity.history.read`.
+  - A permission grants its action on **every** resource of that type (site-wide). Examples for phase 1, added by the specs that need them: `game.campaign.create`, `character.sheet.create`, `character.sheet.assign`, `character.sheet.update`, `character.sheet.delete`, `activity.history.read`.
   - No wildcards in grants or checks. Each check names exactly one permission.
 - **Catalogue.** Every permission is declared once in a small shared package, `packages/permissions` (`@meridian/permissions`): its name, a one-line description, and the domain that enforces it. It exports a `Permission` string-literal type, so a misspelt name fails to compile. Every service, the gateway and the web app use it; `identity` refuses to grant a name that isn't in it. On the wire (gRPC, REST, metadata) a permission is its plain string. A permission is never renamed or removed while granted: deprecate it, migrate the grants in `identity`, then delete it. An OpenSpec change that adds a permission adds it to the `access-control` spec's catalogue requirement.
 - **Access is only permissions.** There is no admin flag or role at request time: a user holds exactly the permissions stored for them. Grants are direct, user → permission (`identity` table `user_permission`: `user_id`, `permission`, `granted_by` (null = the system), `granted_at`). Deny by default: no grant, no access.
@@ -538,11 +538,36 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
   - A grant or revoke reaches the user's requests within about 30 s, without signing in again.
 - **Who enforces.** The service named by the permission's domain, in its use cases (`backend-architecture` §5). The gateway may refuse early with `@RequirePermission('…')`, but that is only a shortcut, never the real check. The web app gets the permissions from `GET /api/me` (permissions only: no admin flag) and uses them only to hide actions and gate routes (`<RequirePermission>`); it decides nothing.
 - **Errors.** A missing permission is `PERMISSION_DENIED` / HTTP 403 with code `PERMISSION_REQUIRED` and the permission's name in `detail`. Granting or revoking a non-grantable permission is 400 `PERMISSION_NOT_GRANTABLE`; a name outside the catalogue is 400 `UNKNOWN_PERMISSION`. A failed relationship check keeps its own domain code (`SHEET_NOT_ASSIGNED_TO_PLAYER`).
-- **Later: scoped grants.** When campaigns exist, a grant may gain a scope (`campaign:<id>`) and the check becomes `actor.can(permission, scope)`. Names and the catalogue don't change; the metadata format gets a versioned header when that happens.
+- **Later: scoped grants.** Campaigns (ADR-020) don't use them: being a campaign's GM or player is a relationship that `game` checks. If a per-campaign power that isn't membership is ever needed, a grant may gain a scope (`campaign:<id>`) and the check becomes `actor.can(permission, scope)`. Names and the catalogue don't change; the metadata format gets a versioned header when that happens.
 
 **Why.** Checks against named permissions survive new features and new ways of bundling them; checks against roles have to be rewritten each time the meaning of a role shifts. Naming by domain makes the owner of each rule obvious and fits one-service-per-domain. The admin from config solves the first-admin problem with Google-only sign-in, without a setup race, a seed, a redeploy or a shell command on the NAS: the admin's first sign-in creates the account with every permission. Storing the admin's permissions as grants, instead of deciding "admin" on each request, keeps one source of access (the grants) and keeps emails out of request handling. Keeping relationship checks in the owning service keeps ADR-008's rule that a gateway bug can't grant edit rights. A policy engine (OPA, Casbin, OpenFGA) was considered and is overkill for a handful of permissions; OpenFGA is worth revisiting when campaign relationships arrive.
 
 **Consequences.** `identity` owns users, sessions and grants. The `identity.user.v1` topic will carry `UserPermissionsChanged`, so `activity` can show who granted what. A user with no grants can sign in, read public lore, and edit sheets assigned to them; nothing else.
+
+---
+
+## ADR-020 — Game service: campaigns, membership as a relationship, invite links
+**Status:** Accepted (resolves open question 12; replaces the planned `character` service)
+
+**Context.** Character sheets belong to a campaign: the campaign decides who the GM is, who is at the table, and so who may see, assign and edit a sheet. Open question 12 leaned towards building sheets first and moving them into a default campaign later, which would mean a nullable `campaignId`, a data migration and rewriting every sheet rule. ADR-002 planned sheets in their own `character` service; with campaigns, nearly every sheet rule needs membership.
+
+**Decision.**
+
+- **Campaigns come first**, before any sheet exists. Every sheet will belong to exactly one campaign from creation.
+- **One `game` service owns everything played in a campaign:** campaigns and their members now, character sheets and assignments next, later game features (dice rolls, sessions). It has its own `game` database. Membership and sheets share one database and one transaction, so a removed player loses access at once and sheets never depend on another service being up. Inside, one module per aggregate (`campaigns`, `characters`), joined only through facades (`backend-architecture`), so a module can still be split out if it grows. Separate `campaign` and `character` services were considered: membership would travel over gRPC on every sheet request, or as a Kafka-fed copy with a window where a removed player could still edit, which is cost without benefit at this scale.
+- **Business terms, not roles.** "Player", "GM" and "admin" describe what a user can do; code checks only permissions (ADR-019) and relationships:
+  - **Player:** any signed-in user; joining a campaign through its invite link makes them a player of it. No permission needed.
+  - **GM:** creating a campaign needs `game.campaign.create`; the creator becomes that campaign's GM. Being a campaign's GM is a relationship, so one user can be GM of one campaign and a player in another, and losing the permission later doesn't remove them as GM.
+  - **Admin:** whoever holds `identity.permission.manage`. The admin grants `game.campaign.create` and gets **no** access to other people's campaigns.
+- **Membership is a relationship, not a scoped grant.** `campaign_member` (`campaign_id`, `user_id`, `membership` = `gm` | `player`), one GM per campaign (its creator). `game` checks it in a domain `CampaignPolicy` in its use cases. It is never cached in the gateway, so a removal applies on the next request. ADR-019's scoped grants stay a possible later step; campaigns don't need them.
+- **Members only.** A non-member gets 404 `CAMPAIGN_NOT_FOUND` for a campaign, whatever their permissions, so they can't tell it exists. A member without GM rights gets 403 `CAMPAIGN_GM_REQUIRED` for GM actions.
+- **Invite links.** One code per campaign, `/join/<code>`: 16 random bytes, base64url, stored as plain text (the GM sees the link again whenever they open the campaign) with a unique index. The GM regenerates it, which kills the old one. A leaked code only lets someone join as a player, which the GM sees and can undo. Codes are never logged. No expiry or single-use links yet.
+- **Member names** come from `identity.GetUserProfiles` (display name and avatar only, never email), composed by the gateway. A local copy from `identity.user.v1` replaces it once `game` consumes Kafka.
+- **Kafka:** `game` publishes sheet events for `activity` when sheets arrive, and takes part in bringing the vault into campaigns in phase 2. Membership needs no events while nothing outside `game` reads it.
+
+**Why.** Membership is the consistency boundary for every sheet rule, so it lives with the sheets. Relationships keep "GM of this campaign" next to the data and out of the permission cache. Starting with campaigns avoids a migration and a second version of every rule.
+
+**Consequences.** The planned `character` service, database, image and `character.sheet.v1` topic become `game`, `game.sheet.v1`. The global `character.sheet.*` permissions are replaced by `game.sheet.*` and membership rules in the change that adds sheets, which also renames the stored grants. Attaching a vault to a campaign (several vaults in phase 2) is still open.
 
 ---
 
@@ -575,7 +600,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 
 ## Open questions
 
-1. **Character sheet model.** To be specified in `openspec/` before building `character`. Known so far (GM, 2026-12-20; the paper sheet in the vault is the reference):
+1. **Character sheet model.** To be specified in `openspec/` before building the `characters` module of `game`. Known so far (GM, 2026-12-20; the paper sheet in the vault is the reference):
    - All UI text, including field and stat names, is English. Player-written content (names, texts) can be in any language, often Ukrainian, and is shown as written.
    - Identity: hero name, real name, portrait image (optional, uploaded by the player or GM; storage in ADR-018).
    - 4 stats: **Brawler, Stuntman, Tactician, Symbol** (Таран, Трюкач, Тактик, Символ on the paper sheet). Each is an integer from **−6 to +6**.
@@ -592,7 +617,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 9. **Alert channel.** Grafana alerts to Telegram or Discord (ADR-010).
 10. **Browser telemetry.** Add Grafana Faro for browser errors and page performance? It needs a public, rate-limited ingest route behind `edge`.
 11. ~~Image storage~~: decided in ADR-018.
-12. **Campaigns.** The GM may want several campaigns: GMs create campaigns and attach a vault, players join through an invitation link. Deferred until after the phase 1 MVP (leaning: a migration then moves existing sheets into one default campaign). It would bring scoped grants (ADR-019), a new data owner, and revisit the single-vault assumption of phase 2.
+12. ~~Campaigns~~: decided in ADR-020 (campaigns first, in the `game` service; membership as a relationship; invite links). Still open for phase 2: attaching a vault to a campaign, and whether there is more than one vault.
 
 ---
 
