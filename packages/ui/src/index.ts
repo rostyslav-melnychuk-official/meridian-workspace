@@ -24,6 +24,7 @@ export {
 } from '#components/dialog';
 export {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -37,5 +38,14 @@ export { LabelTag, type LabelTagProps } from '#components/label-tag';
 export { NumberMarker, type NumberMarkerProps } from '#components/number-marker';
 export { Panel, type PanelProps } from '#components/panel';
 export { Skeleton, type SkeletonProps } from '#components/skeleton';
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '#components/table';
 export { Textarea, type TextareaProps } from '#components/textarea';
 export { toast, Toaster, type ToasterProps } from '#components/toast';
