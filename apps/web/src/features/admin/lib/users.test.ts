@@ -10,7 +10,7 @@ describe('toUserRow', () => {
     expect(row.permissions.filter((p) => p.granted).map((p) => p.permission)).toEqual([
       'character.sheet.update',
     ]);
-    expect(row.permissions[0]?.label).toBe('Create character sheets');
+    expect(row.permissions[0]?.label).toBe('Create campaigns, becoming their GM');
     expect(row.managesPermissions).toBe(false);
     expect(row.nameLang).toBe('uk');
   });

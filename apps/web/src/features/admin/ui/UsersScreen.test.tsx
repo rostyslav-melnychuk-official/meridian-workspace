@@ -70,6 +70,7 @@ describe('UsersScreen', () => {
     const menu = await openPermissionsOf('Тактик');
     const items = within(menu).getAllByRole('menuitemcheckbox');
     expect(items.map((i) => [i.textContent, i.getAttribute('aria-checked')])).toEqual([
+      ['Create campaigns, becoming their GM', 'false'],
       ['Create character sheets', 'false'],
       ['Assign sheets to players and unassign them', 'false'],
       ['Edit any sheet, assigned or not', 'true'],

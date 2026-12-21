@@ -25,6 +25,7 @@ describe('permission catalogue', () => {
   it('holds exactly the spec catalogue, with only permission management not grantable', () => {
     expect(ALL_PERMISSIONS).toEqual([
       'identity.permission.manage',
+      'game.campaign.create',
       'character.sheet.create',
       'character.sheet.assign',
       'character.sheet.update',

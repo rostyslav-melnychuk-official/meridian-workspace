@@ -92,7 +92,9 @@ describe('useUsersScreen', () => {
 
     // Ticked while the PUT is still in flight.
     await waitFor(() => {
-      expect(result.current.users[1]?.permissions[0]).toMatchObject({ granted: true });
+      expect(
+        result.current.users[1]?.permissions.find((p) => p.permission === 'character.sheet.create'),
+      ).toMatchObject({ granted: true });
     });
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/users/${player.id}/permissions/character.sheet.create`,
@@ -102,7 +104,10 @@ describe('useUsersScreen', () => {
     await waitFor(() => {
       expect(fetchMock.mock.calls.filter(([url]) => url === '/api/users')).toHaveLength(2);
     });
-    expect(result.current.users[1]?.permissions[0]?.granted).toBe(true);
+    expect(
+      result.current.users[1]?.permissions.find((p) => p.permission === 'character.sheet.create')
+        ?.granted,
+    ).toBe(true);
   });
 
   it('rolls back and shows a toast when the server refuses', async () => {
@@ -116,7 +121,10 @@ describe('useUsersScreen', () => {
     await waitFor(() => {
       expect(toastError).toHaveBeenCalledWith('You don’t have the permission to do that.');
     });
-    expect(result.current.users[1]?.permissions[0]?.granted).toBe(false);
+    expect(
+      result.current.users[1]?.permissions.find((p) => p.permission === 'character.sheet.create')
+        ?.granted,
+    ).toBe(false);
   });
 
   it('refreshes the session when you change your own permissions', async () => {
