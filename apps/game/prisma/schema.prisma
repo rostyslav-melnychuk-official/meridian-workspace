@@ -1,0 +1,47 @@
+// game's own database (ADR-007, ADR-020, backend-persistence). The URL comes from prisma.config.ts.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  // Compiled by tsc (nodenext), which needs .js in relative imports.
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A campaign (campaigns spec). Only its members see it.
+model Campaign {
+  id         String           @id @db.Uuid
+  /// Trimmed, 1–80 code points, any language; checked in the domain.
+  name       String
+  /// The invite link's code: random, base64url. Never log it.
+  inviteCode String           @unique @map("invite_code")
+  /// identity user id of the creator (the GM). No foreign key: users live in identity's database.
+  createdBy  String           @map("created_by") @db.Uuid
+  createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  members    CampaignMember[]
+
+  @@map("campaign")
+}
+
+/// A user's membership of a campaign: a relationship, not a permission (ADR-020). One GM per
+/// campaign (a partial unique index in the migration) and any number of players.
+model CampaignMember {
+  campaignId String   @map("campaign_id") @db.Uuid
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  /// identity user id. No foreign key: users live in identity's database.
+  userId     String   @map("user_id") @db.Uuid
+  /// 'gm' or 'player' (a check constraint in the migration).
+  membership String
+  joinedAt   DateTime @map("joined_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([campaignId, userId])
+  @@index([userId])
+  @@map("campaign_member")
+}

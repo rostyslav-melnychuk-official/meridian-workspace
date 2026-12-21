@@ -61,11 +61,12 @@ Every use case except create, list mine and the invite ones loads the campaign a
 campaign         id uuid (v7) PK · name text · invite_code text UNIQUE · created_by uuid
                  · created_at timestamptz · updated_at timestamptz
 campaign_member  campaign_id uuid FK → campaign ON DELETE CASCADE · user_id uuid
-                 · membership enum('gm','player') · joined_at timestamptz
+                 · membership text CHECK IN ('gm','player') · joined_at timestamptz
                  PK (campaign_id, user_id) · INDEX (user_id)
                  UNIQUE (campaign_id) WHERE membership = 'gm'   -- one GM, raw SQL in the migration
 ```
 
+- `membership` is `text` with a check constraint, not a Postgres enum (`backend-persistence`: enums need migrations to change).
 - `user_id` and `created_by` are ids from `identity`, with no foreign key across databases (ADR-007).
 - **Create** writes the campaign and the GM's member row in one transaction (`TransactionRunner`).
 - **Join** is `INSERT … ON CONFLICT DO NOTHING`, so a second join, or two joins at once, keeps the existing row. That is how the GM stays GM.

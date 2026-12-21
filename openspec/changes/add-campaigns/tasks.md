@@ -9,8 +9,8 @@
 
 ## 2. game service skeleton
 
-- [ ] 2.1 Create `apps/game` by following `identity`'s layout: `main.ts`, `instrumentation.ts`, `grpc-options.ts`, `config/env.ts` (`DATABASE_URL`, gRPC port and the shared telemetry entries from the `service-kit` catalogue), Prisma setup, database module and Postgres readiness check, `/healthz` and `/readyz`, graceful shutdown; package scripts and Turbo config as in `identity`; verify `pnpm turbo run lint typecheck build --filter @meridian/game`, that `pnpm env:generate` adds the campaign section, and `pnpm env:check`.
-- [ ] 2.2 Prisma schema `Campaign` / `CampaignMember` (design §6) and the first migration, including the raw-SQL partial unique index for one GM per campaign; verify `prisma migrate dev` applies against a local `game` database, and that inserting a second `gm` row for one campaign fails.
+- [x] 2.1 Create `apps/game` by following `identity`'s layout: `main.ts`, `instrumentation.ts`, `grpc-options.ts`, `config/env.ts` (`DATABASE_URL`, gRPC port and the shared telemetry entries from the `service-kit` catalogue), Prisma setup, database module and Postgres readiness check, `/healthz` and `/readyz`, graceful shutdown; package scripts and Turbo config as in `identity`; verify `pnpm turbo run lint typecheck build --filter @meridian/game`, that `pnpm env:generate` adds the campaign section, and `pnpm env:check`.
+- [x] 2.2 Prisma schema `Campaign` / `CampaignMember` (design §6) and the first migration, including the raw-SQL partial unique index for one GM per campaign; verify `prisma migrate dev` applies against a local `game` database, and that inserting a second `gm` row for one campaign fails.
 
 ## 3. campaign: domain and use cases
 
