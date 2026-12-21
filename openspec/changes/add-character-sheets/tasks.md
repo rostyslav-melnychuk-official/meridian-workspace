@@ -25,8 +25,8 @@
 
 ## 4. game: adapters and gRPC
 
-- [ ] 4.1 `PrismaSheetRepository` (conditional `UPDATE … WHERE version = $2` for content; unique violation of `sheet_one_active_per_player` → `ActiveSheetExistsError`; `text[]` lists); verify the contract suite against Postgres in Testcontainers (`pnpm test:int`), including two concurrent creates for one player giving one active sheet, and Cyrillic and multi-line text round-tripping unchanged.
-- [ ] 4.2 `CharactersGrpcController` and mapper (`actorFromMetadata`, `my_access` from `SheetPolicy`, `assignee_is_member` from `playerIds`), `CharactersModule` importing `CampaignsModule`'s facade; verify mapper unit tests and an in-process e2e test (`test/game.e2e-spec.ts`): GM creates a sheet → player joins → GM assigns → player gets and updates it → stale update gives `ABORTED` + `SHEET_VERSION_CONFLICT` → GM removes the player → player gets `NOT_FOUND` + `SHEET_NOT_FOUND`; a missing `x-user-id` gives `UNAUTHENTICATED`; assigning to the GM gives `FAILED_PRECONDITION` + `NOT_A_PLAYER`.
+- [x] 4.1 `PrismaSheetRepository` (conditional `UPDATE … WHERE version = $2` for content; unique violation of `sheet_one_active_per_player` → `ActiveSheetExistsError`; `text[]` lists); verify the contract suite against Postgres in Testcontainers (`pnpm test:int`), including two concurrent creates for one player giving one active sheet, and Cyrillic and multi-line text round-tripping unchanged.
+- [x] 4.2 `CharactersGrpcController` and mapper (`actorFromMetadata`, `my_access` from `SheetPolicy`, `assignee_is_member` from `playerIds`), `CharactersModule` importing `CampaignsModule`'s facade; verify mapper unit tests and an in-process e2e test (`test/game.e2e-spec.ts`): GM creates a sheet → player joins → GM assigns → player gets and updates it → stale update gives `ABORTED` + `SHEET_VERSION_CONFLICT` → GM removes the player → player gets `NOT_FOUND` + `SHEET_NOT_FOUND`; a missing `x-user-id` gives `UNAUTHENTICATED`; assigning to the GM gives `FAILED_PRECONDITION` + `NOT_A_PLAYER`.
 
 ## 5. gateway
 

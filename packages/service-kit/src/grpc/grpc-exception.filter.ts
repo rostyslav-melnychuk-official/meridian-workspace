@@ -13,6 +13,7 @@ const STATUS_BY_KIND: Record<DomainErrorKind, status> = {
   forbidden: status.PERMISSION_DENIED,
   not_found: status.NOT_FOUND,
   conflict: status.ALREADY_EXISTS,
+  stale: status.ABORTED,
   precondition: status.FAILED_PRECONDITION,
 };
 

@@ -10,6 +10,7 @@ describe('toGrpcError', () => {
     ['forbidden', status.PERMISSION_DENIED],
     ['not_found', status.NOT_FOUND],
     ['conflict', status.ALREADY_EXISTS],
+    ['stale', status.ABORTED],
     ['precondition', status.FAILED_PRECONDITION],
   ])('maps a %s DomainError to status %i with its code in metadata', (kind, expected) => {
     const reply = toGrpcError(new DomainError(kind, 'SOME_CODE', 'what went wrong'));

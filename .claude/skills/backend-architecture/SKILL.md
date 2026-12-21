@@ -164,7 +164,8 @@ No generic repositories (`Repository<T>`). One repository port per aggregate wit
 | `unauthenticated` | `UNAUTHENTICATED` | 401 |
 | `forbidden` | `PERMISSION_DENIED` | 403 |
 | `not_found` | `NOT_FOUND` | 404 |
-| `conflict` | `ALREADY_EXISTS` / `ABORTED` | 409 |
+| `conflict` | `ALREADY_EXISTS` | 409 |
+| `stale` (changed since the caller read it: optimistic concurrency) | `ABORTED` | 409 |
 | `precondition` | `FAILED_PRECONDITION` | 422 |
 | (anything else) | `INTERNAL` | 500 |
 

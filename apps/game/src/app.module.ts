@@ -4,6 +4,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { GameConfig, type GameEnv } from './config/game.config.js';
 import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { CampaignsModule } from './modules/campaigns/campaigns.module.js';
+import { CharactersModule } from './modules/characters/characters.module.js';
 
 /** Composition root: typed config, infrastructure, feature modules. */
 @Module({})
@@ -17,6 +18,7 @@ export class AppModule {
           useFactory: (cfg: GameConfig) => ({ url: cfg.database.url }),
         }),
         CampaignsModule,
+        CharactersModule,
       ],
       providers: [
         { provide: GameConfig, useValue: new GameConfig(env) },

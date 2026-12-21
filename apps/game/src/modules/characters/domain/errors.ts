@@ -48,7 +48,7 @@ export class SheetArchivedError extends DomainError {
 /** Someone saved the sheet since the version this edit started from. */
 export class SheetVersionConflictError extends DomainError {
   constructor() {
-    super('conflict', 'SHEET_VERSION_CONFLICT', 'Someone else changed this sheet. Reload it.');
+    super('stale', 'SHEET_VERSION_CONFLICT', 'Someone else changed this sheet. Reload it.');
   }
 }
 
