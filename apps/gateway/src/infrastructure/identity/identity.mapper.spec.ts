@@ -24,7 +24,7 @@ describe('IdentityMapper users and sessions', () => {
     displayName: 'Чемпіон',
     email: 'champion@example.com',
     lastSignedInAt: new Date('2026-12-20T10:00:00.000Z'),
-    permissions: ['character.sheet.create'],
+    permissions: ['game.campaign.create'],
   };
   const expiresAt = new Date('2027-01-19T10:00:00.000Z');
 
@@ -33,7 +33,7 @@ describe('IdentityMapper users and sessions', () => {
       id: user.id,
       displayName: 'Чемпіон',
       email: 'champion@example.com',
-      permissions: ['character.sheet.create'],
+      permissions: ['game.campaign.create'],
     });
     expect(IdentityMapper.toMe({ ...user, avatarUrl: 'https://x/p' })).toMatchObject({
       avatarUrl: 'https://x/p',
@@ -73,7 +73,7 @@ describe('IdentityMapper users and sessions', () => {
         id: user.id,
         displayName: 'Чемпіон',
         email: 'champion@example.com',
-        permissions: ['character.sheet.create'],
+        permissions: ['game.campaign.create'],
         lastSignedInAt: '2026-12-20T10:00:00.000Z',
       },
     ]);

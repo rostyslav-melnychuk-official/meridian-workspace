@@ -46,7 +46,7 @@ describe('RequirePermission', () => {
   });
 
   it('access-control › Non-admin cannot open the Users screen', async () => {
-    stubFetch(json(200, aMeResponse({ permissions: ['character.sheet.create'] })));
+    stubFetch(json(200, aMeResponse({ permissions: ['game.campaign.create'] })));
 
     renderAt('/admin/users');
 

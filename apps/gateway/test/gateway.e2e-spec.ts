@@ -37,7 +37,7 @@ function userWith(n: number, permissions: string[]): MeResponse {
 @Controller('probe')
 class PermissionProbeController {
   @Get('sheets')
-  @RequirePermission('character.sheet.create')
+  @RequirePermission('game.campaign.create')
   sheets() {
     return { ok: true };
   }
@@ -307,7 +307,7 @@ describe('gateway REST', () => {
   describe('access control', () => {
     const MANAGE = 'identity.permission.manage';
     const player = userWith(2, []);
-    const admin = userWith(1, [MANAGE, 'character.sheet.create']);
+    const admin = userWith(1, [MANAGE, 'game.campaign.create']);
     identity.usersByCode.set('admin', admin);
     identity.usersByCode.set('player', player);
 
@@ -318,7 +318,7 @@ describe('gateway REST', () => {
 
       expect(MeResponseSchema.parse(res.body).permissions).toEqual([
         MANAGE,
-        'character.sheet.create',
+        'game.campaign.create',
       ]);
       expect(res.body).not.toHaveProperty('isAdmin');
     });
@@ -333,7 +333,7 @@ describe('gateway REST', () => {
 
       expect(ProblemSchema.parse(res.body)).toMatchObject({
         code: 'PERMISSION_REQUIRED',
-        detail: expect.stringContaining('character.sheet.create') as string,
+        detail: expect.stringContaining('game.campaign.create') as string,
       });
       await request(server())
         .get('/api/probe/sheets')
@@ -362,7 +362,7 @@ describe('gateway REST', () => {
 
       const list = await request(server()).get('/api/users').set('Cookie', cookie).expect(403);
       const grant = await request(server())
-        .put(`/api/users/${player.id}/permissions/character.sheet.create`)
+        .put(`/api/users/${player.id}/permissions/game.campaign.create`)
         .set('Origin', ORIGIN)
         .set('Cookie', cookie)
         .expect(403);
@@ -377,24 +377,24 @@ describe('gateway REST', () => {
       const cookie = await signIn('admin');
 
       await request(server())
-        .put(`/api/users/${player.id}/permissions/character.sheet.create`)
+        .put(`/api/users/${player.id}/permissions/game.campaign.create`)
         .set('Origin', ORIGIN)
         .set('Cookie', cookie)
         .expect(204);
 
       const last = identity.actorCalls.at(-1);
       expect(last?.call).toBe('grant');
-      expect(last?.args).toEqual([player.id, 'character.sheet.create']);
+      expect(last?.args).toEqual([player.id, 'game.campaign.create']);
       expect(last?.actor.userId).toBe(admin.id);
       expect(last?.actor.can(MANAGE)).toBe(true);
-      expect(last?.actor.can('character.sheet.delete')).toBe(false);
+      expect(last?.actor.can('activity.history.read')).toBe(false);
     });
 
     it("applies a grant and a revoke to the user's next request through this gateway", async () => {
       const playerCookie = await signIn('player');
       await request(server()).get('/api/me').set('Cookie', playerCookie).expect(200);
       const adminCookie = await signIn('admin');
-      const path = `/api/users/${player.id}/permissions/character.sheet.create`;
+      const path = `/api/users/${player.id}/permissions/game.campaign.create`;
 
       await request(server())
         .put(path)
@@ -405,7 +405,7 @@ describe('gateway REST', () => {
         .get('/api/me')
         .set('Cookie', playerCookie)
         .expect(200);
-      expect(MeResponseSchema.parse(granted.body).permissions).toEqual(['character.sheet.create']);
+      expect(MeResponseSchema.parse(granted.body).permissions).toEqual(['game.campaign.create']);
 
       await request(server())
         .delete(path)
@@ -430,7 +430,7 @@ describe('gateway REST', () => {
       for (const [grpcStatus, code, http] of cases) {
         identity.manageError = grpcError(grpcStatus, code);
         const res = await request(server())
-          .put(`/api/users/${player.id}/permissions/character.sheet.create`)
+          .put(`/api/users/${player.id}/permissions/game.campaign.create`)
           .set('Origin', ORIGIN)
           .set('Cookie', cookie)
           .expect(http);
@@ -442,14 +442,14 @@ describe('gateway REST', () => {
       const cookie = await signIn('admin');
 
       const bad = await request(server())
-        .put('/api/users/not-a-uuid/permissions/character.sheet.create')
+        .put('/api/users/not-a-uuid/permissions/game.campaign.create')
         .set('Origin', ORIGIN)
         .set('Cookie', cookie)
         .expect(400);
       expect(ProblemSchema.parse(bad.body).code).toBe('VALIDATION_FAILED');
 
       await request(server())
-        .delete(`/api/users/${player.id}/permissions/character.sheet.create`)
+        .delete(`/api/users/${player.id}/permissions/game.campaign.create`)
         .set('Cookie', cookie)
         .expect(403);
     });

@@ -6,7 +6,7 @@ const user = {
   id: '0193f4a0-0000-7000-8000-000000000001',
   displayName: 'Чемпіон',
   email: 'champion@example.com',
-  permissions: ['character.sheet.create', 'some.future.permission'],
+  permissions: ['game.campaign.create', 'some.future.permission'],
   lastSignedInAt: '2026-12-21T10:00:00.000Z',
 };
 

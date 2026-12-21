@@ -12,11 +12,11 @@ function metadataOf(values: Record<string, string>): Metadata {
 
 describe('Actor', () => {
   it("access-control › Caller's permissions reach the service (round trip through metadata)", () => {
-    const sent = new Actor('user-1', ['character.sheet.create']);
+    const sent = new Actor('user-1', ['game.campaign.create']);
     const received = actorFromMetadata(metadataOf(actorMetadata(sent)));
     expect(received.userId).toBe('user-1');
-    expect(received.can('character.sheet.create')).toBe(true);
-    expect(received.can('character.sheet.delete')).toBe(false);
+    expect(received.can('game.campaign.create')).toBe(true);
+    expect(received.can('activity.history.read')).toBe(false);
   });
 
   it('drops unknown permission names', () => {
@@ -43,18 +43,18 @@ describe('Actor', () => {
   it('access-control › Request without the permission is refused (PERMISSION_REQUIRED naming it)', () => {
     const actor = new Actor('u', []);
     expect(() => {
-      actor.require('character.sheet.create');
+      actor.require('game.campaign.create');
     }).toThrow(PermissionRequiredError);
     try {
-      actor.require('character.sheet.create');
+      actor.require('game.campaign.create');
     } catch (err) {
       const reply = toGrpcError(err);
       expect(reply.code).toBe(status.PERMISSION_DENIED);
       expect(reply.metadata.get(ERROR_CODE_METADATA_KEY)).toEqual(['PERMISSION_REQUIRED']);
-      expect(reply.details).toContain('character.sheet.create');
+      expect(reply.details).toContain('game.campaign.create');
     }
     expect(() => {
-      new Actor('u', ['character.sheet.create']).require('character.sheet.create');
+      new Actor('u', ['game.campaign.create']).require('game.campaign.create');
     }).not.toThrow();
   });
 

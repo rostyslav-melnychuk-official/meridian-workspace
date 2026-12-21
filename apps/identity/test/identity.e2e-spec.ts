@@ -207,23 +207,23 @@ describe('identity gRPC', () => {
 
     await firstValueFrom(
       identity.grantPermission(
-        { userId: player.userId, permission: 'character.sheet.create' },
+        { userId: player.userId, permission: 'game.campaign.create' },
         asAdmin,
       ),
     );
     const validated = await firstValueFrom(
       identity.validateSession({ sessionToken: player.token }),
     );
-    expect(validated.user?.permissions).toEqual(['character.sheet.create']);
+    expect(validated.user?.permissions).toEqual(['game.campaign.create']);
 
     const listed = await firstValueFrom(identity.listUsers({}, asAdmin));
     expect(listed.users.find((u) => u.id === player.userId)?.permissions).toEqual([
-      'character.sheet.create',
+      'game.campaign.create',
     ]);
 
     await firstValueFrom(
       identity.revokePermission(
-        { userId: player.userId, permission: 'character.sheet.create' },
+        { userId: player.userId, permission: 'game.campaign.create' },
         asAdmin,
       ),
     );
@@ -263,7 +263,7 @@ describe('identity gRPC', () => {
       grpcErrorOf(
         firstValueFrom(
           identity.grantPermission(
-            { userId: player.userId, permission: 'character.sheet.create' },
+            { userId: player.userId, permission: 'game.campaign.create' },
             actor(player.userId),
           ),
         ),
@@ -281,7 +281,7 @@ describe('identity gRPC', () => {
     const grant = (userId: string, permission: string) =>
       grpcErrorOf(firstValueFrom(identity.grantPermission({ userId, permission }, asAdmin)));
 
-    await expect(grant(player.userId, 'character.sheet.fly')).resolves.toEqual({
+    await expect(grant(player.userId, 'game.campaign.fly')).resolves.toEqual({
       code: 3, // INVALID_ARGUMENT
       errorCode: 'UNKNOWN_PERMISSION',
     });
@@ -290,7 +290,7 @@ describe('identity gRPC', () => {
       errorCode: 'PERMISSION_NOT_GRANTABLE',
     });
     await expect(
-      grant('00000000-0000-7000-8000-00000000ffff', 'character.sheet.create'),
+      grant('00000000-0000-7000-8000-00000000ffff', 'game.campaign.create'),
     ).resolves.toEqual({ code: 5, errorCode: 'USER_NOT_FOUND' }); // NOT_FOUND
   });
 });

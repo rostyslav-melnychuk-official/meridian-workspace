@@ -138,26 +138,26 @@ describe('managing permissions', () => {
     await kit.grant.execute({
       actor: adminActor,
       userId: p.user.id,
-      permission: 'character.sheet.create',
+      permission: 'game.campaign.create',
     });
 
     expect(await kit.grants.listForUser(p.user.id)).toEqual([
       {
         userId: p.user.id,
-        permission: 'character.sheet.create',
+        permission: 'game.campaign.create',
         grantedBy: adminActor.userId,
         grantedAt: kit.clock.now(),
       },
     ]);
     const listed = await kit.listUsers.execute({ actor: adminActor });
     expect(listed.find((u) => u.user.id === p.user.id)?.permissions).toEqual([
-      'character.sheet.create',
+      'game.campaign.create',
     ]);
   });
 
   it('access-control › Admin revokes a permission', async () => {
     const { kit, adminActor, player: p } = await adminAndPlayer();
-    const input = { actor: adminActor, userId: p.user.id, permission: 'character.sheet.create' };
+    const input = { actor: adminActor, userId: p.user.id, permission: 'game.campaign.create' };
     await kit.grant.execute(input);
 
     await kit.revoke.execute(input);
@@ -168,7 +168,7 @@ describe('managing permissions', () => {
 
   it('access-control › Granting twice changes nothing', async () => {
     const { kit, adminActor, player: p } = await adminAndPlayer();
-    const input = { actor: adminActor, userId: p.user.id, permission: 'character.sheet.create' };
+    const input = { actor: adminActor, userId: p.user.id, permission: 'game.campaign.create' };
     await kit.grant.execute(input);
     const first = await kit.grants.listForUser(p.user.id);
     kit.clock.advance(60_000);
@@ -184,7 +184,7 @@ describe('managing permissions', () => {
       kit.grant.execute({
         actor: adminActor,
         userId: '00000000-0000-7000-8000-00000000ffff',
-        permission: 'character.sheet.create',
+        permission: 'game.campaign.create',
       }),
     ).rejects.toMatchObject({ kind: 'not_found', code: 'USER_NOT_FOUND' });
   });
@@ -195,7 +195,7 @@ describe('managing permissions', () => {
       kit.grant.execute({
         actor: adminActor,
         userId: p.user.id,
-        permission: 'character.sheet.fly',
+        permission: 'game.campaign.fly',
       }),
     ).rejects.toMatchObject({ kind: 'invalid', code: 'UNKNOWN_PERMISSION' });
     expect(await kit.grants.listForUser(p.user.id)).toEqual([]);
@@ -220,7 +220,7 @@ describe('managing permissions', () => {
     const actor = await kit.actorOf(p.user.id);
 
     await expect(
-      kit.grant.execute({ actor, userId: p.user.id, permission: 'character.sheet.create' }),
+      kit.grant.execute({ actor, userId: p.user.id, permission: 'game.campaign.create' }),
     ).rejects.toMatchObject({ kind: 'forbidden', code: 'PERMISSION_REQUIRED' });
     // Checked before anything else, so a non-manager learns nothing about names or users.
     await expect(

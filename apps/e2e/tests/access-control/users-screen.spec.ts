@@ -17,21 +17,21 @@ test.describe('access-control', () => {
     const row = page.getByRole('row', { name: new RegExp(displayNameOf(player.name)) });
     await expect(row).toContainText('None');
     await row.getByRole('button', { name: `Permissions of ${displayNameOf(player.name)}` }).click();
-    const item = page.getByRole('menuitemcheckbox', { name: 'Create character sheets' });
+    const item = page.getByRole('menuitemcheckbox', { name: 'Create campaigns, becoming their GM' });
     await expect(item).toHaveAttribute('aria-checked', 'false');
     await item.click();
     await expect(item).toHaveAttribute('aria-checked', 'true');
     await page.keyboard.press('Escape');
-    await expect(row).toContainText('Create character sheets');
+    await expect(row).toContainText('Create campaigns, becoming their GM');
 
     // Stored: the player has it, and the screen still shows it after a reload.
     await expect
       .poll(async () => (await me(player.request)).permissions, { timeout: 35_000 })
-      .toEqual(['character.sheet.create']);
+      .toEqual(['game.campaign.create']);
     await page.reload();
     await expect(
       page.getByRole('row', { name: new RegExp(displayNameOf(player.name)) }),
-    ).toContainText('Create character sheets');
+    ).toContainText('Create campaigns, becoming their GM');
     expect(errors).toEqual([]);
   });
 
@@ -41,7 +41,7 @@ test.describe('access-control', () => {
     const row = page.getByRole('row', { name: new RegExp(`^${displayNameOf(ADMIN)} `) });
     await expect(row).toContainText('Admin');
     await row.getByRole('button', { name: `Permissions of ${displayNameOf(ADMIN)}` }).click();
-    await expect(page.getByRole('menuitemcheckbox')).toHaveCount(6);
+    await expect(page.getByRole('menuitemcheckbox')).toHaveCount(2);
     await expect(page.getByRole('menuitemcheckbox', { name: /manage/i })).toHaveCount(0);
   });
 
@@ -58,8 +58,7 @@ test.describe('access-control', () => {
     await signIn(page, gm.name, '/account');
 
     const panel = page.getByRole('region', { name: 'What you can do' });
-    await expect(panel).toContainText('Create character sheets');
-    await expect(panel).toContainText('Delete sheets');
+    await expect(panel).toContainText('Create campaigns, becoming their GM');
     await expect(panel).not.toContainText("Manage users' permissions");
   });
 

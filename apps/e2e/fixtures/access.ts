@@ -14,16 +14,11 @@ import { fromTheApp, signIn, uniqueUser } from './auth.js';
 export const ADMIN = 'admin';
 
 /**
- * What a GM is given in phase 1: creating campaigns and everything about character sheets. In
+ * What a GM is given in phase 1: creating campaigns. Everything else a GM does (managing their
+ * campaign and its sheets) is a relationship that `game` checks, not a permission (ADR-020). In
  * catalogue order, as `/api/me` lists them.
  */
-export const GM_PERMISSIONS = [
-  'game.campaign.create',
-  'character.sheet.create',
-  'character.sheet.assign',
-  'character.sheet.update',
-  'character.sheet.delete',
-] as const satisfies readonly Permission[];
+export const GM_PERMISSIONS = ['game.campaign.create'] as const satisfies readonly Permission[];
 
 /** The signed-in user of `request`, as `/api/me` returns it. */
 export async function me(request: APIRequestContext) {

@@ -28,26 +28,6 @@ export const PERMISSIONS = {
     description: 'Create campaigns, becoming their GM',
     grantable: true,
   },
-  'character.sheet.create': {
-    domain: 'character',
-    description: 'Create character sheets',
-    grantable: true,
-  },
-  'character.sheet.assign': {
-    domain: 'character',
-    description: 'Assign sheets to players and unassign them',
-    grantable: true,
-  },
-  'character.sheet.update': {
-    domain: 'character',
-    description: 'Edit any sheet, assigned or not',
-    grantable: true,
-  },
-  'character.sheet.delete': {
-    domain: 'character',
-    description: 'Delete sheets',
-    grantable: true,
-  },
   'activity.history.read': {
     domain: 'activity',
     description: 'Read the change history of any sheet',

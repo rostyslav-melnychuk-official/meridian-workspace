@@ -192,27 +192,27 @@ export function identityStoreContract(make: () => Promise<IdentityStorePorts>): 
       it('adds grants, keeping an existing pair as it was', async () => {
         const ports = await make();
         await twoUsers(ports);
-        await ports.grants.add([grant(id(2), 'character.sheet.create', id(1))]);
+        await ports.grants.add([grant(id(2), 'game.campaign.create', id(1))]);
 
         await ports.grants.add([
-          grant(id(2), 'character.sheet.create', null, new Date(now.getTime() + DAY)),
+          grant(id(2), 'game.campaign.create', null, new Date(now.getTime() + DAY)),
           grant(id(2), 'activity.history.read', id(1)),
         ]);
 
         const held = await ports.grants.listForUser(id(2));
         expect(held).toHaveLength(2);
-        expect(held.find((g) => g.permission === 'character.sheet.create')).toEqual(
-          grant(id(2), 'character.sheet.create', id(1)),
+        expect(held.find((g) => g.permission === 'game.campaign.create')).toEqual(
+          grant(id(2), 'game.campaign.create', id(1)),
         );
       });
 
       it('removes a grant, and removing an absent one does nothing', async () => {
         const ports = await make();
         await twoUsers(ports);
-        await ports.grants.add([grant(id(2), 'character.sheet.create', id(1))]);
+        await ports.grants.add([grant(id(2), 'game.campaign.create', id(1))]);
 
-        await ports.grants.remove(id(2), 'character.sheet.create');
-        await ports.grants.remove(id(2), 'character.sheet.create');
+        await ports.grants.remove(id(2), 'game.campaign.create');
+        await ports.grants.remove(id(2), 'game.campaign.create');
 
         await expect(ports.grants.listForUser(id(2))).resolves.toEqual([]);
       });
@@ -220,11 +220,11 @@ export function identityStoreContract(make: () => Promise<IdentityStorePorts>): 
       it('lists grants per user, with an empty list for a user without any', async () => {
         const ports = await make();
         await twoUsers(ports);
-        await ports.grants.add([grant(id(1), 'character.sheet.create')]);
+        await ports.grants.add([grant(id(1), 'game.campaign.create')]);
 
         const byUser = await ports.grants.listForUsers([id(1), id(2)]);
 
-        expect(byUser.get(id(1))?.map((g) => g.permission)).toEqual(['character.sheet.create']);
+        expect(byUser.get(id(1))?.map((g) => g.permission)).toEqual(['game.campaign.create']);
         expect(byUser.get(id(2))).toEqual([]);
       });
 
@@ -234,14 +234,14 @@ export function identityStoreContract(make: () => Promise<IdentityStorePorts>): 
         await ports.grants.add([
           grant(id(1), 'identity.permission.manage'),
           grant(id(2), 'identity.permission.manage'),
-          grant(id(2), 'character.sheet.create'),
+          grant(id(2), 'game.campaign.create'),
         ]);
 
         await expect(
           ports.grants.removeFromAllExcept('identity.permission.manage', id(1)),
         ).resolves.toBe(1);
         expect((await ports.grants.listForUser(id(2))).map((g) => g.permission)).toEqual([
-          'character.sheet.create',
+          'game.campaign.create',
         ]);
 
         await expect(
@@ -267,7 +267,7 @@ export function identityStoreContract(make: () => Promise<IdentityStorePorts>): 
             User.register(id(3), profile, now),
             Session.start(id(4), id(3), 'hash-b', now),
             now,
-            [grant(id(3), 'character.sheet.create')],
+            [grant(id(3), 'game.campaign.create')],
           ),
         ).rejects.toThrow();
         await expect(ports.grants.listForUser(id(3))).resolves.toEqual([]);

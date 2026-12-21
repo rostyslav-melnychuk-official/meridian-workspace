@@ -106,10 +106,10 @@ exports[`AccountDetails > access-control › User sees their permissions on the 
         class="list-inside list-disc space-y-1"
       >
         <li>
-          Create character sheets
+          Create campaigns, becoming their GM
         </li>
         <li>
-          Delete sheets
+          Read the change history of any sheet
         </li>
       </ul>
     </section>

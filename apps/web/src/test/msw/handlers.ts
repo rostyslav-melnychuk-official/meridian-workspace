@@ -26,7 +26,7 @@ const me = aMeResponse({ permissions: [...ALL_PERMISSIONS] });
 /** The users `dev:mock` lists; grants and revokes change them until the page reloads. */
 const users: UserSummary[] = [
   aUserSummary({ ...me, lastSignedInAt: '2026-12-21T09:00:00.000Z' }),
-  aUserSummary({ permissions: ['character.sheet.create', 'character.sheet.update'] }),
+  aUserSummary({ permissions: ['game.campaign.create', 'activity.history.read'] }),
   aUserSummary({
     id: '7a3e9c10-2d4b-4f6a-9b8c-1e2f3a4b5c6d',
     displayName: 'Rookie',

@@ -46,13 +46,13 @@ describe('AccountDetails', () => {
     const { container } = renderUi(
       <AccountDetails
         isLoading={false}
-        account={{ ...account, permissions: ['Create character sheets', 'Delete sheets'] }}
+        account={{ ...account, permissions: ['Create campaigns, becoming their GM', 'Read the change history of any sheet'] }}
       />,
     );
 
     const panel = screen.getByRole('region', { name: 'What you can do' });
-    expect(panel).toHaveTextContent('Create character sheets');
-    expect(panel).toHaveTextContent('Delete sheets');
+    expect(panel).toHaveTextContent('Create campaigns, becoming their GM');
+    expect(panel).toHaveTextContent('Read the change history of any sheet');
     expect(container).toMatchSnapshot();
   });
 

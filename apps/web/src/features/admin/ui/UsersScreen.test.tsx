@@ -11,10 +11,10 @@ const admin = toUserRow(
     id: '0b9e3a51-6a9b-4c55-9d2a-8f7f3e0c1a11',
     displayName: 'Чемпіон Сили',
     email: 'champion@example.com',
-    permissions: ['identity.permission.manage', 'character.sheet.create'],
+    permissions: ['identity.permission.manage', 'game.campaign.create'],
   }),
 );
-const player = toUserRow(aUserSummary({ permissions: ['character.sheet.update'] }));
+const player = toUserRow(aUserSummary({ permissions: ['activity.history.read'] }));
 
 const base: UsersScreenProps = {
   isLoading: false,
@@ -52,8 +52,8 @@ describe('UsersScreen', () => {
     ).toEqual(['User', 'Email', 'Permissions', 'Change']);
     const row = rowOf('Тактик');
     expect(row).toHaveTextContent('tactician@example.com');
-    expect(row).toHaveTextContent('Edit any sheet, assigned or not');
-    expect(row).not.toHaveTextContent('Create character sheets');
+    expect(row).toHaveTextContent('Read the change history of any sheet');
+    expect(row).not.toHaveTextContent('Create campaigns, becoming their GM');
     expect(container).toMatchSnapshot();
   });
 
@@ -71,19 +71,15 @@ describe('UsersScreen', () => {
     const items = within(menu).getAllByRole('menuitemcheckbox');
     expect(items.map((i) => [i.textContent, i.getAttribute('aria-checked')])).toEqual([
       ['Create campaigns, becoming their GM', 'false'],
-      ['Create character sheets', 'false'],
-      ['Assign sheets to players and unassign them', 'false'],
-      ['Edit any sheet, assigned or not', 'true'],
-      ['Delete sheets', 'false'],
-      ['Read the change history of any sheet', 'false'],
+      ['Read the change history of any sheet', 'true'],
     ]);
     await userEvent.click(
-      within(menu).getByRole('menuitemcheckbox', { name: 'Create character sheets' }),
+      within(menu).getByRole('menuitemcheckbox', { name: 'Create campaigns, becoming their GM' }),
     );
 
     expect(onToggle).toHaveBeenCalledWith({
       userId: player.id,
-      permission: 'character.sheet.create',
+      permission: 'game.campaign.create',
       granted: true,
     });
     // The menu stays open for the next tick.

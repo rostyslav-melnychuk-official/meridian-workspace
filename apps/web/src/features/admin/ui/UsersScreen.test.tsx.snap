@@ -129,7 +129,7 @@ exports[`UsersScreen > lists users in a table with the permissions they hold 1`]
                 class="space-y-0.5 text-sm"
               >
                 <li>
-                  Create character sheets
+                  Create campaigns, becoming their GM
                 </li>
               </ul>
             </td>
@@ -220,7 +220,7 @@ exports[`UsersScreen > lists users in a table with the permissions they hold 1`]
                 class="space-y-0.5 text-sm"
               >
                 <li>
-                  Edit any sheet, assigned or not
+                  Read the change history of any sheet
                 </li>
               </ul>
             </td>
