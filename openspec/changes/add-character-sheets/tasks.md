@@ -11,7 +11,7 @@
 
 ## 2. game: data and domain
 
-- [ ] 2.1 Prisma model `Sheet` and migration (design §7), with the check constraints and the raw-SQL partial unique index `sheet_one_active_per_player`; verify `prisma migrate dev` applies against the local `game` database, and that a second active sheet for one (campaign, assignee) fails while an archived one succeeds.
+- [x] 2.1 Prisma model `Sheet` and migration (design §7), with the check constraints and the raw-SQL partial unique index `sheet_one_active_per_player`; verify `prisma migrate dev` applies against the local `game` database, and that a second active sheet for one (campaign, assignee) fails while an archived one succeeds.
 - [ ] 2.2 Domain in `modules/characters/domain/`: value objects of design §7, `SheetContent` (blank defaults), `Sheet` (status, assignee, version), errors `SheetNotFoundError`, `ActiveSheetExistsError`, `NotAPlayerError`, `SheetArchivedError`, `SheetVersionConflictError` mapped to gRPC status and codes as in design §8; verify unit tests "character-sheets › New sheet starts blank", "character-sheets › Sheet content is checked" (domain side), "character-sheets › Blank list items are dropped".
 - [ ] 2.3 `SheetPolicy` (design §3: see, edit, manage, create from membership × assignee × status); verify a table-driven unit test covering GM, assigned player, other player and non-member × each action × active/archived, including that an actor holding every permission is still a non-member.
 - [ ] 2.4 `CampaignsFacade` in `campaigns` (`membershipOf`, `playerIds`), exported by `CampaignsModule`, plus `InMemoryCampaignsFacade` for `characters` tests; verify facade unit tests against the campaign fakes (GM, player, removed player, unknown campaign).

@@ -24,6 +24,7 @@ model Campaign {
   createdAt  DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
   members    CampaignMember[]
+  sheets     Sheet[]
 
   @@map("campaign")
 }
@@ -44,4 +45,40 @@ model CampaignMember {
   @@id([campaignId, userId])
   @@index([userId])
   @@map("campaign_member")
+}
+
+/// A character sheet in a campaign (character-sheets spec). Who sees and edits it follows from
+/// campaign membership and the assignee, checked in game's domain, not here. At most one active
+/// sheet per (campaign, assignee): a partial unique index in the migration.
+model Sheet {
+  id               String   @id @db.Uuid
+  campaignId       String   @map("campaign_id") @db.Uuid
+  campaign         Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  /// identity user id of the player it is assigned to; null when unassigned. No foreign key:
+  /// users live in identity's database. Kept when the player leaves (a former member).
+  assigneeId       String?  @map("assignee_id") @db.Uuid
+  /// 'active' or 'archived' (a check constraint in the migration).
+  status           String
+  /// Starts at 1; every change adds one (optimistic concurrency, later the events' version).
+  version          Int      @default(1)
+  /// Content: limits are checked in the domain (code points); check constraints guard numbers.
+  heroName         String   @map("hero_name")
+  realName         String   @default("") @map("real_name")
+  brawler          Int      @default(0) @db.SmallInt
+  stuntman         Int      @default(0) @db.SmallInt
+  tactician        Int      @default(0) @db.SmallInt
+  symbol           Int      @default(0) @db.SmallInt
+  powerReserve     Int      @default(0) @map("power_reserve") @db.SmallInt
+  origin           String   @default("")
+  abilities        String   @default("")
+  limitations      String   @default("")
+  signatureMoves   String[] @default([]) @map("signature_moves")
+  alliesAndEnemies String[] @default([]) @map("allies_and_enemies")
+  /// identity user id of who created it (the GM or the player).
+  createdBy        String   @map("created_by") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([campaignId])
+  @@map("sheet")
 }
