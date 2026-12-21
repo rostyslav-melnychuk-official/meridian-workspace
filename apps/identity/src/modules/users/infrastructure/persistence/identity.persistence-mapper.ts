@@ -1,7 +1,10 @@
+import { isPermission } from '@meridian/permissions';
 import type {
   Session as SessionRow,
   User as UserRow,
+  UserPermission as UserPermissionRow,
 } from '../../../../generated/prisma/client.js';
+import type { PermissionGrant } from '../../domain/permission-grant.js';
 import { Session } from '../../domain/session.js';
 import { User } from '../../domain/user.js';
 
@@ -42,5 +45,32 @@ export const IdentityPersistenceMapper = {
 
   sessionToRow(session: Session) {
     return session.toProps();
+  },
+
+  /** Null for a name no longer in the catalogue: readers drop it (ADR-019). */
+  grantToDomain(row: UserPermissionRow): PermissionGrant | null {
+    if (!isPermission(row.permission)) return null;
+    return {
+      userId: row.userId,
+      permission: row.permission,
+      grantedBy: row.grantedBy,
+      grantedAt: row.grantedAt,
+    };
+  },
+
+  grantsToDomain(rows: readonly UserPermissionRow[]): PermissionGrant[] {
+    return rows.flatMap((row) => {
+      const grant = IdentityPersistenceMapper.grantToDomain(row);
+      return grant ? [grant] : [];
+    });
+  },
+
+  grantToRow(grant: PermissionGrant) {
+    return {
+      userId: grant.userId,
+      permission: grant.permission,
+      grantedBy: grant.grantedBy,
+      grantedAt: grant.grantedAt,
+    };
   },
 };

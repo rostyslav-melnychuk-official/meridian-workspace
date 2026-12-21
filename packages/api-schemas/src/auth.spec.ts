@@ -9,7 +9,7 @@ const me = {
 
 describe('MeResponseSchema', () => {
   it('accepts a user without an avatar', () => {
-    expect(MeResponseSchema.parse(me)).toEqual(me);
+    expect(MeResponseSchema.parse(me)).toEqual({ ...me, permissions: [] });
   });
 
   it('requires an email', () => {

@@ -4,7 +4,7 @@ package meridian.identity.v1;
 
 import "google/protobuf/timestamp.proto";
 
-// Users, roles and sessions (ADR-002). Called by the gateway only.
+// Users, sessions and permission grants (ADR-002, ADR-019). Called by the gateway only.
 service IdentityService {
   // Walking-skeleton check: reads a row from identity's own database, so one call proves the path
   // gateway → identity → Postgres. Needs no actor. Errors: UNAVAILABLE or INTERNAL when the
@@ -29,6 +29,23 @@ service IdentityService {
 
   // Ends a session. Idempotent: an unknown token is not an error. Internal, needs no actor.
   rpc SignOut(SignOutRequest) returns (SignOutResponse);
+
+  // Every user with their permissions, by display name. Needs the actor (x-user-id), who must hold
+  // identity.permission.manage in identity's own data (the forwarded x-user-permissions is not
+  // trusted here). Errors: NOT_AUTHENTICATED (UNAUTHENTICATED) without x-user-id;
+  // PERMISSION_REQUIRED (PERMISSION_DENIED) without the permission.
+  rpc ListUsers(ListUsersRequest) returns (ListUsersResponse);
+
+  // Grants a permission to a user. Idempotent: an existing grant is kept as it was. Needs the actor
+  // as for ListUsers. Errors: NOT_AUTHENTICATED, PERMISSION_REQUIRED as for ListUsers;
+  // UNKNOWN_PERMISSION (INVALID_ARGUMENT) for a name outside the catalogue;
+  // PERMISSION_NOT_GRANTABLE (INVALID_ARGUMENT) for a permission only ADMIN_EMAIL gives;
+  // USER_NOT_FOUND (NOT_FOUND) for an unknown user_id.
+  rpc GrantPermission(GrantPermissionRequest) returns (GrantPermissionResponse);
+
+  // Revokes a permission from a user. Idempotent: revoking one the user lacks is not an error.
+  // Needs the actor and returns the same errors as GrantPermission.
+  rpc RevokePermission(RevokePermissionRequest) returns (RevokePermissionResponse);
 }
 
 message PingRequest {}
@@ -39,7 +56,7 @@ message PingResponse {
   google.protobuf.Timestamp responded_at = 2;
 }
 
-// A Meridian account (ADR-019 adds permissions as a new field later).
+// A Meridian account.
 message User {
   // UUID.
   string id = 1;
@@ -49,6 +66,9 @@ message User {
   // Google profile picture, when there is one.
   optional string avatar_url = 4;
   google.protobuf.Timestamp last_signed_in_at = 5;
+  // The user's permissions (ADR-019), catalogue names from @meridian/permissions. Readers drop
+  // names they don't know.
+  repeated string permissions = 6;
 }
 
 message StartSignInRequest {
@@ -99,3 +119,25 @@ message SignOutRequest {
 }
 
 message SignOutResponse {}
+
+message ListUsersRequest {}
+
+message ListUsersResponse {
+  repeated User users = 1;
+}
+
+message GrantPermissionRequest {
+  // UUID of the user who receives the permission.
+  string user_id = 1;
+  string permission = 2;
+}
+
+message GrantPermissionResponse {}
+
+message RevokePermissionRequest {
+  // UUID of the user who loses the permission.
+  string user_id = 1;
+  string permission = 2;
+}
+
+message RevokePermissionResponse {}

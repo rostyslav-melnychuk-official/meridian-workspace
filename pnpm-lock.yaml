@@ -528,6 +528,9 @@ importers:
       '@meridian/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.66.1
@@ -555,6 +558,9 @@ importers:
       '@meridian/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@meridian/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
@@ -634,6 +640,9 @@ importers:
       '@meridian/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@meridian/service-kit':
         specifier: workspace:*
         version: link:../../packages/service-kit
@@ -710,12 +719,18 @@ importers:
       '@meridian/api-schemas':
         specifier: workspace:*
         version: link:../../packages/api-schemas
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@meridian/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -889,8 +904,29 @@ importers:
         specifier: 'catalog:'
         version: 6.0.3
 
+  packages/permissions:
+    devDependencies:
+      '@meridian/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.5
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.3.0(@noble/hashes@1.8.2))(msw@3.0.12(@types/node@24.19.5)(typescript@6.0.3)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1)))(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/service-kit:
     dependencies:
+      '@meridian/permissions':
+        specifier: workspace:*
+        version: link:../permissions
       '@opentelemetry/api':
         specifier: 'catalog:'
         version: 1.10.0

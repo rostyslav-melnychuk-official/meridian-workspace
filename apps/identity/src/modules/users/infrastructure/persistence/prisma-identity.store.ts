@@ -1,10 +1,14 @@
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
+import type { Permission } from '@meridian/permissions';
 import { Injectable } from '@nestjs/common';
 import type { PrismaService } from '../../../../infrastructure/database/prisma.service.js';
+import { PermissionGrantRepository } from '../../application/ports/permission-grant.repository.js';
 import { SessionRepository } from '../../application/ports/session.repository.js';
 import { SignInStore } from '../../application/ports/sign-in.store.js';
 import { UserRepository } from '../../application/ports/user.repository.js';
+import { UserAlreadyRegisteredError } from '../../domain/errors.js';
+import type { PermissionGrant } from '../../domain/permission-grant.js';
 import type { Session } from '../../domain/session.js';
 import type { SignInAttempt } from '../../domain/sign-in-attempt.js';
 import type { User } from '../../domain/user.js';
@@ -24,6 +28,63 @@ export class PrismaUserRepository extends UserRepository {
   async findByGoogleSubject(subject: string): Promise<User | null> {
     const row = await this.txHost.tx.user.findUnique({ where: { googleSubject: subject } });
     return row ? M.userToDomain(row) : null;
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    const row = await this.txHost.tx.user.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      orderBy: [{ lastSignedInAt: 'desc' }, { id: 'asc' }],
+    });
+    return row ? M.userToDomain(row) : null;
+  }
+
+  async list(): Promise<User[]> {
+    const rows = await this.txHost.tx.user.findMany();
+    // Sorted here, not in SQL, so the order follows the same locale rules as the fakes (Cyrillic
+    // and Latin names together) whatever the database collation.
+    return rows
+      .map((row) => M.userToDomain(row))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName) || a.id.localeCompare(b.id));
+  }
+}
+
+@Injectable()
+export class PrismaPermissionGrantRepository extends PermissionGrantRepository {
+  constructor(private readonly txHost: TransactionHost<TransactionalAdapterPrisma<PrismaService>>) {
+    super();
+  }
+
+  async listForUser(userId: string): Promise<PermissionGrant[]> {
+    return M.grantsToDomain(await this.txHost.tx.userPermission.findMany({ where: { userId } }));
+  }
+
+  async listForUsers(userIds: readonly string[]): Promise<Map<string, PermissionGrant[]>> {
+    const byUser = new Map(userIds.map((id): [string, PermissionGrant[]] => [id, []]));
+    const rows = await this.txHost.tx.userPermission.findMany({
+      where: { userId: { in: [...userIds] } },
+    });
+    for (const grant of M.grantsToDomain(rows)) byUser.get(grant.userId)?.push(grant);
+    return byUser;
+  }
+
+  async add(grants: readonly PermissionGrant[]): Promise<void> {
+    if (grants.length === 0) return;
+    // ON CONFLICT DO NOTHING: an existing grant keeps its granter and time.
+    await this.txHost.tx.userPermission.createMany({
+      data: grants.map((g) => M.grantToRow(g)),
+      skipDuplicates: true,
+    });
+  }
+
+  async remove(userId: string, permission: Permission): Promise<void> {
+    await this.txHost.tx.userPermission.deleteMany({ where: { userId, permission } });
+  }
+
+  async removeFromAllExcept(permission: Permission, keepUserId: string | null): Promise<number> {
+    const { count } = await this.txHost.tx.userPermission.deleteMany({
+      where: keepUserId ? { permission, userId: { not: keepUserId } } : { permission },
+    });
+    return count;
   }
 }
 
@@ -73,13 +134,48 @@ export class PrismaSignInStore extends SignInStore {
     await this.txHost.tx.signInAttempt.deleteMany({ where: { expiresAt: { lte: now } } });
   }
 
-  async completeSignIn(user: User, session: Session, now: Date): Promise<void> {
+  async completeSignIn(
+    user: User,
+    session: Session,
+    now: Date,
+    grants: readonly PermissionGrant[] = [],
+  ): Promise<void> {
     const userRow = M.userToRow(user);
+    try {
+      await this.writeSignIn(userRow, session, now, grants);
+    } catch (err) {
+      if (isGoogleSubjectClash(err)) throw new UserAlreadyRegisteredError();
+      throw err;
+    }
+  }
+
+  private async writeSignIn(
+    userRow: ReturnType<typeof M.userToRow>,
+    session: Session,
+    now: Date,
+    grants: readonly PermissionGrant[],
+  ): Promise<void> {
     await this.txHost.withTransaction(async () => {
       const tx = this.txHost.tx;
       await tx.user.upsert({ where: { id: userRow.id }, create: userRow, update: userRow });
       await tx.session.deleteMany({ where: { userId: userRow.id, expiresAt: { lte: now } } });
       await tx.session.create({ data: M.sessionToRow(session) });
+      if (grants.length > 0) {
+        await tx.userPermission.createMany({
+          data: grants.map((g) => M.grantToRow(g)),
+          skipDuplicates: true,
+        });
+      }
     });
   }
+}
+
+/** A unique violation (P2002) on `user.google_subject`: the account was registered meanwhile. */
+function isGoogleSubjectClash(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null || !('code' in err) || err.code !== 'P2002') {
+    return false;
+  }
+  const meta = 'meta' in err ? JSON.stringify(err.meta) : '';
+  const message = err instanceof Error ? err.message : '';
+  return /google_?subject/i.test(meta + message);
 }

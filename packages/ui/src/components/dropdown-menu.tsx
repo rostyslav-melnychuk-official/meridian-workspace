@@ -1,3 +1,4 @@
+import { CheckIcon } from 'lucide-react';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 import { cn } from '#lib/cn';
@@ -47,6 +48,13 @@ export function DropdownMenuContent({
   );
 }
 
+const itemBase = [
+  'relative flex min-h-touch cursor-pointer items-center gap-3 rounded-scrap px-3 py-2 outline-none select-none',
+  // The highlighted item (pointer or keyboard) is a mustard strip with an ink edge.
+  'data-highlighted:bg-hero-yellow data-highlighted:text-on-hero-yellow data-highlighted:shadow-pop-sm',
+  'data-disabled:cursor-not-allowed data-disabled:opacity-60',
+];
+
 export function DropdownMenuItem({
   className,
   ...props
@@ -55,16 +63,42 @@ export function DropdownMenuItem({
     <DropdownMenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        'relative flex min-h-touch cursor-pointer items-center gap-3 rounded-scrap px-3 py-2 outline-none select-none',
+        itemBase,
         'font-display text-lg leading-tight font-extrabold tracking-wide uppercase italic',
-        // The highlighted item (pointer or keyboard) is a mustard strip with an ink edge.
-        'data-highlighted:bg-hero-yellow data-highlighted:text-on-hero-yellow data-highlighted:shadow-pop-sm',
-        'data-disabled:cursor-not-allowed data-disabled:opacity-60',
         '[&_svg]:pointer-events-none [&_svg]:size-5 [&_svg]:shrink-0',
         className,
       )}
       {...props}
     />
+  );
+}
+
+/**
+ * An item that is ticked or not, like a checkbox: an inked box with the tick, then the label in
+ * body text (these labels are often whole phrases). Selecting it closes the menu unless the
+ * `onSelect` handler calls `event.preventDefault()`, which keeps it open for ticking several.
+ */
+export function DropdownMenuCheckboxItem({
+  className,
+  children,
+  ...props
+}: ComponentProps<typeof DropdownMenuPrimitive.CheckboxItem>) {
+  return (
+    <DropdownMenuPrimitive.CheckboxItem
+      data-slot="dropdown-menu-checkbox-item"
+      className={cn(itemBase, 'text-base leading-snug whitespace-normal', className)}
+      {...props}
+    >
+      <span
+        aria-hidden
+        className="grid size-6 shrink-0 place-content-center rounded-scrap border-3 border-ink bg-photo text-ink"
+      >
+        <DropdownMenuPrimitive.ItemIndicator className="motion-safe:animate-stamp">
+          <CheckIcon strokeWidth={4} className="size-4" />
+        </DropdownMenuPrimitive.ItemIndicator>
+      </span>
+      {children}
+    </DropdownMenuPrimitive.CheckboxItem>
   );
 }
 

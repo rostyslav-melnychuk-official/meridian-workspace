@@ -1,52 +1,20 @@
-import { FixedClock, SequentialIdGenerator } from '@meridian/service-kit/testing';
+import { ALL_PERMISSIONS } from '@meridian/permissions';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GoogleProfile } from '../../domain/google-profile.js';
-import {
-  InMemoryIdentityData,
-  InMemorySessionRepository,
-  InMemorySignInStore,
-  InMemoryUserRepository,
-} from '../ports/__fakes__/in-memory-identity.store.js';
-import { SequentialTokenGenerator } from '../ports/__fakes__/sequential-token.generator.js';
-import { StubOAuthProvider } from '../ports/__fakes__/stub-oauth.provider.js';
-import { CompleteSignInUseCase } from './complete-sign-in.use-case.js';
-import { SignOutUseCase } from './sign-out.use-case.js';
-import { StartSignInUseCase } from './start-sign-in.use-case.js';
-import { ValidateSessionUseCase } from './validate-session.use-case.js';
+import { champion, useCaseKit } from './__testing__/use-case-kit.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 const MINUTE = 60 * 1000;
 
-const champion: GoogleProfile = {
-  subject: 'google-1',
-  email: 'champion@example.com',
-  emailVerified: true,
-  displayName: 'Чемпіон',
-  avatarUrl: 'https://lh3.googleusercontent.com/a/photo',
-};
-
 function setup() {
-  const data = new InMemoryIdentityData();
-  const users = new InMemoryUserRepository(data);
-  const sessions = new InMemorySessionRepository(data);
-  const signIns = new InMemorySignInStore(data);
-  const provider = new StubOAuthProvider();
-  const tokens = new SequentialTokenGenerator();
-  const ids = new SequentialIdGenerator();
-  const clock = new FixedClock('2026-12-20T10:00:00.000Z');
-  const start = new StartSignInUseCase(signIns, provider, tokens, clock);
-  const complete = new CompleteSignInUseCase(signIns, users, provider, tokens, ids, clock);
-  const validate = new ValidateSessionUseCase(sessions, users, tokens, clock);
-  const signOut = new SignOutUseCase(sessions, tokens);
-
+  const kit = useCaseKit();
   /** A whole sign-in with the profile registered under `code`. */
   async function signIn(profile: GoogleProfile = champion, code = 'code-1', returnTo = '/') {
-    provider.profiles.set(code, profile);
-    const { state } = await start.execute({ returnTo });
-    return complete.execute({ state, code });
+    kit.provider.profiles.set(code, profile);
+    const { state } = await kit.start.execute({ returnTo });
+    return kit.complete.execute({ state, code });
   }
-
-  return { data, sessions, provider, clock, start, complete, validate, signOut, signIn };
+  return { ...kit, complete: kit.complete, signIn };
 }
 
 describe('sign-in use cases', () => {
@@ -106,6 +74,30 @@ describe('sign-in use cases', () => {
       expect(again.user.id).toBe(first.user.id);
       expect(again.user.displayName).toBe('Чемпіон Сили');
       expect(t.data.users.size).toBe(1);
+    });
+
+    it('two first sign-ins of one account at once end as one user with two sessions', async () => {
+      const kit = useCaseKit({ adminEmail: champion.email });
+      kit.provider.profiles.set('code-a', champion);
+      kit.provider.profiles.set('code-b', champion);
+      const [a, b] = await Promise.all([
+        kit.start.execute({ returnTo: '/' }),
+        kit.start.execute({ returnTo: '/' }),
+      ]);
+
+      // Both look the account up before either saves it; the second save finds it taken.
+      const [first, second] = await Promise.all([
+        kit.complete.execute({ state: a.state, code: 'code-a' }),
+        kit.complete.execute({ state: b.state, code: 'code-b' }),
+      ]);
+
+      expect(kit.data.users.size).toBe(1);
+      expect(second.user.id).toBe(first.user.id);
+      expect(kit.data.sessions.size).toBe(2);
+      expect([...kit.data.sessions.values()].every((s) => s.userId === first.user.id)).toBe(true);
+      // The admin gets every permission either way.
+      expect(first.permissions).toEqual([...ALL_PERMISSIONS]);
+      expect(second.permissions).toEqual([...ALL_PERMISSIONS]);
     });
 
     it('passes the stored PKCE verifier to the code exchange', async () => {

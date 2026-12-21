@@ -43,4 +43,16 @@ describe('identityEnv', () => {
 
     expect(error?.message).not.toContain('s3cr3t');
   });
+
+  it('takes an optional admin email, empty meaning none, and refuses a malformed one', () => {
+    const dev = { ...base, NODE_ENV: 'development', OAUTH_PROVIDER: 'fake' };
+    expect(loadEnv(identityEnv, dev).ADMIN_EMAIL).toBeUndefined();
+    expect(loadEnv(identityEnv, { ...dev, ADMIN_EMAIL: '' }).ADMIN_EMAIL).toBeUndefined();
+    expect(loadEnv(identityEnv, { ...dev, ADMIN_EMAIL: 'gm@example.com' }).ADMIN_EMAIL).toBe(
+      'gm@example.com',
+    );
+    expect(() => loadEnv(identityEnv, { ...dev, ADMIN_EMAIL: 'not-an-email' })).toThrow(
+      /ADMIN_EMAIL/,
+    );
+  });
 });

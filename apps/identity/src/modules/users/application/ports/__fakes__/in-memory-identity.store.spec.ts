@@ -1,6 +1,7 @@
 import { identityStoreContract } from '../__contracts__/identity-store.contract.js';
 import {
   InMemoryIdentityData,
+  InMemoryPermissionGrantRepository,
   InMemorySessionRepository,
   InMemorySignInStore,
   InMemoryUserRepository,
@@ -12,5 +13,6 @@ identityStoreContract(() => {
     users: new InMemoryUserRepository(data),
     sessions: new InMemorySessionRepository(data),
     signIns: new InMemorySignInStore(data),
+    grants: new InMemoryPermissionGrantRepository(data),
   });
 });

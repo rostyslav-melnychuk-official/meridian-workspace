@@ -127,7 +127,7 @@ export function SheetViewContainer({ id }: { id: string }) {
 ## 6. Routing and access
 
 - React Router (data mode). Every feature route is lazy (`lazy: () => import('./…')`).
-- `<RequireSession>` wraps screens that need login; `<RequirePermission permission="character.sheet.create">` wraps screens that need a permission (names from `@meridian/permissions`, ADR-019). Both read `useSession()` (`frontend-data`) and redirect to the login screen or show a "not allowed" page.
+- `<RequireSession>` wraps screens that need login; `<RequirePermission permission="character.sheet.create">` wraps screens that need a permission (names from `@meridian/permissions`, ADR-019). Both read `useSession()` (`frontend-data`) and redirect to the login screen or show `NotAllowedPage` (`app/`). There is no admin check: admin screens require their permission (the Users screen: `identity.permission.manage`). `useCan(permission)` hides actions; the owning service decides.
 - Public screens (phase 2 lore, Registry, recaps) need no login.
 - Login is a full-page navigation to `/api/auth/google`, not a fetch.
 

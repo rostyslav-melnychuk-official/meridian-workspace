@@ -8,6 +8,12 @@ export const MeResponseSchema = z
     email: z.email(),
     /** Google profile picture, when there is one. */
     avatarUrl: z.url().optional(),
+    /**
+     * What the user may do (ADR-019): permission names from `@meridian/permissions`. Plain strings
+     * on the wire; the web app drops names it doesn't know. Access is only this list: there is no
+     * admin flag. Defaults to none for a gateway that predates access control.
+     */
+    permissions: z.array(z.string()).default([]),
   })
   .meta({ id: 'Me' });
 

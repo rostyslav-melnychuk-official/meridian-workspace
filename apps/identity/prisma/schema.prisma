@@ -14,19 +14,39 @@ datasource db {
 
 /// A Meridian account, created on the first Google sign-in (authentication spec).
 model User {
-  id             String    @id @db.Uuid
+  id             String           @id @db.Uuid
   /// Google's stable account id (`sub`): the account survives an email change at Google.
-  googleSubject  String    @unique @map("google_subject")
+  googleSubject  String           @unique @map("google_subject")
   email          String
-  displayName    String    @map("display_name")
-  avatarUrl      String?   @map("avatar_url")
-  lastSignedInAt DateTime  @map("last_signed_in_at") @db.Timestamptz(6)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  displayName    String           @map("display_name")
+  avatarUrl      String?          @map("avatar_url")
+  lastSignedInAt DateTime         @map("last_signed_in_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
   sessions       Session[]
+  permissions    UserPermission[] @relation("holder")
+  grantsGiven    UserPermission[] @relation("granter")
 
   @@index([email])
   @@map("user")
+}
+
+/// One permission held by one user (access-control spec, ADR-019): the only access data. Names are
+/// checked against @meridian/permissions in code; readers drop names no longer in the catalogue.
+model UserPermission {
+  userId     String   @map("user_id") @db.Uuid
+  user       User     @relation("holder", fields: [userId], references: [id], onDelete: Cascade)
+  permission String
+  /// Who granted it; null when the system did (admin setup from ADMIN_EMAIL).
+  grantedBy  String?  @map("granted_by") @db.Uuid
+  granter    User?    @relation("granter", fields: [grantedBy], references: [id], onDelete: SetNull)
+  grantedAt  DateTime @map("granted_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([userId, permission])
+  @@index([permission])
+  @@map("user_permission")
 }
 
 /// A signed-in browser. Only the sha256 of the cookie's token is stored.

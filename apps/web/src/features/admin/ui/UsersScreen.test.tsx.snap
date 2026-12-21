@@ -1,0 +1,327 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`UsersScreen > lists users in a table with the permissions they hold 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Users
+    </h1>
+    <p
+      class="max-w-prose"
+    >
+      Open someone's permissions and tick one to give it to them; untick it to take it away. They get the change within half a minute, without signing in again.
+    </p>
+    <div
+      class="pop-ink focus-visible:focus-ring relative w-full overflow-x-auto rounded-scrap border-3 border-ink bg-paper text-ink shadow-pop"
+      data-slot="table-container"
+      tabindex="0"
+    >
+      <table
+        aria-label="Users and their permissions"
+        class="w-full caption-bottom border-collapse text-left"
+        data-slot="table"
+      >
+        <thead
+          class="bg-ink text-white"
+          data-slot="table-header"
+        >
+          <tr
+            class=""
+            data-slot="table-row"
+          >
+            <th
+              class="px-4 py-2 align-middle font-display text-base leading-tight font-extrabold tracking-wider whitespace-nowrap uppercase italic"
+              data-slot="table-head"
+              scope="col"
+            >
+              User
+            </th>
+            <th
+              class="px-4 py-2 align-middle font-display text-base leading-tight font-extrabold tracking-wider whitespace-nowrap uppercase italic"
+              data-slot="table-head"
+              scope="col"
+            >
+              Email
+            </th>
+            <th
+              class="px-4 py-2 align-middle font-display text-base leading-tight font-extrabold tracking-wider whitespace-nowrap uppercase italic"
+              data-slot="table-head"
+              scope="col"
+            >
+              Permissions
+            </th>
+            <th
+              class="px-4 py-2 align-middle font-display text-base leading-tight font-extrabold tracking-wider whitespace-nowrap uppercase italic"
+              data-slot="table-head"
+              scope="col"
+            >
+              <span
+                class="sr-only"
+              >
+                Change
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody
+          class="[&>tr]:border-t-2 [&>tr]:border-ink [&>tr:nth-child(even)]:bg-paper-aged"
+          data-slot="table-body"
+        >
+          <tr
+            class=""
+            data-slot="table-row"
+          >
+            <td
+              class="px-4 py-3 align-middle"
+              data-slot="table-cell"
+            >
+              <span
+                class="flex items-center gap-3"
+              >
+                <span
+                  aria-hidden="true"
+                  class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+                  data-slot="avatar"
+                  lang="uk"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+                    data-slot="avatar-fallback"
+                  >
+                    ЧС
+                  </span>
+                </span>
+                <span
+                  class="font-medium"
+                  lang="uk"
+                >
+                  Чемпіон Сили
+                </span>
+                <span
+                  class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red rotate-2"
+                  data-slot="badge"
+                >
+                  Admin
+                </span>
+              </span>
+            </td>
+            <td
+              class="px-4 py-3 align-middle text-ink-muted"
+              data-slot="table-cell"
+            >
+              champion@example.com
+            </td>
+            <td
+              class="px-4 py-3 align-middle"
+              data-slot="table-cell"
+            >
+              <ul
+                class="space-y-0.5 text-sm"
+              >
+                <li>
+                  Create character sheets
+                </li>
+              </ul>
+            </td>
+            <td
+              class="px-4 py-3 align-middle text-right"
+              data-slot="table-cell"
+            >
+              <button
+                aria-expanded="false"
+                aria-haspopup="menu"
+                class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base"
+                data-slot="button"
+                data-state="closed"
+                id="radix-_r_0_"
+                type="button"
+              >
+                Permissions
+                 
+                <span
+                  class="sr-only"
+                >
+                  of Чемпіон Сили
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-chevron-down size-4"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </td>
+          </tr>
+          <tr
+            class=""
+            data-slot="table-row"
+          >
+            <td
+              class="px-4 py-3 align-middle"
+              data-slot="table-cell"
+            >
+              <span
+                class="flex items-center gap-3"
+              >
+                <span
+                  aria-hidden="true"
+                  class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+                  data-slot="avatar"
+                  lang="uk"
+                >
+                  <span
+                    aria-hidden="true"
+                    class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+                    data-slot="avatar-fallback"
+                  >
+                    Т
+                  </span>
+                </span>
+                <span
+                  class="font-medium"
+                  lang="uk"
+                >
+                  Тактик
+                </span>
+              </span>
+            </td>
+            <td
+              class="px-4 py-3 align-middle text-ink-muted"
+              data-slot="table-cell"
+            >
+              tactician@example.com
+            </td>
+            <td
+              class="px-4 py-3 align-middle"
+              data-slot="table-cell"
+            >
+              <ul
+                class="space-y-0.5 text-sm"
+              >
+                <li>
+                  Edit any sheet, assigned or not
+                </li>
+              </ul>
+            </td>
+            <td
+              class="px-4 py-3 align-middle text-right"
+              data-slot="table-cell"
+            >
+              <button
+                aria-expanded="false"
+                aria-haspopup="menu"
+                class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base"
+                data-slot="button"
+                data-state="closed"
+                id="radix-_r_2_"
+                type="button"
+              >
+                Permissions
+                 
+                <span
+                  class="sr-only"
+                >
+                  of Тактик
+                </span>
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-chevron-down size-4"
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="3"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="m6 9 6 6 6-6"
+                  />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p
+      class="max-w-prose text-sm"
+    >
+      The admin gets every permission from the server settings (ADMIN_EMAIL) each time they sign in.
+    </p>
+  </div>
+</div>
+`;
+
+exports[`UsersScreen > shows a placeholder while loading 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Users
+    </h1>
+    <p
+      class="max-w-prose"
+    >
+      Open someone's permissions and tick one to give it to them; untick it to take it away. They get the change within half a minute, without signing in again.
+    </p>
+    <div
+      aria-busy="true"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-3"
+      data-slot="panel"
+    >
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-8 w-full"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-8 w-full"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-8 w-full"
+        data-slot="skeleton"
+      />
+      <span
+        class="sr-only"
+      >
+        Loading…
+      </span>
+    </div>
+  </div>
+</div>
+`;

@@ -80,4 +80,16 @@ describe('useSession', () => {
     });
     expect(result.current.session.errorMessageId).toBeNull();
   });
+
+  it('keeps only the permission names this app knows', async () => {
+    stubFetch(
+      json(200, aMeResponse({ permissions: ['retired.old.thing', 'activity.history.read'] })),
+    );
+
+    const { result } = renderHookWithClient(() => useSession());
+
+    await waitFor(() => {
+      expect(result.current.user?.permissions).toEqual(['activity.history.read']);
+    });
+  });
 });

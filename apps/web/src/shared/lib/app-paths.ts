@@ -2,6 +2,8 @@
 export const appPaths = {
   home: '/',
   account: '/account',
+  /** Users and their permissions; needs `identity.permission.manage`. */
+  adminUsers: '/admin/users',
   /** The sign-in screen, remembering where to go afterwards. */
   signIn: (returnTo?: string) =>
     returnTo === undefined ? '/sign-in' : `/sign-in?returnTo=${encodeURIComponent(returnTo)}`,

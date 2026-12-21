@@ -27,3 +27,38 @@ export class EmailNotVerifiedError extends DomainError {
     super('forbidden', 'EMAIL_NOT_VERIFIED', 'This Google account has no verified email.');
   }
 }
+
+/** The name isn't in the permission catalogue. */
+export class UnknownPermissionError extends DomainError {
+  constructor(name: string) {
+    super('invalid', 'UNKNOWN_PERMISSION', `There is no permission called ${name}.`);
+  }
+}
+
+/** The permission can't be granted or revoked in the app: only ADMIN_EMAIL gives it. */
+export class PermissionNotGrantableError extends DomainError {
+  constructor(permission: string) {
+    super(
+      'invalid',
+      'PERMISSION_NOT_GRANTABLE',
+      `${permission} can't be granted or revoked in the app.`,
+    );
+  }
+}
+
+/** No user has that id. */
+export class UserNotFoundError extends DomainError {
+  constructor() {
+    super('not_found', 'USER_NOT_FOUND', 'There is no such user.');
+  }
+}
+
+/**
+ * The Google account already belongs to a user: another sign-in of the same account (a second tab,
+ * a double click) registered it first. Sign-in retries as that user.
+ */
+export class UserAlreadyRegisteredError extends DomainError {
+  constructor() {
+    super('conflict', 'USER_ALREADY_REGISTERED', 'This Google account is already registered.');
+  }
+}

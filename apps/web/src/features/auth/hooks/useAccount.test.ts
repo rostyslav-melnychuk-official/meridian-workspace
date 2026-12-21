@@ -24,6 +24,7 @@ describe('useAccount', () => {
       nameLang: undefined,
       email: 'champion@example.com',
       avatarUrl: 'https://example.com/a.png',
+      permissions: [],
     });
   });
 });

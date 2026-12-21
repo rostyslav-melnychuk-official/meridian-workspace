@@ -16,8 +16,10 @@
   "dependencies": {
     "@hookform/resolvers": "catalog:",
     "@meridian/api-schemas": "workspace:*",
+    "@meridian/permissions": "workspace:*",
     "@meridian/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
