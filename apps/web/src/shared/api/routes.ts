@@ -9,6 +9,20 @@ export const apiRoutes = {
   /** One grant: `PUT` grants, `DELETE` revokes. */
   userPermission: (userId: string, permission: string) =>
     `/api/users/${encodeURIComponent(userId)}/permissions/${encodeURIComponent(permission)}`,
+  /** The caller's campaigns; `POST` creates one. */
+  campaigns: () => '/api/campaigns',
+  /** One campaign; `PATCH` renames it. */
+  campaign: (campaignId: string) => `/api/campaigns/${encodeURIComponent(campaignId)}`,
+  /** `POST`: a new invite code (GM only). */
+  campaignInviteCode: (campaignId: string) =>
+    `/api/campaigns/${encodeURIComponent(campaignId)}/invite-code`,
+  /** `DELETE`: remove a player, or leave with your own id. */
+  campaignMember: (campaignId: string, userId: string) =>
+    `/api/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(userId)}`,
+  /** `POST { code }`. Invite codes go in the body, never in an API URL (campaigns design §8). */
+  invitePreview: () => '/api/invites/preview',
+  /** `POST { code }`. */
+  inviteJoin: () => '/api/invites/join',
   /**
    * Starts Google sign-in. A full-page navigation, not a fetch: the gateway redirects to Google and
    * back, then to `returnTo` (an in-app path) or to `/sign-in?error=<code>`.

@@ -13,8 +13,12 @@ import { fromTheApp, signIn, uniqueUser } from './auth.js';
 /** The test user named by `ADMIN_EMAIL` in the e2e stack. Shared: never revoke its permissions. */
 export const ADMIN = 'admin';
 
-/** What a GM is given in phase 1: everything about character sheets. */
+/**
+ * What a GM is given in phase 1: creating campaigns and everything about character sheets. In
+ * catalogue order, as `/api/me` lists them.
+ */
 export const GM_PERMISSIONS = [
+  'game.campaign.create',
   'character.sheet.create',
   'character.sheet.assign',
   'character.sheet.update',

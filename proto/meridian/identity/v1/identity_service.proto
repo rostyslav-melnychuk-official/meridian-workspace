@@ -46,6 +46,13 @@ service IdentityService {
   // Revokes a permission from a user. Idempotent: revoking one the user lacks is not an error.
   // Needs the actor and returns the same errors as GrantPermission.
   rpc RevokePermission(RevokePermissionRequest) returns (RevokePermissionResponse);
+
+  // Public profiles (display name, avatar) of up to 200 users, for showing names next to ids that
+  // other services return (ADR-020). Never returns email or permissions. Needs the actor
+  // (x-user-id), with no permission. Unknown ids are left out, in no particular order.
+  // Errors: NOT_AUTHENTICATED (UNAUTHENTICATED) without x-user-id; VALIDATION_FAILED
+  // (INVALID_ARGUMENT) for more than 200 ids.
+  rpc GetUserProfiles(GetUserProfilesRequest) returns (GetUserProfilesResponse);
 }
 
 message PingRequest {}
@@ -141,3 +148,20 @@ message RevokePermissionRequest {
 }
 
 message RevokePermissionResponse {}
+
+// What any signed-in user may see about another user.
+message UserProfile {
+  // UUID.
+  string id = 1;
+  string display_name = 2;
+  optional string avatar_url = 3;
+}
+
+message GetUserProfilesRequest {
+  // UUIDs; duplicates are allowed and answered once.
+  repeated string user_ids = 1;
+}
+
+message GetUserProfilesResponse {
+  repeated UserProfile profiles = 1;
+}

@@ -60,9 +60,9 @@ const grpcUrl = {
     description: 'host:port of the identity gRPC server.',
     example: 'identity:50051',
   }),
-  character: envVar(z.string().min(1), {
-    description: 'host:port of the character gRPC server.',
-    example: 'character:50051',
+  game: envVar(z.string().min(1), {
+    description: 'host:port of the game gRPC server (campaigns, characters; ADR-020).',
+    example: 'game:50051',
   }),
   activity: envVar(z.string().min(1), {
     description: 'host:port of the activity gRPC server.',

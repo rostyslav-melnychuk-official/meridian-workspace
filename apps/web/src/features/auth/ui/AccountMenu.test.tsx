@@ -9,6 +9,7 @@ const base: AccountMenuProps = {
   user: null,
   signInHref: '/sign-in?returnTo=%2Fheroes',
   accountHref: '/account',
+  campaignsHref: '/campaigns',
   usersHref: null,
   isSigningOut: false,
   onSignOut: vi.fn(),

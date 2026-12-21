@@ -12,4 +12,7 @@ export abstract class UserRepository {
 
   /** Every user, by display name. */
   abstract list(): Promise<User[]>;
+
+  /** The users with these ids (UUIDs), in no particular order; unknown ids are left out. */
+  abstract findByIds(ids: readonly string[]): Promise<User[]>;
 }

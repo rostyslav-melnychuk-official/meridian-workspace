@@ -46,6 +46,12 @@ export class PrismaUserRepository extends UserRepository {
       .map((row) => M.userToDomain(row))
       .sort((a, b) => a.displayName.localeCompare(b.displayName) || a.id.localeCompare(b.id));
   }
+
+  async findByIds(ids: readonly string[]): Promise<User[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.txHost.tx.user.findMany({ where: { id: { in: [...new Set(ids)] } } });
+    return rows.map((row) => M.userToDomain(row));
+  }
 }
 
 @Injectable()

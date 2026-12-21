@@ -23,6 +23,11 @@ export const PERMISSIONS = {
     description: "Manage users' permissions",
     grantable: false,
   },
+  'game.campaign.create': {
+    domain: 'game',
+    description: 'Create campaigns, becoming their GM',
+    grantable: true,
+  },
   'character.sheet.create': {
     domain: 'character',
     description: 'Create character sheets',

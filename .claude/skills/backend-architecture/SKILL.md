@@ -1,6 +1,6 @@
 ---
 name: backend-architecture
-description: Core rules for any Meridian backend code (NestJS services in apps/gateway, apps/identity, apps/character, apps/activity, and later lore services). Covers layers (domain, application, infrastructure, presentation), import direction, the folder layout of a service, ports as abstract classes, facades, domain errors, logging, and the pre-PR checklist. Use before adding or changing a module, use case, port, adapter, controller or consumer in a backend service. Other backend-* skills build on this one.
+description: Core rules for any Meridian backend code (NestJS services in apps/gateway, apps/identity, apps/game, apps/activity, and later lore services). Covers layers (domain, application, infrastructure, presentation), import direction, the folder layout of a service, ports as abstract classes, facades, domain errors, logging, and the pre-PR checklist. Use before adding or changing a module, use case, port, adapter, controller or consumer in a backend service. Other backend-* skills build on this one.
 ---
 
 # Backend architecture (every Meridian service)
@@ -16,7 +16,7 @@ Meridian is a set of small NestJS services (see `docs/architecture-decisions.md`
 | New external dependency or configurable infrastructure | `backend-infra-adapter` |
 | Tests | `backend-testing` |
 
-> `@meridian/service-kit`, `apps/identity` and `apps/gateway` exist (walking skeleton: `IdentityService.Ping` and `GET /api/ping`); copy their wiring. `@meridian/messaging`, `character` and `activity` describe the target shape. When the real code differs, follow the code and update this skill.
+> `@meridian/service-kit`, `apps/identity` and `apps/gateway` exist (walking skeleton: `IdentityService.Ping` and `GET /api/ping`); copy their wiring. `@meridian/messaging`, `game` and `activity` describe the target shape. When the real code differs, follow the code and update this skill.
 
 ## 1. Goal
 

@@ -23,6 +23,7 @@ export function useAccountMenu(): AccountMenuProps {
     // On the sign-in screen itself, keep the return target it already has.
     signInHref: location.pathname === appPaths.signIn() ? here : appPaths.signIn(here),
     accountHref: appPaths.account,
+    campaignsHref: appPaths.campaigns,
     usersHref: canManagePermissions ? appPaths.adminUsers : null,
     isSigningOut,
     onSignOut,

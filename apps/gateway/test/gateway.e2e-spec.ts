@@ -5,11 +5,8 @@ import {
   ProblemSchema,
   UserListResponseSchema,
   type MeResponse,
-  type PingResponse,
-  type UserSummary,
 } from '@meridian/api-schemas';
-import { ERROR_CODE_METADATA_KEY } from '@meridian/service-kit/grpc';
-import { loadEnv, type Actor } from '@meridian/service-kit';
+import { loadEnv } from '@meridian/service-kit';
 import { createTestServiceApp } from '@meridian/service-kit/testing';
 import { Controller, Get, Module, type INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -19,22 +16,12 @@ import { AppModule } from '../src/app.module.js';
 import { gatewayEnv } from '../src/config/env.js';
 import { configureHttp } from '../src/configure-http.js';
 import { RequirePermission } from '../src/presentation/http/auth/require-permission.js';
-import {
-  IdentityClient,
-  type CompletedSignIn,
-  type StartedSignIn,
-  type ValidatedSession,
-} from '../src/infrastructure/identity/identity.client.js';
+import { IdentityClient } from '../src/infrastructure/identity/identity.client.js';
+import { FakeIdentityClient, grpcError, user } from './support/fake-identity.client.js';
 
 // The REST entry point wired as in production, with identity faked (backend-testing).
 
 const ORIGIN = 'http://localhost:8080';
-const user: MeResponse = {
-  id: '0193f4a0-0000-7000-8000-000000000001',
-  displayName: 'Чемпіон',
-  email: 'champion@example.com',
-  permissions: [],
-};
 
 /** A user whose session carries `permissions`. */
 function userWith(n: number, permissions: string[]): MeResponse {
@@ -59,102 +46,6 @@ class PermissionProbeController {
 @Module({ controllers: [PermissionProbeController] })
 class PermissionProbeModule {}
 
-function grpcError(code: status, errorCode?: string) {
-  const metadata = new Metadata();
-  if (errorCode) metadata.set(ERROR_CODE_METADATA_KEY, errorCode);
-  return Object.assign(new Error(`${code} ${errorCode ?? ''}`), {
-    code,
-    details: errorCode ?? 'failed',
-    metadata,
-  });
-}
-
-/** identity as the gateway sees it: sign-ins for state `state-N`, sessions by token. */
-class FakeIdentityClient extends IdentityClient {
-  next: () => Promise<PingResponse> = () =>
-    Promise.resolve({ message: 'pong', respondedAt: '2026-12-20T10:00:00.000Z' });
-  sessions = new Map<string, ValidatedSession>();
-  completeError: Error | null = null;
-  validations = 0;
-  /** The user a sign-in with this code gets; `user` otherwise. */
-  readonly usersByCode = new Map<string, MeResponse>();
-  /** Calls made with an actor, as identity would receive them. */
-  readonly actorCalls: { call: string; actor: Actor; args: string[] }[] = [];
-  listed: UserSummary[] = [];
-  manageError: Error | null = null;
-  private started = 0;
-
-  ping(): Promise<PingResponse> {
-    return this.next();
-  }
-
-  startSignIn(input: { returnTo: string; loginHint?: string }): Promise<StartedSignIn> {
-    this.started += 1;
-    const state = `state-${this.started}`;
-    const hint = input.loginHint ? `&as=${input.loginHint}` : '';
-    return Promise.resolve({
-      state,
-      authorizationUrl: `https://accounts.google.test/auth?state=${state}&return=${encodeURIComponent(input.returnTo)}${hint}`,
-    });
-  }
-
-  readonly completions: { state: string; code: string; iss?: string | undefined }[] = [];
-
-  completeSignIn(input: {
-    state: string;
-    code: string;
-    iss?: string | undefined;
-  }): Promise<CompletedSignIn> {
-    this.completions.push(input);
-    if (this.completeError) return Promise.reject(this.completeError);
-    const sessionToken = `token-for-${input.code}`;
-    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
-    const signedIn = this.usersByCode.get(input.code) ?? user;
-    this.sessions.set(sessionToken, { user: signedIn, expiresAt });
-    return Promise.resolve({ sessionToken, expiresAt, returnTo: '/account', user: signedIn });
-  }
-
-  validateSession(sessionToken: string): Promise<ValidatedSession> {
-    this.validations += 1;
-    const session = this.sessions.get(sessionToken);
-    return session
-      ? Promise.resolve(session)
-      : Promise.reject(grpcError(status.UNAUTHENTICATED, 'NOT_AUTHENTICATED'));
-  }
-
-  signOut(sessionToken: string): Promise<void> {
-    this.sessions.delete(sessionToken);
-    return Promise.resolve();
-  }
-
-  listUsers(actor: Actor): Promise<UserSummary[]> {
-    this.actorCalls.push({ call: 'listUsers', actor, args: [] });
-    return this.manageError ? Promise.reject(this.manageError) : Promise.resolve(this.listed);
-  }
-
-  grantPermission(actor: Actor, userId: string, permission: string): Promise<void> {
-    return this.change('grant', actor, userId, permission);
-  }
-
-  revokePermission(actor: Actor, userId: string, permission: string): Promise<void> {
-    return this.change('revoke', actor, userId, permission);
-  }
-
-  /** Applies a grant or revoke to the user's stored session, as identity's data would change. */
-  private change(call: string, actor: Actor, userId: string, permission: string): Promise<void> {
-    this.actorCalls.push({ call, actor, args: [userId, permission] });
-    if (this.manageError) return Promise.reject(this.manageError);
-    for (const session of this.sessions.values()) {
-      if (session.user.id !== userId) continue;
-      const held = new Set(session.user.permissions);
-      if (call === 'grant') held.add(permission);
-      else held.delete(permission);
-      session.user = { ...session.user, permissions: [...held] };
-    }
-    return Promise.resolve();
-  }
-}
-
 /** `name=value` of a Set-Cookie header, plus its attributes. */
 function cookieFrom(res: request.Response, name: string): string | undefined {
   const header = res.headers['set-cookie'] as unknown as string[] | undefined;
@@ -170,6 +61,7 @@ describe('gateway REST', () => {
     const env = loadEnv(gatewayEnv, {
       NODE_ENV: 'test',
       IDENTITY_GRPC_URL: '127.0.0.1:1',
+      GAME_GRPC_URL: '127.0.0.1:1',
       PUBLIC_ORIGIN: ORIGIN,
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318',
       LOG_LEVEL: 'fatal',

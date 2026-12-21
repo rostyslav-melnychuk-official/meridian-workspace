@@ -3,6 +3,8 @@ import {
   IDENTITY_SERVICE_NAME,
   type CompleteSignInRequest,
   type CompleteSignInResponse,
+  type GetUserProfilesRequest,
+  type GetUserProfilesResponse,
   type GrantPermissionRequest,
   type GrantPermissionResponse,
   type IdentityServiceController,
@@ -21,6 +23,7 @@ import { actorFromMetadata } from '@meridian/service-kit/grpc';
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { CompleteSignInUseCase } from '../../application/use-cases/complete-sign-in.use-case.js';
+import { GetUserProfilesUseCase } from '../../application/use-cases/get-user-profiles.use-case.js';
 import { GrantPermissionUseCase } from '../../application/use-cases/grant-permission.use-case.js';
 import { ListUsersUseCase } from '../../application/use-cases/list-users.use-case.js';
 import { RevokePermissionUseCase } from '../../application/use-cases/revoke-permission.use-case.js';
@@ -38,6 +41,7 @@ type UsersRpcs = Pick<
   | 'listUsers'
   | 'grantPermission'
   | 'revokePermission'
+  | 'getUserProfiles'
 >;
 
 /**
@@ -55,6 +59,7 @@ export class UsersGrpcController implements UsersRpcs {
     private readonly listUsersUseCase: ListUsersUseCase,
     private readonly grantPermissionUseCase: GrantPermissionUseCase,
     private readonly revokePermissionUseCase: RevokePermissionUseCase,
+    private readonly getUserProfilesUseCase: GetUserProfilesUseCase,
   ) {}
 
   @GrpcMethod(IDENTITY_SERVICE_NAME, 'startSignIn')
@@ -120,5 +125,16 @@ export class UsersGrpcController implements UsersRpcs {
       permission: req.permission,
     });
     return {};
+  }
+
+  @GrpcMethod(IDENTITY_SERVICE_NAME, 'getUserProfiles')
+  async getUserProfiles(
+    req: GetUserProfilesRequest,
+    metadata: Metadata,
+  ): Promise<GetUserProfilesResponse> {
+    const actor = actorFromMetadata(metadata);
+    return UsersGrpcMapper.userProfiles(
+      await this.getUserProfilesUseCase.execute({ actor, userIds: req.userIds }),
+    );
   }
 }

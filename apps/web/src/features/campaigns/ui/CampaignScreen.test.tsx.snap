@@ -1,0 +1,474 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`CampaignScreen > campaigns › GM sees the invite link 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns"
+    >
+      All campaigns
+    </a>
+    <div
+      class="flex flex-wrap items-center gap-4"
+    >
+      <h1
+        class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 max-w-full wrap-anywhere"
+        data-slot="banner"
+        lang="uk"
+      >
+        <span
+          aria-hidden="true"
+          class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+        />
+        Нові герої
+      </h1>
+      <button
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base"
+        data-slot="button"
+      >
+        Rename
+      </button>
+    </div>
+    <section
+      aria-labelledby="_r_4_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop space-y-3"
+      data-slot="panel"
+    >
+      <h2
+        id="_r_4_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-hero-red text-on-hero-red -rotate-1"
+          data-slot="label-tag"
+        >
+          Invite link
+        </span>
+      </h2>
+      <p
+        class="text-sm text-ink-muted"
+      >
+        Anyone signed in who opens this link can join as a player. Only you see it.
+      </p>
+      <label
+        class="sr-only"
+        for="_r_3_"
+      >
+        Invite link
+      </label>
+      <input
+        class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper min-h-touch py-2"
+        data-slot="input"
+        id="_r_3_"
+        readonly=""
+        type="text"
+        value="https://meridian.example/join/Ab3_dE-fGh1jK2lM3nO4pQ"
+      />
+      <div
+        class="flex flex-col gap-3 sm:flex-row"
+      >
+        <button
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-hero-blue text-on-hero-blue min-h-12 px-5 text-lg"
+          data-slot="button"
+        >
+          Copy link
+        </button>
+        <button
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-12 px-5 text-lg"
+          data-slot="button"
+        >
+          New link
+        </button>
+      </div>
+    </section>
+    <section
+      aria-labelledby="_r_2_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <h2
+        class="mb-4"
+        id="_r_2_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          Members
+        </span>
+      </h2>
+      <ul
+        class="divide-y-2 divide-ink/20"
+      >
+        <li
+          class="flex items-center gap-3 py-3"
+        >
+          <span
+            aria-hidden="true"
+            class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+            data-slot="avatar"
+            lang="uk"
+          >
+            <span
+              aria-hidden="true"
+              class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+              data-slot="avatar-fallback"
+            >
+              Р
+            </span>
+          </span>
+          <span
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="font-medium wrap-anywhere"
+              lang="uk"
+            >
+              Ростислав
+            </span>
+             
+            <span
+              class="text-ink-muted"
+            >
+              (you)
+            </span>
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red"
+            data-slot="badge"
+          >
+            GM
+          </span>
+        </li>
+        <li
+          class="flex items-center gap-3 py-3"
+        >
+          <span
+            aria-hidden="true"
+            class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+            data-slot="avatar"
+            lang="uk"
+          >
+            <span
+              aria-hidden="true"
+              class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+              data-slot="avatar-fallback"
+            >
+              ЧС
+            </span>
+          </span>
+          <span
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="font-medium wrap-anywhere"
+              lang="uk"
+            >
+              Чемпіон Сили
+            </span>
+             
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
+            data-slot="badge"
+          >
+            Player
+          </span>
+          <button
+            aria-label="Remove Чемпіон Сили"
+            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base"
+            data-slot="button"
+          >
+            Remove
+          </button>
+        </li>
+        <li
+          class="flex items-center gap-3 py-3"
+        >
+          <span
+            aria-hidden="true"
+            class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+            data-slot="avatar"
+          >
+            <span
+              aria-hidden="true"
+              class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+              data-slot="avatar-fallback"
+            >
+              R
+            </span>
+          </span>
+          <span
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="font-medium wrap-anywhere"
+            >
+              Rookie
+            </span>
+             
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
+            data-slot="badge"
+          >
+            Player
+          </span>
+          <button
+            aria-label="Remove Rookie"
+            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base"
+            data-slot="button"
+          >
+            Remove
+          </button>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>
+`;
+
+exports[`CampaignScreen > campaigns › Player does not see the invite link 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns"
+    >
+      All campaigns
+    </a>
+    <div
+      class="flex flex-wrap items-center gap-4"
+    >
+      <h1
+        class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 max-w-full wrap-anywhere"
+        data-slot="banner"
+        lang="uk"
+      >
+        <span
+          aria-hidden="true"
+          class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+        />
+        Нові герої
+      </h1>
+    </div>
+    <section
+      aria-labelledby="_r_p_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <h2
+        class="mb-4"
+        id="_r_p_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          Members
+        </span>
+      </h2>
+      <ul
+        class="divide-y-2 divide-ink/20"
+      >
+        <li
+          class="flex items-center gap-3 py-3"
+        >
+          <span
+            aria-hidden="true"
+            class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+            data-slot="avatar"
+            lang="uk"
+          >
+            <span
+              aria-hidden="true"
+              class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+              data-slot="avatar-fallback"
+            >
+              Р
+            </span>
+          </span>
+          <span
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="font-medium wrap-anywhere"
+              lang="uk"
+            >
+              Ростислав
+            </span>
+             
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red"
+            data-slot="badge"
+          >
+            GM
+          </span>
+        </li>
+        <li
+          class="flex items-center gap-3 py-3"
+        >
+          <span
+            aria-hidden="true"
+            class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+            data-slot="avatar"
+            lang="uk"
+          >
+            <span
+              aria-hidden="true"
+              class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+              data-slot="avatar-fallback"
+            >
+              ЧС
+            </span>
+          </span>
+          <span
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="font-medium wrap-anywhere"
+              lang="uk"
+            >
+              Чемпіон Сили
+            </span>
+             
+            <span
+              class="text-ink-muted"
+            >
+              (you)
+            </span>
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
+            data-slot="badge"
+          >
+            Player
+          </span>
+        </li>
+        <li
+          class="flex items-center gap-3 py-3"
+        >
+          <span
+            aria-hidden="true"
+            class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
+            data-slot="avatar"
+          >
+            <span
+              aria-hidden="true"
+              class="text-base flex size-full items-center justify-center bg-hero-yellow font-display leading-none font-black text-on-hero-yellow uppercase italic"
+              data-slot="avatar-fallback"
+            >
+              R
+            </span>
+          </span>
+          <span
+            class="min-w-0 flex-1"
+          >
+            <span
+              class="font-medium wrap-anywhere"
+            >
+              Rookie
+            </span>
+             
+          </span>
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
+            data-slot="badge"
+          >
+            Player
+          </span>
+        </li>
+      </ul>
+    </section>
+    <button
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-12 px-5 text-lg self-start"
+      data-slot="button"
+    >
+      Leave campaign
+    </button>
+  </div>
+</div>
+`;
+
+exports[`CampaignScreen > says so when the campaign is not found 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns"
+    >
+      All campaigns
+    </a>
+    <div
+      class="pop-ink drop-shadow-pop"
+    >
+      <div
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper torn-edge py-7 sm:py-8"
+        data-slot="panel"
+      >
+        <p
+          role="alert"
+        >
+          This campaign doesn’t exist, or you aren’t a member of it.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`CampaignScreen > shows a placeholder while loading 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns"
+    >
+      All campaigns
+    </a>
+    <div
+      aria-busy="true"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-3"
+      data-slot="panel"
+    >
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-10 w-2/3"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-10 w-full"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-10 w-full"
+        data-slot="skeleton"
+      />
+      <span
+        class="sr-only"
+      >
+        Loading…
+      </span>
+    </div>
+  </div>
+</div>
+`;

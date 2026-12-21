@@ -14,6 +14,7 @@ import {
   IdentityClient,
   type CompletedSignIn,
   type StartedSignIn,
+  type UserProfile,
   type ValidatedSession,
 } from './identity.client.js';
 import { IdentityMapper } from './identity.mapper.js';
@@ -86,6 +87,15 @@ export class GrpcIdentityClient extends IdentityClient implements OnModuleInit {
 
   async revokePermission(actor: Actor, userId: string, permission: string): Promise<void> {
     await this.call(this.identity.revokePermission({ userId, permission }, grpcMetadataOf(actor)));
+  }
+
+  async getUserProfiles(actor: Actor, userIds: readonly string[]): Promise<UserProfile[]> {
+    if (userIds.length === 0) return [];
+    return IdentityMapper.toUserProfiles(
+      await this.call(
+        this.identity.getUserProfiles({ userIds: [...userIds] }, grpcMetadataOf(actor)),
+      ),
+    );
   }
 
   /** One unary call with the configured deadline. */

@@ -6,6 +6,7 @@ import { SignInStore } from './application/ports/sign-in.store.js';
 import { TokenGenerator } from './application/ports/token-generator.js';
 import { UserRepository } from './application/ports/user.repository.js';
 import { CompleteSignInUseCase } from './application/use-cases/complete-sign-in.use-case.js';
+import { GetUserProfilesUseCase } from './application/use-cases/get-user-profiles.use-case.js';
 import { GrantPermissionUseCase } from './application/use-cases/grant-permission.use-case.js';
 import { ListUsersUseCase } from './application/use-cases/list-users.use-case.js';
 import { RevokePermissionUseCase } from './application/use-cases/revoke-permission.use-case.js';
@@ -39,6 +40,7 @@ import { AdminSetupOnStartup } from './presentation/lifecycle/admin-setup.on-sta
     ListUsersUseCase,
     GrantPermissionUseCase,
     RevokePermissionUseCase,
+    GetUserProfilesUseCase,
     AdminSetupOnStartup,
     {
       provide: AdminEmail,

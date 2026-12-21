@@ -1,0 +1,150 @@
+syntax = "proto3";
+
+package meridian.game.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Campaigns and their members (ADR-020). Called by the gateway only.
+//
+// Every RPC needs the actor: x-user-id (and x-user-permissions) metadata. Without x-user-id it
+// fails with NOT_AUTHENTICATED (UNAUTHENTICATED). Access to one campaign is decided by membership,
+// not by permissions: a caller who is not a member gets CAMPAIGN_NOT_FOUND (NOT_FOUND) whatever
+// permissions they hold, so they can't tell the campaign exists.
+service CampaignService {
+  // Creates a campaign; the actor becomes its GM and only member. Needs game.campaign.create.
+  // Errors (meridian-error-code): PERMISSION_REQUIRED (PERMISSION_DENIED) without it;
+  // VALIDATION_FAILED (INVALID_ARGUMENT) when the trimmed name is empty or over 80 characters.
+  rpc CreateCampaign(CreateCampaignRequest) returns (CreateCampaignResponse);
+  // The campaigns the actor is a member of, by name. Needs no permission. Never fails on input.
+  rpc ListMyCampaigns(ListMyCampaignsRequest) returns (ListMyCampaignsResponse);
+  // One campaign with its members. Needs membership. invite_code is set only for the GM.
+  // Errors: CAMPAIGN_NOT_FOUND (NOT_FOUND).
+  rpc GetCampaign(GetCampaignRequest) returns (GetCampaignResponse);
+  // Renames a campaign. Needs the GM. Errors: CAMPAIGN_NOT_FOUND (NOT_FOUND);
+  // CAMPAIGN_GM_REQUIRED (PERMISSION_DENIED) for a player; VALIDATION_FAILED (INVALID_ARGUMENT).
+  rpc RenameCampaign(RenameCampaignRequest) returns (RenameCampaignResponse);
+  // Replaces the invite code; the old one stops working at once. Needs the GM.
+  // Errors: CAMPAIGN_NOT_FOUND (NOT_FOUND); CAMPAIGN_GM_REQUIRED (PERMISSION_DENIED).
+  rpc RegenerateInviteCode(RegenerateInviteCodeRequest) returns (RegenerateInviteCodeResponse);
+  // What an invite code leads to, for the join screen. Needs no membership or permission.
+  // Errors: INVITE_NOT_FOUND (NOT_FOUND) for a code no campaign has.
+  rpc GetInvite(GetInviteRequest) returns (GetInviteResponse);
+  // Joins the campaign of an invite code as a player. Idempotent: a member (GM or player) keeps
+  // their membership. Needs no permission. Errors: INVITE_NOT_FOUND (NOT_FOUND).
+  rpc JoinCampaign(JoinCampaignRequest) returns (JoinCampaignResponse);
+  // Removes a player: the GM removes any player, a player removes only themselves (leaving).
+  // Errors: CAMPAIGN_NOT_FOUND (NOT_FOUND); CAMPAIGN_GM_REQUIRED (PERMISSION_DENIED) when a
+  // player removes someone else; MEMBER_NOT_FOUND (NOT_FOUND) when the user isn't a member;
+  // GM_CANNOT_LEAVE (FAILED_PRECONDITION) when the target is the GM.
+  rpc RemoveMember(RemoveMemberRequest) returns (RemoveMemberResponse);
+}
+
+// A user's relationship to one campaign. Not a permission (ADR-020).
+enum Membership {
+  MEMBERSHIP_UNSPECIFIED = 0;
+  MEMBERSHIP_GM = 1;
+  MEMBERSHIP_PLAYER = 2;
+}
+
+// One campaign as listed for a member.
+message CampaignSummary {
+  // UUID.
+  string id = 1;
+  // Shown as written, in any language.
+  string name = 2;
+  // The actor's own membership.
+  Membership my_membership = 3;
+  int32 member_count = 4;
+}
+
+// One member of a campaign. Names come from identity, not from here.
+message CampaignMember {
+  // UUID of the identity user.
+  string user_id = 1;
+  Membership membership = 2;
+  google.protobuf.Timestamp joined_at = 3;
+}
+
+// One campaign as its members see it.
+message Campaign {
+  // UUID.
+  string id = 1;
+  string name = 2;
+  Membership my_membership = 3;
+  // GM first, then players by join time.
+  repeated CampaignMember members = 4;
+  // Set only when the actor is the GM. Secret-ish: never log it.
+  optional string invite_code = 5;
+  google.protobuf.Timestamp created_at = 6;
+}
+
+message CreateCampaignRequest {
+  string name = 1;
+}
+
+message CreateCampaignResponse {
+  Campaign campaign = 1;
+}
+
+message ListMyCampaignsRequest {}
+
+message ListMyCampaignsResponse {
+  repeated CampaignSummary campaigns = 1;
+}
+
+message GetCampaignRequest {
+  string campaign_id = 1;
+}
+
+message GetCampaignResponse {
+  Campaign campaign = 1;
+}
+
+message RenameCampaignRequest {
+  string campaign_id = 1;
+  string name = 2;
+}
+
+message RenameCampaignResponse {
+  Campaign campaign = 1;
+}
+
+message RegenerateInviteCodeRequest {
+  string campaign_id = 1;
+}
+
+message RegenerateInviteCodeResponse {
+  // Never log it.
+  string invite_code = 1;
+}
+
+message GetInviteRequest {
+  // Never log it.
+  string invite_code = 1;
+}
+
+message GetInviteResponse {
+  string campaign_id = 1;
+  string campaign_name = 2;
+  // UUID of the campaign's GM; the gateway resolves the name with identity.
+  string gm_user_id = 3;
+  // Whether the actor is already a member (GM or player).
+  bool already_member = 4;
+}
+
+message JoinCampaignRequest {
+  // Never log it.
+  string invite_code = 1;
+}
+
+message JoinCampaignResponse {
+  string campaign_id = 1;
+}
+
+message RemoveMemberRequest {
+  string campaign_id = 1;
+  // UUID of the member to remove; the actor's own id to leave.
+  string user_id = 2;
+}
+
+message RemoveMemberResponse {}

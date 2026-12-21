@@ -1,5 +1,6 @@
 import type {
   CompleteSignInResponse,
+  GetUserProfilesResponse,
   ListUsersResponse,
   StartSignInResponse,
   User as UserProto,
@@ -14,6 +15,17 @@ import type { User } from '../../domain/user.js';
 
 /** Domain ↔ proto for the users RPCs. */
 export const UsersGrpcMapper = {
+  /** Only what any signed-in user may see: never email or permissions. */
+  userProfiles(users: readonly User[]): GetUserProfilesResponse {
+    return {
+      profiles: users.map((user) => ({
+        id: user.id,
+        displayName: user.displayName,
+        ...(user.avatarUrl ? { avatarUrl: user.avatarUrl } : {}),
+      })),
+    };
+  },
+
   user(user: User, permissions: readonly Permission[]): UserProto {
     return {
       id: user.id,

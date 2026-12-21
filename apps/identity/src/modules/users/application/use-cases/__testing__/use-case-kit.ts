@@ -12,6 +12,7 @@ import {
 import { SequentialTokenGenerator } from '../../ports/__fakes__/sequential-token.generator.js';
 import { StubOAuthProvider } from '../../ports/__fakes__/stub-oauth.provider.js';
 import { CompleteSignInUseCase } from '../complete-sign-in.use-case.js';
+import { GetUserProfilesUseCase } from '../get-user-profiles.use-case.js';
 import { GrantPermissionUseCase } from '../grant-permission.use-case.js';
 import { ListUsersUseCase } from '../list-users.use-case.js';
 import { RevokePermissionUseCase } from '../revoke-permission.use-case.js';
@@ -61,6 +62,7 @@ export function useCaseKit({ adminEmail }: { adminEmail?: string } = {}) {
   const listUsers = new ListUsersUseCase(users, grants);
   const grant = new GrantPermissionUseCase(users, grants, clock);
   const revoke = new RevokePermissionUseCase(users, grants);
+  const profiles = new GetUserProfilesUseCase(users);
 
   let codes = 0;
   /** A whole sign-in with `profile`. */
@@ -91,6 +93,7 @@ export function useCaseKit({ adminEmail }: { adminEmail?: string } = {}) {
     listUsers,
     grant,
     revoke,
+    profiles,
     signIn,
     /** Restarts with a different ADMIN_EMAIL (data is kept). */
     setAdminEmail(value: string | undefined) {

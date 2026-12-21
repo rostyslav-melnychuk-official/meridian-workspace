@@ -30,7 +30,7 @@ message SheetUpdated {
 
 - Name: past tense, domain language (`SheetAssigned`, `UserRoleChanged`), not CRUD on tables.
 - Payload: enough for typical consumers to act without calling back (e.g. old and new values). Don't dump the whole database row. Never include secrets, tokens or emails unless the consumer truly needs them.
-- Topic per aggregate stream: `<service>.<aggregate>.v1` (`character.sheet.v1`). All event types of that aggregate share the topic, so their order per key is kept. The type is in header `event-type` (`meridian.events.v1.SheetUpdated`).
+- Topic per aggregate stream: `<service>.<aggregate>.v1` (`game.sheet.v1`). All event types of that aggregate share the topic, so their order per key is kept. The type is in header `event-type` (`meridian.events.v1.SheetUpdated`).
 - **Key = aggregate id.** All events for one sheet go to one partition, in order.
 - New topics are declared in `infra/compose/topics.yaml` (partitions, retention or compaction) and created by `kafka-init`. Never rely on auto-creation.
 - Evolution: same rules as gRPC (`buf breaking`). Additive only in `v1`; a breaking change means a new `.v2` topic and message package, dual-published until consumers move.
@@ -77,7 +77,7 @@ model OutboxEvent {
 export class SheetEventsConsumer {
   constructor(private readonly recordChange: RecordSheetChangeUseCase) {}
 
-  @EventHandler({ topic: 'character.sheet.v1', type: SheetUpdated })
+  @EventHandler({ topic: 'game.sheet.v1', type: SheetUpdated })
   async onSheetUpdated(event: SheetUpdated): Promise<void> {
     await this.recordChange.execute(SheetEventMapper.toInput(event)); // proto → domain, one use case
   }
@@ -86,9 +86,9 @@ export class SheetEventsConsumer {
 
 (`@EventHandler` is the target API of `@meridian/messaging`: it subscribes the service's consumer group, decodes by `event-type`, restores trace context, and wraps the call with idempotency and retries.)
 
-- **Consumer group = service name** (`activity`, `character`). Every instance of a service shares the group.
+- **Consumer group = service name** (`activity`, `game`). Every instance of a service shares the group.
 - **Idempotency:** the use case's transaction also inserts `(consumer, event_id)` into `processed_event`. If it already exists, the handler skips. The effect and the dedupe record commit together.
-- **Stale events:** for "latest state" copies (e.g. player names in `character`), apply an event only if `aggregate_version` is newer than what you store.
+- **Stale events:** for "latest state" copies (e.g. player names in `game`), apply an event only if `aggregate_version` is newer than what you store.
 - **Offsets are committed after the handler's transaction commits.** A crash before commit means redelivery, which idempotency absorbs.
 - **Failures:** retry with backoff a few times in process. Then publish the original message to `<consumer>.dlq` with headers `error-message`, `error-code`, `original-topic`, `original-offset`, and move on. Never block a partition forever. Validation failures (can't decode, missing fields) go straight to the DLQ.
 - Unknown `event-type` on a topic you consume: ignore and commit (new event types are additive).

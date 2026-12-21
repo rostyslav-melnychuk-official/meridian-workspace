@@ -62,6 +62,7 @@ describe('useAccountMenu', () => {
       avatarUrl: 'https://example.com/a.png',
     });
     expect(result.current.accountHref).toBe('/account');
+    expect(result.current.campaignsHref).toBe('/campaigns');
   });
 
   it('authentication › User signs out', async () => {

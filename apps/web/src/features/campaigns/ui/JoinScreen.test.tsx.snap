@@ -1,0 +1,230 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`JoinScreen > campaigns › Invite preview shows the campaign 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Join a campaign
+    </h1>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop space-y-4"
+      data-slot="panel"
+    >
+      <p
+        class="text-ink-muted"
+      >
+        You’re invited to
+      </p>
+      <h2
+        class="font-display text-4xl leading-none font-black text-hero-red-ink uppercase italic wrap-anywhere"
+        lang="uk"
+      >
+        Нові герої
+      </h2>
+      <p
+        class="text-lg"
+      >
+        GM: 
+        <span
+          class="font-medium wrap-anywhere"
+          lang="uk"
+        >
+          Ростислав
+        </span>
+      </p>
+      <button
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-hero-red text-on-hero-red min-h-14 px-7 text-xl w-full sm:w-auto"
+        data-slot="button"
+      >
+        Join campaign
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`JoinScreen > campaigns › Unknown invite code 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Join a campaign
+    </h1>
+    <div
+      class="pop-ink drop-shadow-pop space-y-4"
+    >
+      <div
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper torn-edge py-7 sm:py-8"
+        data-slot="panel"
+      >
+        <p
+          role="alert"
+        >
+          This invite link doesn’t work. It may be mistyped, or the GM made a new one. Ask them for the current link.
+        </p>
+        <a
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-12 px-5 text-lg"
+          data-discover="true"
+          data-slot="button"
+          href="/campaigns"
+        >
+          Your campaigns
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`JoinScreen > offers "Open campaign" to a member 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Join a campaign
+    </h1>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop space-y-4"
+      data-slot="panel"
+    >
+      <p
+        class="text-ink-muted"
+      >
+        You’re invited to
+      </p>
+      <h2
+        class="font-display text-4xl leading-none font-black text-hero-red-ink uppercase italic wrap-anywhere"
+        lang="uk"
+      >
+        Нові герої
+      </h2>
+      <p
+        class="text-lg"
+      >
+        GM: 
+        <span
+          class="font-medium wrap-anywhere"
+          lang="uk"
+        >
+          Ростислав
+        </span>
+      </p>
+      <p>
+        You’re already in this campaign.
+      </p>
+      <a
+        class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-hero-red text-on-hero-red min-h-14 px-7 text-xl w-full sm:w-auto"
+        data-discover="true"
+        data-slot="button"
+        href="/campaigns/c1"
+      >
+        Open campaign
+      </a>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`JoinScreen > shows a placeholder while loading 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Join a campaign
+    </h1>
+    <div
+      aria-busy="true"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-3"
+      data-slot="panel"
+    >
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-10 w-2/3"
+        data-slot="skeleton"
+      />
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-6 w-1/2"
+        data-slot="skeleton"
+      />
+      <span
+        class="sr-only"
+      >
+        Loading…
+      </span>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`JoinScreen > shows other errors with a retry 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <h1
+      class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl rotate-1 self-start"
+      data-slot="banner"
+    >
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+      />
+      Join a campaign
+    </h1>
+    <div
+      class="pop-ink drop-shadow-pop space-y-4"
+    >
+      <div
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper torn-edge py-7 sm:py-8"
+        data-slot="panel"
+      >
+        <p
+          role="alert"
+        >
+          No connection to the server. Check your network and try again.
+        </p>
+        <button
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-12 px-5 text-lg"
+          data-slot="button"
+        >
+          Try again
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;

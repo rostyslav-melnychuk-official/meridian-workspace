@@ -139,6 +139,21 @@ export function identityStoreContract(make: () => Promise<IdentityStorePorts>): 
       await expect(users.findByEmail('gm@EXAMPLE.com')).resolves.toEqual(later);
     });
 
+    it('finds users by ids, once each, leaving out unknown ids', async () => {
+      const { users, signIns } = await make();
+      for (const n of [1, 2]) {
+        await signIns.completeSignIn(
+          User.register(id(n), { ...profile, subject: `g-${n.toString()}` }, now),
+          Session.start(id(n + 10), id(n), `hash-${n.toString()}`, now),
+          now,
+        );
+      }
+
+      const found = await users.findByIds([id(2), id(9), id(1), id(2)]);
+      expect(found.map((u) => u.id).sort()).toEqual([id(1), id(2)]);
+      await expect(users.findByIds([])).resolves.toEqual([]);
+    });
+
     it('lists every user by display name', async () => {
       const { users, signIns } = await make();
       const names = ['Тактик', 'Alpha', 'Чемпіон'];
