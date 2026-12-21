@@ -1,0 +1,198 @@
+syntax = "proto3";
+
+package meridian.game.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Character sheets in a campaign (character-sheets spec, ADR-020). Called by the gateway only.
+//
+// Every RPC needs the actor: x-user-id (and x-user-permissions) metadata. Without x-user-id it
+// fails with NOT_AUTHENTICATED (UNAUTHENTICATED). No permission is checked: access follows from
+// the actor's membership of the sheet's campaign and the sheet's assignee.
+// - The campaign's GM sees and edits every sheet in it, and manages them (assign, archive,
+//   restore, delete).
+// - A player sees and edits only the sheets assigned to them, while they are a member.
+// - Anyone else gets SHEET_NOT_FOUND (NOT_FOUND), whatever permissions they hold, so they can't
+//   tell the sheet exists.
+// Every change gives the sheet a new version.
+service CharacterService {
+  // Creates a sheet in a campaign. The GM's sheet is unassigned; a player's is assigned to them.
+  // Errors (meridian-error-code): CAMPAIGN_NOT_FOUND (NOT_FOUND) for a non-member;
+  // ACTIVE_SHEET_EXISTS (ALREADY_EXISTS) when a player already has an active sheet in it;
+  // VALIDATION_FAILED (INVALID_ARGUMENT) for invalid content.
+  rpc CreateSheet(CreateSheetRequest) returns (CreateSheetResponse);
+  // The sheets of a campaign the actor sees: every sheet for the GM, their own for a player; by
+  // hero name. Errors: CAMPAIGN_NOT_FOUND (NOT_FOUND) for a non-member.
+  rpc ListSheets(ListSheetsRequest) returns (ListSheetsResponse);
+  // One sheet. Errors: SHEET_NOT_FOUND (NOT_FOUND) when the actor doesn't see it.
+  rpc GetSheet(GetSheetRequest) returns (GetSheetResponse);
+  // Replaces the whole content of an active sheet, if it is still at expected_version.
+  // Needs the GM or the assigned player. Errors: SHEET_NOT_FOUND (NOT_FOUND);
+  // SHEET_ARCHIVED (FAILED_PRECONDITION); SHEET_VERSION_CONFLICT (ABORTED) when the sheet changed
+  // since expected_version; VALIDATION_FAILED (INVALID_ARGUMENT).
+  rpc UpdateSheet(UpdateSheetRequest) returns (UpdateSheetResponse);
+  // Sets only the power reserve of an active sheet, with no version check (last write wins).
+  // Needs the GM or the assigned player. Errors: SHEET_NOT_FOUND (NOT_FOUND);
+  // SHEET_ARCHIVED (FAILED_PRECONDITION); VALIDATION_FAILED (INVALID_ARGUMENT) outside 0..5.
+  rpc SetPowerReserve(SetPowerReserveRequest) returns (SetPowerReserveResponse);
+  // Assigns a sheet to a player of its campaign, or unassigns it when assignee_user_id is unset.
+  // Assigning to the current assignee changes nothing. Needs the GM. Errors: SHEET_NOT_FOUND
+  // (NOT_FOUND); CAMPAIGN_GM_REQUIRED (PERMISSION_DENIED) for a player; NOT_A_PLAYER
+  // (FAILED_PRECONDITION) when the assignee isn't a current player; ACTIVE_SHEET_EXISTS
+  // (ALREADY_EXISTS) when an active sheet would be the player's second in the campaign.
+  rpc AssignSheet(AssignSheetRequest) returns (AssignSheetResponse);
+  // Archives or restores a sheet. Setting the status it has changes nothing. Needs the GM.
+  // Errors: SHEET_NOT_FOUND (NOT_FOUND); CAMPAIGN_GM_REQUIRED (PERMISSION_DENIED);
+  // ACTIVE_SHEET_EXISTS (ALREADY_EXISTS) when restoring would give the assignee a second active
+  // sheet; VALIDATION_FAILED (INVALID_ARGUMENT) for SHEET_STATUS_UNSPECIFIED.
+  rpc SetSheetStatus(SetSheetStatusRequest) returns (SetSheetStatusResponse);
+  // Deletes a sheet for good. Needs the GM. Errors: SHEET_NOT_FOUND (NOT_FOUND);
+  // CAMPAIGN_GM_REQUIRED (PERMISSION_DENIED).
+  rpc DeleteSheet(DeleteSheetRequest) returns (DeleteSheetResponse);
+}
+
+enum SheetStatus {
+  SHEET_STATUS_UNSPECIFIED = 0;
+  // Editable; at most one per player per campaign.
+  SHEET_STATUS_ACTIVE = 1;
+  // Kept and read-only, for retired or fallen heroes.
+  SHEET_STATUS_ARCHIVED = 2;
+}
+
+// What the actor may do with a sheet, so the web app shows the right controls. Decided by game.
+enum SheetAccess {
+  SHEET_ACCESS_UNSPECIFIED = 0;
+  // See only (an archived sheet).
+  SHEET_ACCESS_READ = 1;
+  // See and edit the content and the power reserve (the assigned player of an active sheet).
+  SHEET_ACCESS_EDIT = 2;
+  // Edit (when active), assign, archive, restore and delete (the campaign's GM).
+  SHEET_ACCESS_MANAGE = 3;
+}
+
+// Everything a player writes on a sheet. Text is kept as written, in any language.
+message SheetContent {
+  // Trimmed, 1–80 characters.
+  string hero_name = 1;
+  // Trimmed, up to 80 characters; empty when unknown.
+  string real_name = 2;
+  // Each from -6 to +6.
+  int32 brawler = 3;
+  int32 stuntman = 4;
+  int32 tactician = 5;
+  int32 symbol = 6;
+  // 0 (fresh) to 5 (out of the fight).
+  int32 power_reserve = 7;
+  // Plain text, up to 2000 characters each; line breaks kept.
+  string origin = 8;
+  string abilities = 9;
+  string limitations = 10;
+  // Up to 20 items each, trimmed, 1–300 characters; blank items are dropped.
+  repeated string signature_moves = 11;
+  repeated string allies_and_enemies = 12;
+}
+
+// Who a sheet is assigned to. Names come from identity, not from here.
+message SheetAssignee {
+  // UUID of the identity user.
+  string user_id = 1;
+  // False when the user has left or was removed from the campaign (a former member).
+  bool is_member = 2;
+}
+
+// One sheet as the actor sees it.
+message Sheet {
+  // UUID.
+  string id = 1;
+  string campaign_id = 2;
+  SheetStatus status = 3;
+  // Starts at 1; every change adds one. Send it back as UpdateSheet's expected_version.
+  int32 version = 4;
+  // Unset when unassigned.
+  optional SheetAssignee assignee = 5;
+  SheetContent content = 6;
+  SheetAccess my_access = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// One sheet in a campaign's list.
+message SheetSummary {
+  string id = 1;
+  string hero_name = 2;
+  SheetStatus status = 3;
+  int32 power_reserve = 4;
+  optional SheetAssignee assignee = 5;
+  SheetAccess my_access = 6;
+}
+
+message CreateSheetRequest {
+  string campaign_id = 1;
+  SheetContent content = 2;
+}
+
+message CreateSheetResponse {
+  Sheet sheet = 1;
+}
+
+message ListSheetsRequest {
+  string campaign_id = 1;
+}
+
+message ListSheetsResponse {
+  repeated SheetSummary sheets = 1;
+}
+
+message GetSheetRequest {
+  string sheet_id = 1;
+}
+
+message GetSheetResponse {
+  Sheet sheet = 1;
+}
+
+message UpdateSheetRequest {
+  string sheet_id = 1;
+  // The version the content was edited from.
+  int32 expected_version = 2;
+  SheetContent content = 3;
+}
+
+message UpdateSheetResponse {
+  Sheet sheet = 1;
+}
+
+message SetPowerReserveRequest {
+  string sheet_id = 1;
+  // 0 to 5.
+  int32 level = 2;
+}
+
+message SetPowerReserveResponse {
+  Sheet sheet = 1;
+}
+
+message AssignSheetRequest {
+  string sheet_id = 1;
+  // UUID of a player of the sheet's campaign; unset to unassign.
+  optional string assignee_user_id = 2;
+}
+
+message AssignSheetResponse {
+  Sheet sheet = 1;
+}
+
+message SetSheetStatusRequest {
+  string sheet_id = 1;
+  SheetStatus status = 2;
+}
+
+message SetSheetStatusResponse {
+  Sheet sheet = 1;
+}
+
+message DeleteSheetRequest {
+  string sheet_id = 1;
+}
+
+message DeleteSheetResponse {}

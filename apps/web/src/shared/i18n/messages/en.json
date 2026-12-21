@@ -119,5 +119,7 @@
   "error.MEMBER_NOT_FOUND": "That person isn’t in the campaign (any more).",
   "error.GM_CANNOT_LEAVE": "The GM can’t leave their own campaign.",
   "validation.required": "Fill this in.",
-  "validation.tooLong": "Too long."
+  "validation.tooLong": "Too long.",
+  "validation.outOfRange": "Out of range.",
+  "validation.tooMany": "Too many items."
 }

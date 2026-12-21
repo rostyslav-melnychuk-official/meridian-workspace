@@ -4,4 +4,5 @@ export * from './auth.js';
 export * from './campaigns.js';
 export * from './ping.js';
 export * from './problem.js';
+export * from './sheets.js';
 export * from './users.js';
