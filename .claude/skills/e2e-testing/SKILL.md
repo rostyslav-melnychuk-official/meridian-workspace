@@ -29,7 +29,7 @@ apps/e2e/
 
 - `pnpm stack --profile e2e up -d --build --wait` from the repo root (`infra/compose/compose.dev.yml`): the service images built from the checkout plus Postgres, Kafka and otel-lgtm, with `identity` running the **fake OAuth provider** once it exists (`backend-infra-adapter`; refused when `NODE_ENV=production`). Traces of a test run are in Grafana on http://localhost:3001.
 - Tests talk only to `edge` (`baseURL`, e.g. `http://localhost:8080`), like a real browser. Never call services, Postgres or Kafka directly.
-- Test users (`admin`, `gm`, `player1`, `player2`) are created on first sign-in through the fake provider. `ADMIN_EMAIL` in the e2e env makes `admin` the admin (every permission, including `identity.permission.manage`); the `gm` fixture is granted the GM's `character.sheet` permissions (create, assign, update, delete) by `admin` through the public API (ADR-019).
+- Test users (`admin`, `gm`, `player1`, `player2`) are created on first sign-in through the fake provider. `ADMIN_EMAIL` in the e2e env makes `admin` the admin (every permission, including `identity.permission.manage`); the `gm` fixture is granted `game.campaign.create` by `admin` through the public API (ADR-019). Everything else a GM or player may do comes from campaign membership and sheet assignment, set up per test through the public API (ADR-020).
 
 ## Writing tests
 

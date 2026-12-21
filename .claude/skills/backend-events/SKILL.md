@@ -12,7 +12,7 @@ Read `backend-architecture` first. Decisions: ADR-005 in `docs/architecture-deci
 ## 1. Design the event
 
 ```proto
-// proto/meridian/events/v1/character_sheet_events.proto
+// proto/meridian/events/v1/sheet_events.proto
 syntax = "proto3";
 package meridian.events.v1;
 
