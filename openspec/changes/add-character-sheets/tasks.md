@@ -35,8 +35,8 @@
 
 ## 6. UI kit
 
-- [ ] 6.1 `StatTile` (label, signed value, accent colour, own doodle icon) and `Stepper` (min/max, keyboard and touch, accessible name and value) in `packages/ui`, with stories (every stat, −6, 0, +6, disabled, 360 px); verify `pnpm --filter @meridian/ui test` (story tests with axe) and update visual baselines with `test:visual:update`.
-- [ ] 6.2 `PowerReserveTrack` (levels 0–5, current level marked, level title and line passed in as text, optional `onSelect` making each level a button) with stories (each level, read-only, interactive, 360 px); verify story tests with axe, keyboard selection, and visual baselines.
+- [x] 6.1 `StatTile` (label, signed value, accent colour, own doodle icon) and `Stepper` (min/max, keyboard and touch, accessible name and value) in `packages/ui`, with stories (every stat, −6, 0, +6, disabled, 360 px); verify `pnpm --filter @meridian/ui test` (story tests with axe) and update visual baselines with `test:visual:update`.
+- [x] 6.2 `PowerReserveTrack` (levels 0–5, current level marked, level title and line passed in as text, optional `onSelect` making each level a button) with stories (each level, read-only, interactive, 360 px); verify story tests with axe, keyboard selection, and visual baselines.
 
 ## 7. Web
 
