@@ -60,7 +60,7 @@ export class SheetsController {
   - sends the gRPC request with metadata `x-user-id` / `x-user-permissions` (comma-separated, ADR-019) from the `Actor`,
   - applies the timeout,
   - maps proto ↔ api-schema types (mappers next to the adapter).
-- If an endpoint combines several services (e.g. sheet + player name), put the composition in a small application-layer query class, and run independent calls in parallel. Keep it read-only; writes go to exactly one owning service.
+- If an endpoint combines several services (e.g. a campaign + its members' names), put the composition in a small injectable next to the controller (`presentation/http/campaign-views.ts`): it shapes the REST response from the client adapters, which live in `infrastructure/`, so it can't sit in `application/` under the layer lint. Run independent calls in parallel. Keep it read-only; writes go to exactly one owning service.
 - Routes are resource-oriented under `/api`: `GET /api/sheets`, `GET /api/sheets/:id`, `PATCH /api/sheets/:id/stats`, `POST /api/sheets/:id/assignment`.
 
 ## 3. Authentication and CSRF

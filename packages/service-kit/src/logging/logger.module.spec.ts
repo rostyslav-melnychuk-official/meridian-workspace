@@ -1,5 +1,36 @@
+import { Writable } from 'node:stream';
+import pino from 'pino';
 import { describe, expect, it } from 'vitest';
-import { withoutQuery } from './logger.module.js';
+import { loggerParams, withoutQuery } from './logger.module.js';
+
+describe('request log redaction', () => {
+  it('never logs credentials or the page a request came from', () => {
+    const lines: string[] = [];
+    const stream = new Writable({
+      write(chunk: Buffer, _enc, done) {
+        lines.push(chunk.toString());
+        done();
+      },
+    });
+    const params = loggerParams('test', { LOG_LEVEL: 'info' });
+    const options = params.pinoHttp as { redact: pino.LoggerOptions['redact'] };
+    const logger = pino({ redact: options.redact }, stream);
+
+    logger.info({
+      req: {
+        headers: {
+          cookie: 'meridian_session=secret',
+          authorization: 'Bearer secret',
+          referer: 'https://meridian.example/join/secret',
+          'user-agent': 'phone',
+        },
+      },
+    });
+
+    expect(lines.join('')).not.toContain('secret');
+    expect(lines.join('')).toContain('phone');
+  });
+});
 
 describe('withoutQuery', () => {
   it('logs the path of a request, not its query', () => {

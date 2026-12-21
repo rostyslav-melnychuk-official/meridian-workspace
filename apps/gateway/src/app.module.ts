@@ -2,8 +2,10 @@ import { Module, type DynamicModule } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 import { GatewayConfig, type GatewayEnv } from './config/gateway.config.js';
+import { GameClientModule } from './infrastructure/game/game-client.module.js';
 import { IdentityClientModule } from './infrastructure/identity/identity-client.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CampaignsModule } from './modules/campaigns/campaigns.module.js';
 import { PingModule } from './modules/ping/ping.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { OriginGuard } from './presentation/http/auth/origin.guard.js';
@@ -23,7 +25,14 @@ export class AppModule {
     return {
       module: AppModule,
       global: true,
-      imports: [IdentityClientModule, AuthModule, PingModule, UsersModule],
+      imports: [
+        IdentityClientModule,
+        GameClientModule,
+        AuthModule,
+        PingModule,
+        UsersModule,
+        CampaignsModule,
+      ],
       providers: [
         { provide: GatewayConfig, useValue: new GatewayConfig(env) },
         { provide: APP_PIPE, useClass: ZodValidationPipe },

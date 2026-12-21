@@ -43,7 +43,7 @@ Every use case except create, list mine and the invite ones loads the campaign a
 ### 4. Invite code: one per campaign, random, stored as plain text, replaced on regenerate
 
 - **Format:** 16 random bytes, base64url (22 characters). It is a column `invite_code` on `campaign` with a unique index, generated through an `InviteCodeGenerator` port (crypto adapter, plus a sequential fake for tests).
-- **Plain, not hashed:** the GM has to see the link again whenever they open the campaign. A leaked code only lets someone join as a player, which the GM sees and can undo (regenerate, then remove). Codes are still treated as secrets in logs and spans: they are never logged, and the route is logged as `/api/invites/:code`.
+- **Plain, not hashed:** the GM has to see the link again whenever they open the campaign. A leaked code only lets someone join as a player, which the GM sees and can undo (regenerate, then remove). Codes are still treated as secrets in logs and spans: they are never logged, and the API takes them in request bodies, never in URLs (§8).
 - **Lookup:** `GetInvite` and `JoinCampaign` find the campaign by code. An unknown code gives `INVITE_NOT_FOUND` (`NOT_FOUND`).
 - **Alternative considered:** an `invite` table with expiry and use counts. That is out of scope, and the column can move to a table later without changing the API.
 
@@ -100,9 +100,10 @@ campaign_member  campaign_id uuid FK → campaign ON DELETE CASCADE · user_id u
 | `PATCH /api/campaigns/{campaignId}` | `RenameCampaign` | `{ name }` |
 | `POST /api/campaigns/{campaignId}/invite-code` | `RegenerateInviteCode` | `{ inviteCode }` |
 | `DELETE /api/campaigns/{campaignId}/members/{userId}` | `RemoveMember` | 204; leaving is the same route with your own id |
-| `GET /api/invites/{code}` | `GetInvite` + `GetUserProfiles` | `{ campaignId, campaignName, gmDisplayName, alreadyMember }` |
-| `POST /api/invites/{code}/join` | `JoinCampaign` | `{ campaignId }` |
+| `POST /api/invites/preview` `{ code }` | `GetInvite` + `GetUserProfiles` | `{ campaignId, campaignName, gmDisplayName, alreadyMember }` |
+| `POST /api/invites/join` `{ code }` | `JoinCampaign` | `{ campaignId }` |
 
+- **Invite codes never appear in an API URL.** Request logs and traces (the edge span, the gateway span and pino's request log) keep the path, so the code goes in a POST body instead. The browser page `/join/<code>` is served by `edge` without logging or tracing, and the `Referer` header that the page's API calls carry is redacted from request logs like cookies. Preview is a POST for that reason, not because it changes anything.
 - State-changing routes are Origin-checked, as the gateway does for every route.
 - New error codes in `api-schemas`: `CAMPAIGN_NOT_FOUND`, `CAMPAIGN_GM_REQUIRED`, `INVITE_NOT_FOUND`, `MEMBER_NOT_FOUND`, `GM_CANNOT_LEAVE`.
 - The response carries the invite code only; the web app builds the full link from `window.location.origin`.

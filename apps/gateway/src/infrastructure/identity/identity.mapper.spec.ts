@@ -80,3 +80,20 @@ describe('IdentityMapper users and sessions', () => {
     expect(IdentityMapper.toUserSummaries({} as { users: [] })).toEqual([]);
   });
 });
+
+describe('IdentityMapper.toUserProfiles', () => {
+  it('maps profiles with the avatar only when there is one, and a missing list as none', () => {
+    expect(
+      IdentityMapper.toUserProfiles({
+        profiles: [
+          { id: 'a', displayName: 'Чемпіон', avatarUrl: 'https://x/p' },
+          { id: 'b', displayName: 'Тінь', avatarUrl: '' },
+        ],
+      }),
+    ).toEqual([
+      { id: 'a', displayName: 'Чемпіон', avatarUrl: 'https://x/p' },
+      { id: 'b', displayName: 'Тінь' },
+    ]);
+    expect(IdentityMapper.toUserProfiles({} as { profiles: [] })).toEqual([]);
+  });
+});

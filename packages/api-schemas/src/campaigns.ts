@@ -93,7 +93,7 @@ export const InviteCodeResponseSchema = z
 
 export type InviteCodeResponse = z.infer<typeof InviteCodeResponseSchema>;
 
-/** `GET /api/invites/{code}`: what the invite link leads to. */
+/** `POST /api/invites/preview`: what the invite link leads to. */
 export const InvitePreviewSchema = z
   .object({
     campaignId: z.uuid(),
@@ -105,7 +105,7 @@ export const InvitePreviewSchema = z
 
 export type InvitePreview = z.infer<typeof InvitePreviewSchema>;
 
-/** `POST /api/invites/{code}/join`. */
+/** `POST /api/invites/join`. */
 export const JoinCampaignResponseSchema = z
   .object({ campaignId: z.uuid() })
   .meta({ id: 'JoinCampaignResponse' });
@@ -115,8 +115,16 @@ export type JoinCampaignResponse = z.infer<typeof JoinCampaignResponseSchema>;
 /** Path parameters. */
 export const CampaignParamsSchema = z.object({ campaignId: z.uuid() });
 export const CampaignMemberParamsSchema = z.object({ campaignId: z.uuid(), userId: z.uuid() });
-/** Invite codes are 22 base64url characters; anything else can't match one. */
-export const InviteParamsSchema = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) });
+/**
+ * `POST /api/invites/preview` and `POST /api/invites/join`. The code travels in the body, never in
+ * an API URL, so request logs and traces (gateway and edge) never hold it. Codes are 22 base64url
+ * characters; anything else can't match one.
+ */
+export const InviteCodeRequestSchema = z
+  .object({ code: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) })
+  .meta({ id: 'InviteCodeRequest' });
+
+export type InviteCodeRequest = z.infer<typeof InviteCodeRequestSchema>;
 
 /** Problem `code`s of campaigns (ADR-020). */
 export const CampaignErrorCodeSchema = z.enum([

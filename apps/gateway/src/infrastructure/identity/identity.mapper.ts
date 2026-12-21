@@ -1,13 +1,14 @@
 import type { MeResponse, PingResponse, UserSummary } from '@meridian/api-schemas';
 import type {
   CompleteSignInResponse,
+  GetUserProfilesResponse,
   PingResponse as PingResponseProto,
   ListUsersResponse,
   User as UserProto,
   ValidateSessionResponse,
 } from '@meridian/contracts/identity/v1/identity_service';
 import { knownPermissions } from '@meridian/permissions';
-import type { CompletedSignIn, ValidatedSession } from './identity.client.js';
+import type { CompletedSignIn, UserProfile, ValidatedSession } from './identity.client.js';
 
 /**
  * A proto `repeated` field as received. proto-loader leaves an empty one out (undefined), whatever
@@ -47,6 +48,14 @@ export const IdentityMapper = {
 
   toUserSummaries(res: ListUsersResponse): UserSummary[] {
     return repeated(res.users).map((u) => IdentityMapper.toUserSummary(u));
+  },
+
+  toUserProfiles(res: GetUserProfilesResponse): UserProfile[] {
+    return repeated(res.profiles).map((p) => ({
+      id: p.id,
+      displayName: p.displayName,
+      ...(p.avatarUrl ? { avatarUrl: p.avatarUrl } : {}),
+    }));
   },
 
   toCompletedSignIn(res: CompleteSignInResponse): CompletedSignIn {

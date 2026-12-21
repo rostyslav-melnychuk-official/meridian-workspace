@@ -36,8 +36,8 @@
 
 ## 7. gateway
 
-- [ ] 7.1 `CampaignClient` port and `GrpcCampaignClient` adapter (actor metadata, timeouts), and `IdentityClient.getUserProfiles`; fakes for both; verify mapper unit tests (proto → client types; members without a profile become "Unknown user" in the composition step).
-- [ ] 7.2 `campaigns` module: the 8 routes of design §8, with Zod validation, Origin checks, `@RequirePermission('game.campaign.create')` on create, composition of profiles, and `/api/invites/:code` as the logged route template; verify gateway e2e tests with faked clients: status and body for each route; `PERMISSION_REQUIRED` → 403, `CAMPAIGN_NOT_FOUND` / `INVITE_NOT_FOUND` / `MEMBER_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `GM_CANNOT_LEAVE` → 422, invalid name → 400 `VALIDATION_FAILED`, "campaigns › Signed-out request is refused" (401 `NOT_AUTHENTICATED`), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
+- [x] 7.1 `CampaignClient` port and `GrpcCampaignClient` adapter (actor metadata, timeouts), and `IdentityClient.getUserProfiles`; fakes for both; verify mapper unit tests (proto → client types; members without a profile become "Unknown user" in the composition step).
+- [x] 7.2 `campaigns` module: the 8 routes of design §8, with Zod validation, Origin checks, `@RequirePermission('game.campaign.create')` on create, composition of profiles, invite codes only in request bodies (`POST /api/invites/preview`, `POST /api/invites/join`), never in API URLs; verify gateway e2e tests with faked clients: status and body for each route; `PERMISSION_REQUIRED` → 403, `CAMPAIGN_NOT_FOUND` / `INVITE_NOT_FOUND` / `MEMBER_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `GM_CANNOT_LEAVE` → 422, invalid name → 400 `VALIDATION_FAILED`, "campaigns › Signed-out request is refused" (401 `NOT_AUTHENTICATED`), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
 
 ## 8. Web
 

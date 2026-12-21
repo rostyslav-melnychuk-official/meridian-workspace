@@ -14,6 +14,13 @@ export interface CompletedSignIn {
   user: MeResponse;
 }
 
+/** What any signed-in user may see about another user: never an email. */
+export interface UserProfile {
+  id: string;
+  displayName: string;
+  avatarUrl?: string;
+}
+
 export interface ValidatedSession {
   user: MeResponse;
   expiresAt: Date;
@@ -45,4 +52,6 @@ export abstract class IdentityClient {
   abstract grantPermission(actor: Actor, userId: string, permission: string): Promise<void>;
   /** Idempotent; the same errors as `grantPermission`. */
   abstract revokePermission(actor: Actor, userId: string, permission: string): Promise<void>;
+  /** Profiles of the given users, once each; unknown ids are left out. Any signed-in caller. */
+  abstract getUserProfiles(actor: Actor, userIds: readonly string[]): Promise<UserProfile[]>;
 }

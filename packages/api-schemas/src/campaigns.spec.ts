@@ -3,7 +3,7 @@ import {
   CampaignDetailSchema,
   CampaignMemberSchema,
   CreateCampaignRequestSchema,
-  InviteParamsSchema,
+  InviteCodeRequestSchema,
 } from './campaigns.js';
 
 const issues = (name: string) =>
@@ -51,9 +51,9 @@ describe('CampaignDetailSchema', () => {
   });
 });
 
-describe('InviteParamsSchema', () => {
+describe('InviteCodeRequestSchema', () => {
   it('accepts base64url codes only', () => {
-    expect(InviteParamsSchema.safeParse({ code: 'AbC-_d123' }).success).toBe(true);
-    expect(InviteParamsSchema.safeParse({ code: '../etc' }).success).toBe(false);
+    expect(InviteCodeRequestSchema.safeParse({ code: 'AbC-_d123' }).success).toBe(true);
+    expect(InviteCodeRequestSchema.safeParse({ code: '../etc' }).success).toBe(false);
   });
 });
