@@ -30,8 +30,8 @@
 
 ## 5. gateway
 
-- [ ] 5.1 `CharacterClient` port and `GrpcCharacterClient` adapter (actor metadata, timeouts) with a fake; verify mapper unit tests (proto → client types, optional assignee, `my_access`).
-- [ ] 5.2 `sheets` module: the 8 routes of design §9, Zod validation, Origin checks, assignee composition through `IdentityClient.getUserProfiles` (skipped when no sheet has an assignee; a missing profile becomes "Unknown user"); verify gateway e2e tests with faked clients: status and body for each route; `SHEET_NOT_FOUND` / `CAMPAIGN_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `ACTIVE_SHEET_EXISTS` / `SHEET_VERSION_CONFLICT` → 409, `NOT_A_PLAYER` / `SHEET_ARCHIVED` → 422, invalid content → 400 `VALIDATION_FAILED` with field paths, "character-sheets › Signed-out request is refused" (401), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
+- [x] 5.1 `CharacterClient` port and `GrpcCharacterClient` adapter (actor metadata, timeouts) with a fake; verify mapper unit tests (proto → client types, optional assignee, `my_access`).
+- [x] 5.2 `sheets` module: the 8 routes of design §9, Zod validation, Origin checks, assignee composition through `IdentityClient.getUserProfiles` (skipped when no sheet has an assignee; a missing profile becomes "Unknown user"); verify gateway e2e tests with faked clients: status and body for each route; `SHEET_NOT_FOUND` / `CAMPAIGN_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `ACTIVE_SHEET_EXISTS` / `SHEET_VERSION_CONFLICT` → 409, `NOT_A_PLAYER` / `SHEET_ARCHIVED` → 422, invalid content → 400 `VALIDATION_FAILED` with field paths, "character-sheets › Signed-out request is refused" (401), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
 
 ## 6. UI kit
 

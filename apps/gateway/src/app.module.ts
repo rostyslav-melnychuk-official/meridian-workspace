@@ -6,6 +6,7 @@ import { GameClientModule } from './infrastructure/game/game-client.module.js';
 import { IdentityClientModule } from './infrastructure/identity/identity-client.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CampaignsModule } from './modules/campaigns/campaigns.module.js';
+import { SheetsModule } from './modules/sheets/sheets.module.js';
 import { PingModule } from './modules/ping/ping.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { OriginGuard } from './presentation/http/auth/origin.guard.js';
@@ -32,6 +33,7 @@ export class AppModule {
         PingModule,
         UsersModule,
         CampaignsModule,
+        SheetsModule,
       ],
       providers: [
         { provide: GatewayConfig, useValue: new GatewayConfig(env) },
