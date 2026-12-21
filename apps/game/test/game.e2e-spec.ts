@@ -125,8 +125,9 @@ describe('game gRPC: CampaignService', () => {
 
     await firstValueFrom(campaigns.removeMember({ campaignId: id, userId: playerId }, asGm()));
     const afterRemoval = await firstValueFrom(campaigns.listMyCampaigns({}, actor(playerId)));
-    // proto-loader decodes an empty repeated field as undefined.
-    expect(afterRemoval.campaigns ?? []).toEqual([]);
+    // proto-loader decodes an empty repeated field as undefined, whatever the generated type says.
+    const remaining = afterRemoval.campaigns as typeof afterRemoval.campaigns | undefined;
+    expect(remaining ?? []).toEqual([]);
   });
 
   it('reports errors with their status and code', async () => {
