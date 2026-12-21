@@ -2,15 +2,15 @@
 
 ## 1. Decisions and contracts
 
-- [ ] 1.1 Write ADR-020 and update ADR-002 (the `campaign` row, `identity`'s `GetUserProfiles`, the overview diagram, the delivery-phases table), ADR-019 ("Later: scoped grants" and examples), open question 12 (resolved), and `CLAUDE.md` (layout, phases), as in design §12; verify by reading the changed sections, and that `grep -n "campaign" docs/architecture-decisions.md` shows no remaining "deferred until after the phase 1 MVP".
-- [ ] 1.2 `@meridian/permissions`: add `campaign.campaign.create` (domain `campaign`, grantable, "Create campaigns, becoming their GM"), in catalogue order after `identity.permission.manage`; verify the catalogue tests ("access-control › Catalogue names are well formed", and the exact-list test updated) and `pnpm turbo run lint typecheck test build --filter @meridian/permissions`.
-- [ ] 1.3 `proto/meridian/campaign/v1/campaign_service.proto` (`CampaignService`, the 8 RPCs and messages of design §7, each documented with who may call it and its error codes), and `GetUserProfiles` in `meridian.identity.v1`; verify `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking` and `pnpm generate`.
+- [ ] 1.1 Write ADR-020 and update ADR-002 (`game` replaces `character`; `activity` consumes `game`'s sheet events; `identity`'s `GetUserProfiles`; the overview diagram; the delivery-phases table), ADR-019 ("Later: scoped grants" and examples), open question 12 (resolved), and `CLAUDE.md` (layout: `apps/game` replaces `apps/character`; phases; architecture rules that name `character`), as in design §12; verify by reading the changed sections, and that `grep -rn "apps/character\|character\.sheet\.v1\|deferred until after the phase 1 MVP" docs CLAUDE.md .claude/skills` finds nothing outside superseded history (the `character.sheet.*` permission names stay until `add-character-sheets`).
+- [ ] 1.2 `@meridian/permissions`: add `game.campaign.create` (domain `game`, grantable, "Create campaigns, becoming their GM"), in catalogue order after `identity.permission.manage`; verify the catalogue tests ("access-control › Catalogue names are well formed", and the exact-list test updated) and `pnpm turbo run lint typecheck test build --filter @meridian/permissions`.
+- [ ] 1.3 `proto/meridian/game/v1/campaign_service.proto` (`CampaignService`, the 8 RPCs and messages of design §7, each documented with who may call it and its error codes), and `GetUserProfiles` in `meridian.identity.v1`; verify `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking` and `pnpm generate`.
 - [ ] 1.4 `packages/api-schemas/src/campaigns.ts`: `CampaignName` (trimmed, 1–80 code points, message IDs), `CreateCampaignRequest`, `RenameCampaignRequest`, `CampaignSummary`, `CampaignListResponse`, `CampaignDetail` (members, optional `inviteCode`), `InviteCodeResponse`, `InvitePreview`, `JoinResponse`, each with `.meta({ id })`; the five new error codes; verify schema unit tests (blank, 81 code points and "  Нові герої  " cases; `inviteCode` optional; no email in members) and typecheck.
 
-## 2. campaign service skeleton
+## 2. game service skeleton
 
-- [ ] 2.1 Create `apps/campaign` by following `identity`'s layout: `main.ts`, `instrumentation.ts`, `grpc-options.ts`, `config/env.ts` (`DATABASE_URL`, gRPC port and the shared telemetry entries from the `service-kit` catalogue), Prisma setup, database module and Postgres readiness check, `/healthz` and `/readyz`, graceful shutdown; package scripts and Turbo config as in `identity`; verify `pnpm turbo run lint typecheck build --filter @meridian/campaign`, that `pnpm env:generate` adds the campaign section, and `pnpm env:check`.
-- [ ] 2.2 Prisma schema `Campaign` / `CampaignMember` (design §6) and the first migration, including the raw-SQL partial unique index for one GM per campaign; verify `prisma migrate dev` applies against a local `campaign` database, and that inserting a second `gm` row for one campaign fails.
+- [ ] 2.1 Create `apps/game` by following `identity`'s layout: `main.ts`, `instrumentation.ts`, `grpc-options.ts`, `config/env.ts` (`DATABASE_URL`, gRPC port and the shared telemetry entries from the `service-kit` catalogue), Prisma setup, database module and Postgres readiness check, `/healthz` and `/readyz`, graceful shutdown; package scripts and Turbo config as in `identity`; verify `pnpm turbo run lint typecheck build --filter @meridian/game`, that `pnpm env:generate` adds the campaign section, and `pnpm env:check`.
+- [ ] 2.2 Prisma schema `Campaign` / `CampaignMember` (design §6) and the first migration, including the raw-SQL partial unique index for one GM per campaign; verify `prisma migrate dev` applies against a local `game` database, and that inserting a second `gm` row for one campaign fails.
 
 ## 3. campaign: domain and use cases
 
@@ -23,7 +23,7 @@
 ## 4. campaign: adapters and gRPC
 
 - [ ] 4.1 `PrismaCampaignRepository` (create in one transaction; `addPlayerIfAbsent` as `ON CONFLICT DO NOTHING`) and `CryptoInviteCodeGenerator` (16 bytes, base64url); verify the contract suites against Postgres in Testcontainers (`pnpm test:int`), including two concurrent joins giving one row, rollback of the campaign when the GM insert fails, and generator output that is 22 URL-safe characters and unique across 10 000 calls.
-- [ ] 4.2 `CampaignsGrpcController` and mapper using `actorFromMetadata`, with invite codes kept out of logs and span attributes; verify mapper unit tests and an in-process e2e test (`test/campaign.e2e-spec.ts` against Testcontainers Postgres): create → get → join through the code → list for both users → remove; a missing `x-user-id` gives `UNAUTHENTICATED`, a non-member gets `NOT_FOUND` + `CAMPAIGN_NOT_FOUND`, and the GM removing themselves gets `FAILED_PRECONDITION` + `GM_CANNOT_LEAVE`.
+- [ ] 4.2 `CampaignsGrpcController` and mapper using `actorFromMetadata`, with invite codes kept out of logs and span attributes; verify mapper unit tests and an in-process e2e test (`test/game.e2e-spec.ts` against Testcontainers Postgres): create → get → join through the code → list for both users → remove; a missing `x-user-id` gives `UNAUTHENTICATED`, a non-member gets `NOT_FOUND` + `CAMPAIGN_NOT_FOUND`, and the GM removing themselves gets `FAILED_PRECONDITION` + `GM_CANNOT_LEAVE`.
 
 ## 5. identity: user profiles
 
@@ -31,13 +31,13 @@
 
 ## 6. Infrastructure and CI
 
-- [ ] 6.1 Compose (dev and e2e profiles): add `campaign` to `MERIDIAN_DATABASES` with `CAMPAIGN_DB_PASSWORD`, add `campaign-migrate` (one-shot) and `campaign` (healthcheck, non-root, OTLP to the collector), and make the gateway depend on `campaign` being healthy; `CAMPAIGN_GRPC_URL` in the `service-kit` env catalogue and the gateway schema; document creating the database by hand on an existing install in `docs/`; verify `pnpm env:generate`, `pnpm env:check`, `pnpm stack --profile e2e up -d --build --wait` comes up healthy, and the campaign service's traces show in Grafana.
-- [ ] 6.2 CI: build and cache the `campaign` image in the e2e job and push it to GHCR on `main` like the other services; verify by reading the workflow diff, then a green PR run.
+- [ ] 6.1 Compose (dev and e2e profiles): replace `character` with `game` in `MERIDIAN_DATABASES` and `CHARACTER_DB_PASSWORD` with `GAME_DB_PASSWORD`, add `game-migrate` (one-shot) and `game` (healthcheck, non-root, OTLP to the collector), and make the gateway depend on `game` being healthy; `GAME_GRPC_URL` in the `service-kit` env catalogue and the gateway schema; document creating the database by hand on an existing install in `docs/`; verify `pnpm env:generate`, `pnpm env:check`, `pnpm stack --profile e2e up -d --build --wait` comes up healthy, and the `game` service's traces show in Grafana.
+- [ ] 6.2 CI: build and cache the `game` image in the e2e job and push it to GHCR on `main` like the other services; verify by reading the workflow diff, then a green PR run.
 
 ## 7. gateway
 
 - [ ] 7.1 `CampaignClient` port and `GrpcCampaignClient` adapter (actor metadata, timeouts), and `IdentityClient.getUserProfiles`; fakes for both; verify mapper unit tests (proto → client types; members without a profile become "Unknown user" in the composition step).
-- [ ] 7.2 `campaigns` module: the 8 routes of design §8, with Zod validation, Origin checks, `@RequirePermission('campaign.campaign.create')` on create, composition of profiles, and `/api/invites/:code` as the logged route template; verify gateway e2e tests with faked clients: status and body for each route; `PERMISSION_REQUIRED` → 403, `CAMPAIGN_NOT_FOUND` / `INVITE_NOT_FOUND` / `MEMBER_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `GM_CANNOT_LEAVE` → 422, invalid name → 400 `VALIDATION_FAILED`, "campaigns › Signed-out request is refused" (401 `NOT_AUTHENTICATED`), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
+- [ ] 7.2 `campaigns` module: the 8 routes of design §8, with Zod validation, Origin checks, `@RequirePermission('game.campaign.create')` on create, composition of profiles, and `/api/invites/:code` as the logged route template; verify gateway e2e tests with faked clients: status and body for each route; `PERMISSION_REQUIRED` → 403, `CAMPAIGN_NOT_FOUND` / `INVITE_NOT_FOUND` / `MEMBER_NOT_FOUND` → 404, `CAMPAIGN_GM_REQUIRED` → 403, `GM_CANNOT_LEAVE` → 422, invalid name → 400 `VALIDATION_FAILED`, "campaigns › Signed-out request is refused" (401 `NOT_AUTHENTICATED`), missing Origin → 403; and that `/api/docs-json` lists the routes and schemas.
 
 ## 8. Web
 
@@ -48,14 +48,14 @@
 
 ## 9. System tests
 
-- [ ] 9.1 `apps/e2e` fixtures: the `gm` fixture is also granted `campaign.campaign.create`; helpers to create a campaign as `gm` and to join with a code through the public API; verify in the `phone` and `desktop` projects.
+- [ ] 9.1 `apps/e2e` fixtures: the `gm` fixture is also granted `game.campaign.create`; helpers to create a campaign as `gm` and to join with a code through the public API; verify in the `phone` and `desktop` projects.
 - [ ] 9.2 `tests/campaigns/`: "GM invites a player from a phone" (`@smoke`; browser, GM and player contexts), "Signed-out user signs in from the invite link" (browser), "Player cannot create a campaign" (api), "Non-member cannot see a campaign" (api), "Admin cannot see other people's campaigns" (api), "GM regenerates the invite link" (api: the old code gives 404), "GM removes a player" (api), "GM cannot leave their campaign" (api), "Joining twice changes nothing" (api), "GM keeps their campaign after losing the permission" (api, `expect.poll` for the permission cache), and "access-control › Admin gets the campaign permission" (api: `admin`'s `/api/me` includes it); verify `pnpm test:system` against the e2e stack.
 
 ## 10. Integration check
 
-- [ ] 10.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`. Then, at http://localhost:8080, as `admin` create a campaign on desktop and as `player1` join it from a 360 px viewport. Find the join's trace (edge → gateway → campaign → Postgres, and gateway → identity for profiles) in Grafana, with no invite code or email in span attributes or logs.
+- [ ] 10.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`. Then, at http://localhost:8080, as `admin` create a campaign on desktop and as `player1` join it from a 360 px viewport. Find the join's trace (edge → gateway → game → Postgres, and gateway → identity for profiles) in Grafana, with no invite code or email in span attributes or logs.
 
 ## Workflow follow-up
 
-- Next: `add-character-sheets`. It covers the sheet model (open question 1), sheets in a campaign with an `active` / `archived` status and one active character per player per campaign, `campaign.membership.v1` events with a backfill into a local membership copy in `character`, and replacing the global `character.sheet.*` permissions with campaign-membership rules.
+- Next: `add-character-sheets`, a `characters` module in `game`. It covers the sheet model (open question 1), sheets in a campaign with an `active` / `archived` status and one active character per player per campaign, and membership read through the `campaigns` facade. It also replaces the global `character.sheet.*` permissions with `game.sheet.*` and campaign-membership rules, with an `identity` migration that renames or drops the stored grants, and moves `activity.history.read` if history becomes per campaign.
 - Archive this change after review and merge.

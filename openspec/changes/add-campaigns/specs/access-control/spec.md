@@ -8,7 +8,7 @@ Every permission SHALL be declared once in the shared catalogue `@meridian/permi
 | Permission | Enforced by | Grantable in the app | Allows |
 |---|---|---|---|
 | `identity.permission.manage` | `identity` | no (only `ADMIN_EMAIL`) | List users and grant or revoke their permissions |
-| `campaign.campaign.create` | `campaign` | yes | Create campaigns, becoming their GM |
+| `game.campaign.create` | `game` | yes | Create campaigns, becoming their GM |
 | `character.sheet.create` | `character` | yes | Create character sheets |
 | `character.sheet.assign` | `character` | yes | Assign sheets to players and unassign them |
 | `character.sheet.update` | `character` | yes | Edit any sheet, assigned or not |
@@ -26,5 +26,5 @@ A change that adds a permission SHALL add it to this table.
 - **THEN** the request is refused with 400 `UNKNOWN_PERMISSION` and nothing is stored
 
 #### Scenario: Admin gets the campaign permission
-- **WHEN** `identity` starts after the deploy that adds `campaign.campaign.create`
-- **THEN** the `ADMIN_EMAIL` user holds `campaign.campaign.create`, and no other user gains it until the admin grants it
+- **WHEN** `identity` starts after the deploy that adds `game.campaign.create`
+- **THEN** the `ADMIN_EMAIL` user holds `game.campaign.create`, and no other user gains it until the admin grants it

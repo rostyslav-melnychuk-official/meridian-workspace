@@ -5,34 +5,36 @@
 See proposal.md for why campaigns come before sheets. What exists today:
 
 - `identity` owns users, sessions and permission grants. `gateway` forwards `x-user-id` and `x-user-permissions`; services build an `Actor` with `actorFromMetadata` (`service-kit`) and enforce rules in their use cases (ADR-019). The gateway maps gRPC status codes to HTTP (`FAILED_PRECONDITION` → 422, `NOT_FOUND` → 404) and passes `meridian-error-code` through as the problem `code`.
-- No Kafka code exists yet (there is no `packages/messaging`). `identity`'s events were deferred to their first consumer, and this change does the same.
-- `character` and `activity` don't exist yet. ADR-002 lists four services; this change adds a fifth.
+- No Kafka code exists yet (there is no `packages/messaging`). This change needs none: membership never leaves `game`.
+- `character` and `activity` don't exist yet. ADR-002 lists four services (`gateway`, `identity`, `character`, `activity`); this change replaces the planned `character` with `game`.
 - The web app has `features/home`, `features/auth` and `features/admin`, plus the route wrappers `<RequireSession>` and `<RequirePermission>`. The UI kit already has `Panel`, `Dialog`, `Input`, `Avatar`, `Badge`, `Button`, `DropdownMenu` and `Toast`.
 
 ## Goals / Non-Goals
 
 **Goals:**
-- A `campaign` service built like `identity` (layers, ports, contract suites, Testcontainers, in-process e2e), so `character` can copy it.
-- Campaign membership as a relationship that `character` can later read, in a shape that suits events: one row per (campaign, user) with a `membership` of `gm` or `player`.
+- A `game` service built like `identity` (layers, ports, contract suites, Testcontainers, in-process e2e), with campaigns as its first module.
+- Campaign membership that the next module (`characters`) reads in the same database, through the `campaigns` module's facade: one row per (campaign, user) with a `membership` of `gm` or `player`.
 
 **Non-Goals:**
-- A local copy of user names inside `campaign`. The gateway composes names for now (decision 5).
+- A local copy of user names inside `game`. The gateway composes names for now (decision 5).
 - Changing what the gateway caches: membership is never cached in the gateway, so a removal applies on the next request.
 
 ## Decisions
 
-### 1. A new `campaign` service owns campaigns and membership
+### 1. One `game` service owns everything played in a campaign
 
-- **Data it owns:** `campaign` and `campaign_member` in the new `campaign` database, with its own role. Nothing else stores campaigns or membership.
-- **Why its own service:** campaigns change for their own reasons (invites, later vault attachment and GM transfer), and two services will read membership (`character` now, `lore` in phase 2). Putting it in `identity` would mix accounts with game structure. Putting it in `character` would make `lore` depend on the sheet service.
-- **Alternative considered:** campaigns inside `character`. That is fewer moving parts, but campaigns would later be hard to split out, and `character` would hold two aggregates with different lifecycles.
+- **Data it owns:** in this change, `campaign` and `campaign_member` in the new `game` database, with its own role. Next come characters and sheet assignments, then later game features. Nothing else stores campaigns, membership or sheets.
+- **Why one service:** nearly every sheet rule ("may this user see or edit this sheet?") depends on campaign membership. In one service, the check and the change share one database and one transaction: a removed player loses access at once, and sheets never depend on another service being up. The game logic is small, and the architecture already has its separate parts (`identity`, `gateway`, `activity`, `edge`).
+- **Inside the service:** one module per aggregate (`campaigns` now, `characters` next), talking only through module facades (`backend-architecture`). A module can still be split into its own service later if it grows.
+- **Kafka:** `game` has no events in this change. It publishes sheet events through the outbox for `activity` when sheets arrive, and takes part in bringing the vault into campaigns in phase 2.
+- **Alternatives considered:** separate `campaign` and `character` services, as this change first proposed. Membership would have to travel to `character` over gRPC on every request, or as a Kafka-fed copy with a backfill and a window where a removed player could still edit. That is cost without benefit at this scale. Campaigns inside `identity` were also considered, but that would mix accounts with game structure.
 
 ### 2. Membership is a relationship, not a scoped grant
 
-`campaign_member.membership` is `gm` or `player`. Rules check it in a domain `CampaignPolicy` (`canSee`, `canManage`), never through a permission. The only permission is `campaign.campaign.create`, checked once, in `CreateCampaignUseCase`.
+`campaign_member.membership` is `gm` or `player`. Rules check it in a domain `CampaignPolicy` (`canSee`, `canManage`), never through a permission. The only permission is `game.campaign.create`, checked once, in `CreateCampaignUseCase`.
 
 - **Why:** this matches ADR-019's "relationships in the owning service". It also means a user's power in a campaign never depends on the gateway's 30-second permission cache.
-- **Alternative considered:** ADR-019's "Later: scoped grants" (`campaign.campaign.manage` scoped to `campaign:<id>`). That would need a new metadata format and grants spread between `identity` and `campaign`, for what is really a fact about the campaign. The ADR is updated to say that relationships cover campaigns, and scoped grants stay a possible later step.
+- **Alternative considered:** ADR-019's "Later: scoped grants" (`campaign.campaign.manage` scoped to `campaign:<id>`). That would need a new metadata format and grants spread between `identity` and `game`, for what is really a fact about the campaign. The ADR is updated to say that relationships cover campaigns, and scoped grants stay a possible later step.
 
 ### 3. Non-members get 404, and the admin is no exception
 
@@ -51,9 +53,9 @@ Every use case except create, list mine and the invite ones loads the campaign a
 
 - **`GetUserProfiles` rules:** any authenticated actor may call it (`x-user-id` is required). It returns only id, display name and avatar URL, never email or permissions. Unknown ids are left out, and the gateway shows a member without a profile as "Unknown user". It accepts at most 200 ids.
 - **Why:** the BFF composing two services is the gateway's job (ADR-002). It needs no Kafka yet, and names are always current.
-- **Alternative considered:** a local copy of names from `identity.user.v1`, as ADR-002 plans for `character`. That is the better end state, but it needs the Kafka infrastructure this phase hasn't built yet. When `campaign` gets a consumer, the gateway composition can go. A third option, a name snapshot taken at join time, goes stale on rename.
+- **Alternative considered:** a local copy of names from `identity.user.v1`, as ADR-002 planned for `character` (now `game`). That is the better end state, but it needs the Kafka infrastructure this phase hasn't built yet. When `game` gets a consumer for `identity.user.v1`, the gateway composition can go. A third option, a name snapshot taken at join time, goes stale on rename.
 
-### 6. Data model (`campaign` database, Prisma, `backend-persistence` conventions)
+### 6. Data model (`game` database, Prisma, `backend-persistence` conventions)
 
 ```
 campaign         id uuid (v7) PK · name text · invite_code text UNIQUE · created_by uuid
@@ -70,13 +72,13 @@ campaign_member  campaign_id uuid FK → campaign ON DELETE CASCADE · user_id u
 - **Remove** deletes one `player` row. The use case refuses `gm` rows before touching the database.
 - **Names:** the domain value `CampaignName` trims the name and counts Unicode code points (1–80). The Zod schema in `api-schemas` applies the same rule, so the web form and the service agree.
 
-### 7. gRPC: new package `meridian.campaign.v1`
+### 7. gRPC: new package `meridian.game.v1`
 
-`proto/meridian/campaign/v1/campaign_service.proto`, `CampaignService`. Every RPC requires `x-user-id` (`NOT_AUTHENTICATED` without it).
+`proto/meridian/game/v1/campaign_service.proto`, `CampaignService`. Every RPC requires `x-user-id` (`NOT_AUTHENTICATED` without it).
 
 | RPC | Who may | Errors (`meridian-error-code`) |
 |---|---|---|
-| `CreateCampaign(name)` → `Campaign` | holder of `campaign.campaign.create` | `PERMISSION_REQUIRED`, `VALIDATION_FAILED` (`INVALID_ARGUMENT`, field `name`) |
+| `CreateCampaign(name)` → `Campaign` | holder of `game.campaign.create` | `PERMISSION_REQUIRED`, `VALIDATION_FAILED` (`INVALID_ARGUMENT`, field `name`) |
 | `ListMyCampaigns()` → `CampaignSummary[]` (by name; with `my_membership`, `member_count`) | anyone | none |
 | `GetCampaign(campaign_id)` → `Campaign` with `members[]` (user id, membership, joined at); `invite_code` set only for the GM | member | `CAMPAIGN_NOT_FOUND` |
 | `RenameCampaign(campaign_id, name)` → `Campaign` | GM | `CAMPAIGN_NOT_FOUND`, `CAMPAIGN_GM_REQUIRED`, `VALIDATION_FAILED` |
@@ -92,7 +94,7 @@ campaign_member  campaign_id uuid FK → campaign ON DELETE CASCADE · user_id u
 | Route | gRPC | Notes |
 |---|---|---|
 | `GET /api/campaigns` | `ListMyCampaigns` | `{ campaigns: CampaignSummary[] }` |
-| `POST /api/campaigns` | `CreateCampaign` | 201; `@RequirePermission('campaign.campaign.create')` as an early refusal only |
+| `POST /api/campaigns` | `CreateCampaign` | 201; `@RequirePermission('game.campaign.create')` as an early refusal only |
 | `GET /api/campaigns/{campaignId}` | `GetCampaign` + `GetUserProfiles` | `members[]` with `displayName`, `avatarUrl?`; `inviteCode?` |
 | `PATCH /api/campaigns/{campaignId}` | `RenameCampaign` | `{ name }` |
 | `POST /api/campaigns/{campaignId}/invite-code` | `RegenerateInviteCode` | `{ inviteCode }` |
@@ -103,14 +105,14 @@ campaign_member  campaign_id uuid FK → campaign ON DELETE CASCADE · user_id u
 - State-changing routes are Origin-checked, as the gateway does for every route.
 - New error codes in `api-schemas`: `CAMPAIGN_NOT_FOUND`, `CAMPAIGN_GM_REQUIRED`, `INVITE_NOT_FOUND`, `MEMBER_NOT_FOUND`, `GM_CANNOT_LEAVE`.
 - The response carries the invite code only; the web app builds the full link from `window.location.origin`.
-- Gateway env: `CAMPAIGN_GRPC_URL` (added to the `service-kit` catalogue), with the same timeouts as the identity client.
+- Gateway env: `GAME_GRPC_URL` (added to the `service-kit` catalogue), with the same timeouts as the identity client.
 
 ### 9. Who enforces what
 
 | Rule | Enforced by |
 |---|---|
-| `campaign.campaign.create` to create | `campaign` (`CreateCampaignUseCase`); the gateway's `@RequirePermission` is only a shortcut |
-| Member to see a campaign; GM to rename, regenerate and remove; player only removes themselves; GM can't leave | `campaign` (`CampaignPolicy`, in the use cases) |
+| `game.campaign.create` to create | `game` (`CreateCampaignUseCase`); the gateway's `@RequirePermission` is only a shortcut |
+| Member to see a campaign; GM to rename, regenerate and remove; player only removes themselves; GM can't leave | `game` (`CampaignPolicy`, in the use cases) |
 | Profiles readable by any signed-in user, without email | `identity` (`GetUserProfilesUseCase`) |
 | Hiding "New campaign" and the GM-only actions | `web`, for display only; it decides nothing |
 
@@ -129,31 +131,32 @@ campaign_member  campaign_id uuid FK → campaign ON DELETE CASCADE · user_id u
 
 ### 11. Skills that apply
 
-- **Backend:** `backend-architecture`, `backend-persistence`, `backend-grpc-endpoint`, `backend-gateway-endpoint`, `backend-infra-adapter` (new service config, `InviteCodeGenerator`, `CAMPAIGN_GRPC_URL`), `backend-testing`. Not `backend-events`.
+- **Backend:** `backend-architecture`, `backend-persistence`, `backend-grpc-endpoint`, `backend-gateway-endpoint`, `backend-infra-adapter` (new service config, `InviteCodeGenerator`, `GAME_GRPC_URL`), `backend-testing`. Not `backend-events`.
 - **Frontend:** `frontend-architecture`, `frontend-data`, `frontend-forms`, `frontend-ui-kit` (layout and tokens only), `frontend-testing`.
 - **System tests:** `e2e-testing`.
 
 ### 12. ADR changes
 
-- **New ADR-020, "Campaigns: own service, membership as a relationship, invite links":** decisions 1 to 5 and the business terms (player, GM and admin are permission sets and relationships, not roles).
-- **ADR-002:** add the `campaign` row (owns campaigns and membership; exposes `CampaignService`; publishes `campaign.membership.v1` later; consumes nothing yet). `identity` exposes `GetUserProfiles`. Update the overview diagram and the delivery-phases table.
-- **ADR-019:** in "Later: scoped grants", note that campaigns use relationships (ADR-020) and scoped grants stay a later option. Add `campaign.campaign.create` to the examples.
+- **New ADR-020, "Game service: campaigns, membership as a relationship, invite links":** decisions 1 to 5 and the business terms (player, GM and admin are permission sets and relationships, not roles).
+- **ADR-002:** replace the `character` row with `game` (owns campaigns, membership and, next, character sheets and assignments; exposes `meridian.game.v1`; publishes sheet events for `activity` later; consumes nothing yet). `activity` will consume `game`'s sheet events instead of `character.sheet.v1`. `identity` exposes `GetUserProfiles`. Update the overview diagram (the `character` box and database become `game`) and the delivery-phases table.
+- **ADR-019:** in "Later: scoped grants", note that campaigns use relationships (ADR-020) and scoped grants stay a later option. Add `game.campaign.create` to the examples.
 - **Open question 12:** resolved by ADR-020 (campaigns come first; vault attachment is still open, for phase 2).
-- **`CLAUDE.md`:** the layout gains `apps/campaign`; the Phases section says character management happens inside campaigns.
+- **`CLAUDE.md`:** the layout gains `apps/game`; the Phases section says character management happens inside campaigns.
 
 ## Risks / Trade-offs
 
 - **[Two gRPC calls for each campaign page]** → Both are single indexed reads, on the same network as the gateway. The gateway calls them one after the other, because profiles need the ids, and the identity call is skipped when there are no ids to look up. This is acceptable at tens of users.
 - **[A leaked invite link lets a stranger join as a player]** → The GM sees every member, can regenerate the link and remove the stranger. Players see only the campaign (sheets come later, behind their own rules). Codes are never logged.
-- **[Membership that `character` can't read yet]** → The next change adds `campaign.membership.v1` events with a backfill. Until then, nothing outside `campaign` needs membership.
+- **[One service grows with every game feature]** → One module per aggregate, joined only through facades, with each module's tests on their own. If a module grows big enough to need its own deploys, it can be split out along that line.
+- **[`activity` and phase 2 will need membership]** → They get it from `game` when they arrive, through events or gRPC. That is decided in their own changes; nothing outside `game` needs membership now.
 - **[A fifth service adds compose, CI and migration wiring]** → This is the learning goal (ADR-000). The wiring copies `identity`'s, and the e2e stack proves it.
 - **[Profiles readable by any signed-in user]** → Only display name and avatar, which other players already see at the table. Email stays private.
 
 ## Migration Plan
 
-1. Deploy order: the new `campaign` database and role (Postgres init on new installs; on the existing NAS, create them once by hand, as documented in `docs/`). Then `campaign-migrate`, `campaign`, then `identity` (new RPC and permission), then `gateway`, then `edge`.
-2. On `identity` startup, admin setup gives the `ADMIN_EMAIL` user `campaign.campaign.create`.
-3. **Rollback:** redeploy the previous `gateway` and `edge` images. The `campaign` service and database can stay; nothing else reads them. The extra grant is harmless to older code, which drops unknown names.
+1. Deploy order: the new `game` database and role (Postgres init on new installs; on the existing NAS, create them once by hand, as documented in `docs/`). Then `game-migrate`, `game`, then `identity` (new RPC and permission), then `gateway`, then `edge`.
+2. On `identity` startup, admin setup gives the `ADMIN_EMAIL` user `game.campaign.create`.
+3. **Rollback:** redeploy the previous `gateway` and `edge` images. The `game` service and database can stay; nothing else reads them. The extra grant is harmless to older code, which drops unknown names.
 
 ## Open Questions
 

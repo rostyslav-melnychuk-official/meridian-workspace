@@ -7,29 +7,29 @@ Lets a GM run a campaign in Meridian: create it, bring players in through an inv
 ## ADDED Requirements
 
 ### Requirement: Create a campaign
-A signed-in user holding `campaign.campaign.create` SHALL be able to create a campaign by giving it a name. The name SHALL be trimmed and SHALL be 1 to 80 characters long; it may be in any language and need not be unique. The creator SHALL become the campaign's GM. A user without the permission SHALL be refused with 403 `PERMISSION_REQUIRED`, and nothing SHALL be stored.
+A signed-in user holding `game.campaign.create` SHALL be able to create a campaign by giving it a name. The name SHALL be trimmed and SHALL be 1 to 80 characters long; it may be in any language and need not be unique. The creator SHALL become the campaign's GM. A user without the permission SHALL be refused with 403 `PERMISSION_REQUIRED`, and nothing SHALL be stored.
 
 #### Scenario: GM creates a campaign
-- **WHEN** a user holding `campaign.campaign.create` creates a campaign named "NEW HEROES - MERIDIAN"
+- **WHEN** a user holding `game.campaign.create` creates a campaign named "NEW HEROES - MERIDIAN"
 - **THEN** the campaign exists with that name, the user is its GM and its only member, and it has an invite link
 
 #### Scenario: Player cannot create a campaign
-- **WHEN** a signed-in user without `campaign.campaign.create` creates a campaign
+- **WHEN** a signed-in user without `game.campaign.create` creates a campaign
 - **THEN** the request is refused with 403 `PERMISSION_REQUIRED` and no campaign is stored
 
 #### Scenario: Campaign name is checked
-- **WHEN** a user holding `campaign.campaign.create` creates a campaign whose name is blank or longer than 80 characters after trimming
+- **WHEN** a user holding `game.campaign.create` creates a campaign whose name is blank or longer than 80 characters after trimming
 - **THEN** the request is refused with 400 `VALIDATION_FAILED` on the `name` field and no campaign is stored
 
 #### Scenario: Ukrainian campaign name is kept as written
-- **WHEN** a user holding `campaign.campaign.create` creates a campaign named "  Нові герої  "
+- **WHEN** a user holding `game.campaign.create` creates a campaign named "  Нові герої  "
 - **THEN** the campaign's name is "Нові герої"
 
 ### Requirement: One GM per campaign
-Every campaign SHALL have exactly one GM, its creator, and any number of players. Being a campaign's GM SHALL be a relationship stored with the campaign, not a permission: it SHALL NOT need `campaign.campaign.create` after the campaign exists, and it SHALL give no powers over other campaigns. A user SHALL be a member of a campaign at most once.
+Every campaign SHALL have exactly one GM, its creator, and any number of players. Being a campaign's GM SHALL be a relationship stored with the campaign, not a permission: it SHALL NOT need `game.campaign.create` after the campaign exists, and it SHALL give no powers over other campaigns. A user SHALL be a member of a campaign at most once.
 
 #### Scenario: GM keeps their campaign after losing the permission
-- **WHEN** the admin revokes `campaign.campaign.create` from a user who is the GM of a campaign
+- **WHEN** the admin revokes `game.campaign.create` from a user who is the GM of a campaign
 - **THEN** the user is still that campaign's GM and can still rename it and remove its players, but can't create another campaign
 
 #### Scenario: GM of one campaign plays in another
@@ -136,10 +136,10 @@ The GM SHALL be able to remove any player from their campaign. A player SHALL be
 - **THEN** they are a player of the campaign again
 
 ### Requirement: Campaign screens
-The web app SHALL have, for signed-in users only: a "Campaigns" screen listing the user's campaigns, with a "New campaign" action shown only to holders of `campaign.campaign.create`; a campaign screen with the members, and for the GM the invite link (copy, regenerate), rename and remove; and a join screen for invite links. A "Campaigns" link SHALL be in the header for signed-in users.
+The web app SHALL have, for signed-in users only: a "Campaigns" screen listing the user's campaigns, with a "New campaign" action shown only to holders of `game.campaign.create`; a campaign screen with the members, and for the GM the invite link (copy, regenerate), rename and remove; and a join screen for invite links. A "Campaigns" link SHALL be in the header for signed-in users.
 
 #### Scenario: Player sees their campaigns
-- **WHEN** a signed-in user without `campaign.campaign.create` opens the Campaigns screen
+- **WHEN** a signed-in user without `game.campaign.create` opens the Campaigns screen
 - **THEN** they see the campaigns they are a member of and no "New campaign" action
 
 #### Scenario: User without campaigns sees how to start
@@ -147,7 +147,7 @@ The web app SHALL have, for signed-in users only: a "Campaigns" screen listing t
 - **THEN** they see that they have no campaigns yet and that a GM's invite link brings them into one
 
 #### Scenario: GM creates a campaign on the Campaigns screen
-- **WHEN** a holder of `campaign.campaign.create` uses "New campaign", enters a name and saves
+- **WHEN** a holder of `game.campaign.create` uses "New campaign", enters a name and saves
 - **THEN** they are taken to the new campaign's screen, where they are the GM and see its invite link
 
 #### Scenario: GM invites a player from a phone
