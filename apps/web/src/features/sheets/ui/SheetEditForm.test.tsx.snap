@@ -140,7 +140,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               aria-valuemin="-6"
               aria-valuenow="3"
               aria-valuetext="+3"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -239,7 +239,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               aria-valuemin="-6"
               aria-valuenow="1"
               aria-valuetext="+1"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -338,7 +338,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               aria-valuemin="-6"
               aria-valuenow="-1"
               aria-valuetext="−1"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -437,7 +437,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               aria-valuemin="-6"
               aria-valuenow="2"
               aria-valuetext="+2"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -1084,7 +1084,7 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
               aria-valuemin="-6"
               aria-valuenow="3"
               aria-valuetext="+3"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -1183,7 +1183,7 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
               aria-valuemin="-6"
               aria-valuenow="1"
               aria-valuetext="+1"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -1282,7 +1282,7 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
               aria-valuemin="-6"
               aria-valuenow="-1"
               aria-valuetext="−1"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -1381,7 +1381,7 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
               aria-valuemin="-6"
               aria-valuenow="2"
               aria-valuetext="+2"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -2008,7 +2008,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               aria-valuemin="-6"
               aria-valuenow="3"
               aria-valuetext="+3"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -2107,7 +2107,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               aria-valuemin="-6"
               aria-valuenow="1"
               aria-valuetext="+1"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -2206,7 +2206,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               aria-valuemin="-6"
               aria-valuenow="-1"
               aria-valuetext="−1"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >
@@ -2305,7 +2305,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               aria-valuemin="-6"
               aria-valuenow="2"
               aria-valuetext="+2"
-              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
+              class="flex min-h-touch min-w-14 items-center justify-center border-3 border-ink bg-photo px-2 text-ink font-display text-3xl leading-none font-black select-none focus-visible:focus-ring aria-invalid:border-hero-red-ink aria-disabled:opacity-60"
               role="spinbutton"
               tabindex="0"
             >

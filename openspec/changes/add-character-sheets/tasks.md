@@ -53,7 +53,7 @@
 
 ## 9. Integration check
 
-- [ ] 9.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check`, `pnpm format:check` and `pnpm test:system`. Then, at http://localhost:8080, as `gm` create a character on desktop and assign it to `player1`, and as `player1` edit it and tap the power reserve from a 360 px viewport. Find the update's trace (edge → gateway → game → Postgres) in Grafana.
+- [x] 9.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check`, `pnpm format:check` and `pnpm test:system`. Then, at http://localhost:8080, as `gm` create a character on desktop and assign it to `player1`, and as `player1` edit it and tap the power reserve from a 360 px viewport. Find the update's trace (edge → gateway → game → Postgres) in Grafana.
 
 ## Workflow follow-up
 
