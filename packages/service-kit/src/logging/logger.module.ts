@@ -8,14 +8,16 @@ import { traceContextMixin } from './trace-context.js';
 const HEALTH_PATHS = new Set(['/healthz', '/readyz']);
 
 /**
- * Headers that carry credentials, or a page URL that may hold one (`Referer` from the `/join/<code>`
- * invite page). Never logged (backend-architecture §7).
+ * Headers that carry credentials, or a URL that may hold one: `Referer` from the `/join/<code>`
+ * invite page, and `Location` of the sign-in redirects (the provider URL with the OAuth `state`,
+ * and the return target, which may be an invite link). Never logged (backend-architecture §7).
  */
 export const REDACTED_LOG_PATHS = [
   'req.headers.authorization',
   'req.headers.cookie',
   'req.headers.referer',
   'res.headers["set-cookie"]',
+  'res.headers.location',
 ];
 
 /** The serialized request as pino-http logs it (`req` key). */

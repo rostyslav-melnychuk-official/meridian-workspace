@@ -25,6 +25,7 @@ describe('request log redaction', () => {
           'user-agent': 'phone',
         },
       },
+      res: { headers: { location: '/join/secret', 'content-type': 'text/html' } },
     });
 
     expect(lines.join('')).not.toContain('secret');

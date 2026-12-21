@@ -53,7 +53,7 @@
 
 ## 10. Integration check
 
-- [ ] 10.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`. Then, at http://localhost:8080, as `admin` create a campaign on desktop and as `player1` join it from a 360 px viewport. Find the join's trace (edge → gateway → game → Postgres, and gateway → identity for profiles) in Grafana, with no invite code or email in span attributes or logs.
+- [x] 10.1 Run `pnpm turbo run lint typecheck test test:e2e build`, `pnpm test:int`, `pnpm buf:lint`, `pnpm buf:breaking`, `pnpm env:check` and `pnpm test:system`. Then, at http://localhost:8080, as `admin` create a campaign on desktop and as `player1` join it from a 360 px viewport. Find the join's trace (edge → gateway → game → Postgres, and gateway → identity for profiles) in Grafana, with no invite code or email in span attributes or logs.
 
 ## Workflow follow-up
 
