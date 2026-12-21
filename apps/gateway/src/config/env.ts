@@ -4,6 +4,7 @@ import { defineServiceEnv, envVar, grpcClientEnv } from '@meridian/service-kit/e
 /** gateway's environment (ADR-014). Loaded first by instrumentation.ts, so it imports only zod. */
 export const gatewayEnv = defineServiceEnv('gateway', {
   ...grpcClientEnv('identity'),
+  ...grpcClientEnv('game'),
   PUBLIC_ORIGIN: envVar(z.url(), {
     description:
       "The app's public origin. State-changing requests must come from it (CSRF, ADR-008).",

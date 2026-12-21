@@ -2,7 +2,7 @@
 # Creates one database and one role per service on the first start of an empty volume (ADR-007).
 # Each role owns its database and can't connect to any other service's database.
 #
-#   MERIDIAN_DATABASES       space-separated service names, e.g. "identity character activity"
+#   MERIDIAN_DATABASES       space-separated service names, e.g. "identity game activity"
 #   <SERVICE>_DB_PASSWORD    password of that service's role, e.g. IDENTITY_DB_PASSWORD
 #   MERIDIAN_DB_CREATEDB     "true" in development only: `prisma migrate dev` needs to create a
 #                            shadow database. Never in production.

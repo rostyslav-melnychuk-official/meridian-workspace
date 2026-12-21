@@ -48,6 +48,7 @@ gRPC clients add `<SERVICE>_GRPC_URL` for each service they call (`grpcClientEnv
 | `OTEL_SDK_DISABLED` | no | `false` |  | Turns OpenTelemetry off, e.g. to run a service without a collector. |
 | `IDENTITY_GRPC_URL` | yes |  |  | host:port of the identity gRPC server. |
 | `GRPC_DEADLINE_MS` | no | `2000` |  | Deadline for each outgoing gRPC call (ADR-004). |
+| `GAME_GRPC_URL` | yes |  |  | host:port of the game gRPC server (campaigns, characters; ADR-020). |
 | `PUBLIC_ORIGIN` | yes |  |  | The app's public origin. State-changing requests must come from it (CSRF, ADR-008). |
 | `SESSION_COOKIE_SECURE` | no | `true` |  | Mark the session cookie Secure (HTTPS only). false only for local http stacks: WebKit drops Secure cookies on http://localhost. |
 

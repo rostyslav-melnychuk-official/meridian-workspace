@@ -170,6 +170,7 @@ describe('gateway REST', () => {
     const env = loadEnv(gatewayEnv, {
       NODE_ENV: 'test',
       IDENTITY_GRPC_URL: '127.0.0.1:1',
+      GAME_GRPC_URL: '127.0.0.1:1',
       PUBLIC_ORIGIN: ORIGIN,
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318',
       LOG_LEVEL: 'fatal',

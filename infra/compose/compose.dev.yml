@@ -36,9 +36,11 @@ services:
       POSTGRES_PASSWORD: postgres
       # One database and role per service (postgres/init-databases.sh). Phase-1 services are all
       # listed now: the script only runs when the volume is empty.
-      MERIDIAN_DATABASES: identity character activity
+      # An existing volume doesn't get a new service's database: see
+      # docs/runbooks/add-a-service-database.md.
+      MERIDIAN_DATABASES: identity game activity
       IDENTITY_DB_PASSWORD: identity
-      CHARACTER_DB_PASSWORD: character
+      GAME_DB_PASSWORD: game
       ACTIVITY_DB_PASSWORD: activity
       MERIDIAN_DB_CREATEDB: 'true'
     volumes:
@@ -144,6 +146,34 @@ services:
     depends_on:
       identity-migrate: { condition: service_completed_successfully }
 
+  game-migrate:
+    <<: *app-profiles
+    image: meridian-game:dev
+    build: &game-build
+      context: ../..
+      dockerfile: infra/docker/node-service.Dockerfile
+      args: { APP: game }
+    # One-shot job before game starts (ADR-007, ADR-013). Never run on service startup.
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: postgresql://game:game@postgres:5432/game
+    networks: [internal]
+    healthcheck: { disable: true }
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # Everything played in a campaign: campaigns and members, then character sheets (ADR-020).
+  game:
+    <<: [*service, *app-profiles]
+    image: meridian-game:dev
+    build: *game-build
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://game:game@postgres:5432/game
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
+    depends_on:
+      game-migrate: { condition: service_completed_successfully }
+
   gateway:
     <<: [*service, *app-profiles]
     image: meridian-gateway:dev
@@ -154,6 +184,7 @@ services:
     environment:
       NODE_ENV: development
       IDENTITY_GRPC_URL: identity:50051
+      GAME_GRPC_URL: game:50051
       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-lgtm:4318
       PUBLIC_ORIGIN: http://localhost:8080
       # Plain HTTP on localhost; production keeps the default (true).
@@ -161,6 +192,7 @@ services:
     networks: [public, internal, observability]
     depends_on:
       identity: { condition: service_healthy }
+      game: { condition: service_healthy }
 
   # Caddy in front of everything, as in production: the web app's build and /api → gateway.
   edge:

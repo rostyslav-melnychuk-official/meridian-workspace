@@ -31,8 +31,8 @@
 
 ## 6. Infrastructure and CI
 
-- [ ] 6.1 Compose (dev and e2e profiles): replace `character` with `game` in `MERIDIAN_DATABASES` and `CHARACTER_DB_PASSWORD` with `GAME_DB_PASSWORD`, add `game-migrate` (one-shot) and `game` (healthcheck, non-root, OTLP to the collector), and make the gateway depend on `game` being healthy; `GAME_GRPC_URL` in the `service-kit` env catalogue and the gateway schema; document creating the database by hand on an existing install in `docs/`; verify `pnpm env:generate`, `pnpm env:check`, `pnpm stack --profile e2e up -d --build --wait` comes up healthy, and the `game` service's traces show in Grafana.
-- [ ] 6.2 CI: build and cache the `game` image in the e2e job and push it to GHCR on `main` like the other services; verify by reading the workflow diff, then a green PR run.
+- [x] 6.1 Compose (dev and e2e profiles): replace `character` with `game` in `MERIDIAN_DATABASES` and `CHARACTER_DB_PASSWORD` with `GAME_DB_PASSWORD`, add `game-migrate` (one-shot) and `game` (healthcheck, non-root, OTLP to the collector), and make the gateway depend on `game` being healthy; `GAME_GRPC_URL` in the `service-kit` env catalogue and the gateway schema; document creating the database by hand on an existing install in `docs/`; verify `pnpm env:generate`, `pnpm env:check`, `pnpm stack --profile e2e up -d --build --wait` comes up healthy, and the `game` service's traces show in Grafana.
+- [x] 6.2 CI: build and cache the `game` image in the e2e job (the workflow pushes no service image to GHCR yet; `game` joins the others when that job is added); verify by reading the workflow diff, then a green PR run.
 
 ## 7. gateway
 
