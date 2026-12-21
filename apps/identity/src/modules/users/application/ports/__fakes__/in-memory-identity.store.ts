@@ -7,6 +7,7 @@ import { PermissionGrantRepository } from '../permission-grant.repository.js';
 import { SessionRepository } from '../session.repository.js';
 import { SignInStore } from '../sign-in.store.js';
 import { UserRepository } from '../user.repository.js';
+import { UserAlreadyRegisteredError } from '../../../domain/errors.js';
 
 /** The data the in-memory adapters share, as identity's database would. */
 export class InMemoryIdentityData {
@@ -161,7 +162,7 @@ export class InMemorySignInStore extends SignInStore {
     const clash = [...this.data.users.values()].find(
       (u) => u.googleSubject === user.googleSubject && u.id !== user.id,
     );
-    if (clash) return Promise.reject(new Error('google_subject already belongs to another user'));
+    if (clash) return Promise.reject(new UserAlreadyRegisteredError());
     if (grants.some((g) => g.userId !== user.id)) {
       return Promise.reject(new Error('sign-in grants must be for the signed-in user'));
     }

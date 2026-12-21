@@ -7,6 +7,7 @@ import { PermissionGrantRepository } from '../../application/ports/permission-gr
 import { SessionRepository } from '../../application/ports/session.repository.js';
 import { SignInStore } from '../../application/ports/sign-in.store.js';
 import { UserRepository } from '../../application/ports/user.repository.js';
+import { UserAlreadyRegisteredError } from '../../domain/errors.js';
 import type { PermissionGrant } from '../../domain/permission-grant.js';
 import type { Session } from '../../domain/session.js';
 import type { SignInAttempt } from '../../domain/sign-in-attempt.js';
@@ -140,6 +141,20 @@ export class PrismaSignInStore extends SignInStore {
     grants: readonly PermissionGrant[] = [],
   ): Promise<void> {
     const userRow = M.userToRow(user);
+    try {
+      await this.writeSignIn(userRow, session, now, grants);
+    } catch (err) {
+      if (isGoogleSubjectClash(err)) throw new UserAlreadyRegisteredError();
+      throw err;
+    }
+  }
+
+  private async writeSignIn(
+    userRow: ReturnType<typeof M.userToRow>,
+    session: Session,
+    now: Date,
+    grants: readonly PermissionGrant[],
+  ): Promise<void> {
     await this.txHost.withTransaction(async () => {
       const tx = this.txHost.tx;
       await tx.user.upsert({ where: { id: userRow.id }, create: userRow, update: userRow });
@@ -153,4 +168,14 @@ export class PrismaSignInStore extends SignInStore {
       }
     });
   }
+}
+
+/** A unique violation (P2002) on `user.google_subject`: the account was registered meanwhile. */
+function isGoogleSubjectClash(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null || !('code' in err) || err.code !== 'P2002') {
+    return false;
+  }
+  const meta = 'meta' in err ? JSON.stringify(err.meta) : '';
+  const message = err instanceof Error ? err.message : '';
+  return /google_?subject/i.test(meta + message);
 }

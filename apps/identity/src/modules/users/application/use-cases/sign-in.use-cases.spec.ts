@@ -1,3 +1,4 @@
+import { ALL_PERMISSIONS } from '@meridian/permissions';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { GoogleProfile } from '../../domain/google-profile.js';
 import { champion, useCaseKit } from './__testing__/use-case-kit.js';
@@ -73,6 +74,30 @@ describe('sign-in use cases', () => {
       expect(again.user.id).toBe(first.user.id);
       expect(again.user.displayName).toBe('Чемпіон Сили');
       expect(t.data.users.size).toBe(1);
+    });
+
+    it('two first sign-ins of one account at once end as one user with two sessions', async () => {
+      const kit = useCaseKit({ adminEmail: champion.email });
+      kit.provider.profiles.set('code-a', champion);
+      kit.provider.profiles.set('code-b', champion);
+      const [a, b] = await Promise.all([
+        kit.start.execute({ returnTo: '/' }),
+        kit.start.execute({ returnTo: '/' }),
+      ]);
+
+      // Both look the account up before either saves it; the second save finds it taken.
+      const [first, second] = await Promise.all([
+        kit.complete.execute({ state: a.state, code: 'code-a' }),
+        kit.complete.execute({ state: b.state, code: 'code-b' }),
+      ]);
+
+      expect(kit.data.users.size).toBe(1);
+      expect(second.user.id).toBe(first.user.id);
+      expect(kit.data.sessions.size).toBe(2);
+      expect([...kit.data.sessions.values()].every((s) => s.userId === first.user.id)).toBe(true);
+      // The admin gets every permission either way.
+      expect(first.permissions).toEqual([...ALL_PERMISSIONS]);
+      expect(second.permissions).toEqual([...ALL_PERMISSIONS]);
     });
 
     it('passes the stored PKCE verifier to the code exchange', async () => {

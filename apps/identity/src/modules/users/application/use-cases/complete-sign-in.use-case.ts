@@ -2,8 +2,17 @@ import type { Permission } from '@meridian/permissions';
 import { Clock, IdGenerator } from '@meridian/service-kit';
 import { Injectable, Logger } from '@nestjs/common';
 import { AdminEmail } from '../../domain/admin-email.js';
-import { EmailNotVerifiedError, SignInExpiredError } from '../../domain/errors.js';
-import { missingAdminGrants, permissionsOf } from '../../domain/permission-grant.js';
+import {
+  EmailNotVerifiedError,
+  SignInExpiredError,
+  UserAlreadyRegisteredError,
+} from '../../domain/errors.js';
+import type { GoogleProfile } from '../../domain/google-profile.js';
+import {
+  missingAdminGrants,
+  permissionsOf,
+  type PermissionGrant,
+} from '../../domain/permission-grant.js';
 import { Session } from '../../domain/session.js';
 import { isAttemptExpired } from '../../domain/sign-in-attempt.js';
 import { User } from '../../domain/user.js';
@@ -64,19 +73,22 @@ export class CompleteSignInUseCase {
 
     const now = this.clock.now();
     const existing = await this.users.findByGoogleSubject(profile.subject);
-    const user = existing
-      ? existing.signedIn(profile, now)
-      : User.register(this.ids.next(), profile, now);
-    const sessionToken = this.tokens.newToken();
-    const session = Session.start(this.ids.next(), user.id, this.tokens.hash(sessionToken), now);
-    const held = existing ? await this.grants.listForUser(user.id) : [];
-    const adminGrants = this.adminEmail.matches(user.email)
-      ? missingAdminGrants(user.id, permissionsOf(held), now)
-      : [];
-    await this.signIns.completeSignIn(user, session, now, adminGrants);
+    let signedIn: SignedIn;
+    try {
+      signedIn = await this.store(profile, now, existing);
+    } catch (err) {
+      // Two first sign-ins of one Google account at once (two tabs, a double click): the other one
+      // registered the user first, so this one signs in as that user. Once is enough: the user
+      // exists now.
+      if (existing || !(err instanceof UserAlreadyRegisteredError)) throw err;
+      const registered = await this.users.findByGoogleSubject(profile.subject);
+      if (!registered) throw err;
+      signedIn = await this.store(profile, now, registered);
+    }
+    const { user, session, sessionToken, held, adminGrants } = signedIn;
 
     this.logger.log(
-      { userId: user.id, newUser: !existing, adminGrantsAdded: adminGrants.length },
+      { userId: user.id, newUser: !signedIn.existed, adminGrantsAdded: adminGrants.length },
       'signed in',
     );
     return {
@@ -87,4 +99,28 @@ export class CompleteSignInUseCase {
       permissions: permissionsOf([...held, ...adminGrants]),
     };
   }
+
+  /** Saves the user (new or refreshed), a new session and any missing admin grants. */
+  private async store(profile: GoogleProfile, now: Date, existing: User | null): Promise<SignedIn> {
+    const user = existing
+      ? existing.signedIn(profile, now)
+      : User.register(this.ids.next(), profile, now);
+    const sessionToken = this.tokens.newToken();
+    const session = Session.start(this.ids.next(), user.id, this.tokens.hash(sessionToken), now);
+    const held = existing ? await this.grants.listForUser(user.id) : [];
+    const adminGrants = this.adminEmail.matches(user.email)
+      ? missingAdminGrants(user.id, permissionsOf(held), now)
+      : [];
+    await this.signIns.completeSignIn(user, session, now, adminGrants);
+    return { user, session, sessionToken, held, adminGrants, existed: existing !== null };
+  }
+}
+
+interface SignedIn {
+  user: User;
+  session: Session;
+  sessionToken: string;
+  held: PermissionGrant[];
+  adminGrants: PermissionGrant[];
+  existed: boolean;
 }

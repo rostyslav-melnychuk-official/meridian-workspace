@@ -52,3 +52,13 @@ export class UserNotFoundError extends DomainError {
     super('not_found', 'USER_NOT_FOUND', 'There is no such user.');
   }
 }
+
+/**
+ * The Google account already belongs to a user: another sign-in of the same account (a second tab,
+ * a double click) registered it first. Sign-in retries as that user.
+ */
+export class UserAlreadyRegisteredError extends DomainError {
+  constructor() {
+    super('conflict', 'USER_ALREADY_REGISTERED', 'This Google account is already registered.');
+  }
+}

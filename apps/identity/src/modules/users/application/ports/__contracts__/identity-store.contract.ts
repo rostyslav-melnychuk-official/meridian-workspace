@@ -7,6 +7,7 @@ import type { PermissionGrantRepository } from '../permission-grant.repository.j
 import type { SessionRepository } from '../session.repository.js';
 import type { SignInStore } from '../sign-in.store.js';
 import type { UserRepository } from '../user.repository.js';
+import { UserAlreadyRegisteredError } from '../../../domain/errors.js';
 
 export interface IdentityStorePorts {
   users: UserRepository;
@@ -79,7 +80,7 @@ export function identityStoreContract(make: () => Promise<IdentityStorePorts>): 
           Session.start(id(4), id(3), 'hash-b', now),
           now,
         ),
-      ).rejects.toThrow();
+      ).rejects.toBeInstanceOf(UserAlreadyRegisteredError);
 
       await expect(users.findById(id(3))).resolves.toBeNull();
       await expect(sessions.findByTokenHash('hash-b')).resolves.toBeNull();

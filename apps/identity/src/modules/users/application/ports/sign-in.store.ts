@@ -16,7 +16,8 @@ export abstract class SignInStore {
   /**
    * Saves the signed-in user (created or refreshed), their new session and `grants` (admin setup;
    * pairs that exist are kept as they were), and forgets the user's expired sessions, all or
-   * nothing.
+   * nothing. Fails with `UserAlreadyRegisteredError`, saving nothing, when `user` is new but its
+   * Google subject already belongs to another user.
    */
   abstract completeSignIn(
     user: User,
