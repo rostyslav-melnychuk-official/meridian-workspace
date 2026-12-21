@@ -26,18 +26,16 @@ describe('permission catalogue', () => {
     expect(ALL_PERMISSIONS).toEqual([
       'identity.permission.manage',
       'game.campaign.create',
-      'character.sheet.create',
-      'character.sheet.assign',
-      'character.sheet.update',
-      'character.sheet.delete',
       'activity.history.read',
     ]);
     expect(ALL_PERMISSIONS.filter((p) => !isGrantable(p))).toEqual(['identity.permission.manage']);
   });
 
   it('recognises only catalogue names', () => {
-    expect(isPermission('character.sheet.create')).toBe(true);
-    expect(isPermission('character.sheet.fly')).toBe(false);
+    expect(isPermission('game.campaign.create')).toBe(true);
+    expect(isPermission('game.campaign.fly')).toBe(false);
+    // Retired with add-character-sheets: sheet rules are campaign relationships.
+    expect(isPermission('character.sheet.create')).toBe(false);
     expect(isPermission('toString')).toBe(false);
     expect(isPermission('')).toBe(false);
   });
@@ -46,9 +44,9 @@ describe('permission catalogue', () => {
     const kept: Permission[] = knownPermissions([
       'activity.history.read',
       'nope.nope.nope',
-      'character.sheet.create',
+      'game.campaign.create',
       'activity.history.read',
     ]);
-    expect(kept).toEqual(['character.sheet.create', 'activity.history.read']);
+    expect(kept).toEqual(['game.campaign.create', 'activity.history.read']);
   });
 });

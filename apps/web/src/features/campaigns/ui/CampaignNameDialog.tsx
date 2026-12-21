@@ -45,7 +45,7 @@ export function CampaignNameDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        closeLabel={intl.formatMessage({ id: 'campaigns.dialog.close' })}
+        closeLabel={intl.formatMessage({ id: 'common.close' })}
         {...(descriptionId ? {} : { 'aria-describedby': undefined })}
       >
         <DialogHeader>
@@ -73,7 +73,7 @@ export function CampaignNameDialog({
           </Button>
           <DialogClose asChild>
             <Button variant="paper">
-              <FormattedMessage id="campaigns.dialog.cancel" />
+              <FormattedMessage id="common.cancel" />
             </Button>
           </DialogClose>
         </DialogFooter>

@@ -16,7 +16,8 @@ proto/
   buf.yaml  buf.gen.yaml
   meridian/
     identity/v1/identity_service.proto
-    character/v1/character_service.proto
+    game/v1/campaign_service.proto
+    game/v1/character_service.proto
     activity/v1/activity_service.proto
     events/v1/*.proto            # Kafka payloads (backend-events)
 ```
@@ -42,7 +43,7 @@ Rules (enforced by `buf lint` + `buf breaking --against main` in CI):
 - Use `google.protobuf.Timestamp` for times; ids are strings (UUIDs).
 - Comment every RPC: what it does and which errors (`NOT_FOUND`, `PERMISSION_DENIED`…) it returns.
 
-Run `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`, `pnpm buf:generate` from the repo root. The generated code in `packages/contracts` is not committed; Turbo regenerates it before builds. Import it by path under `meridian/`, e.g. `@meridian/contracts/character/v1/character_service`.
+Run `pnpm buf:lint`, `pnpm buf:format`, `pnpm buf:breaking`, `pnpm buf:generate` from the repo root. The generated code in `packages/contracts` is not committed; Turbo regenerates it before builds. Import it by path under `meridian/`, e.g. `@meridian/contracts/game/v1/character_service`.
 
 Nest loads `.proto` files at runtime. `@meridian/contracts` ships them: point servers and clients at `protoFile('meridian/<svc>/v1/<svc>_service.proto')` with `loader: { includeDirs: [protoRoot] }` (both from `@meridian/contracts`). A server keeps these options in `src/grpc-options.ts`, so `main.ts` and its entry-point test use the same ones, and connects with `app.connectMicroservice(options, { inheritAppConfig: true })` so the global error filter applies.
 
@@ -51,10 +52,10 @@ Nest loads `.proto` files at runtime. `@meridian/contracts` ships them: point se
 ts-proto with `nestJs=true` generates a `CharacterServiceController` interface and a `CharacterServiceControllerMethods()` decorator.
 
 ```ts
-// modules/sheets/presentation/grpc/character.grpc-controller.ts
+// modules/characters/presentation/grpc/characters.grpc-controller.ts
 @Controller()
 @CharacterServiceControllerMethods()
-export class CharacterGrpcController implements CharacterServiceController {
+export class CharactersGrpcController implements CharacterServiceController {
   constructor(private readonly updateStats: UpdateSheetStatsUseCase) {}
 
   async updateSheetStats(req: UpdateSheetStatsRequest, metadata: Metadata): Promise<UpdateSheetStatsResponse> {

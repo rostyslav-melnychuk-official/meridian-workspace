@@ -13,25 +13,25 @@ Every permission SHALL be declared once in the shared catalogue `@meridian/permi
 |---|---|---|---|
 | `identity.permission.manage` | `identity` | no (only `ADMIN_EMAIL`) | List users and grant or revoke their permissions |
 | `game.campaign.create` | `game` | yes | Create campaigns, becoming their GM |
-| `character.sheet.create` | `character` | yes | Create character sheets |
-| `character.sheet.assign` | `character` | yes | Assign sheets to players and unassign them |
-| `character.sheet.update` | `character` | yes | Edit any sheet, assigned or not |
-| `character.sheet.delete` | `character` | yes | Delete sheets |
 | `activity.history.read` | `activity` | yes | Read the change history of any sheet |
 
-A change that adds a permission SHALL add it to this table.
+A change that adds a permission SHALL add it to this table. A change that removes a permission SHALL remove its stored grants in the same deploy. Character sheets need no permission: who sees and edits a sheet follows from campaign membership and assignment (character-sheets spec).
 
 #### Scenario: Catalogue names are well formed
 - **WHEN** the catalogue is loaded
 - **THEN** every name matches `<domain>.<resource>.<action>`, every name is unique, and every entry has a description, an enforcing domain and a grantable flag
 
 #### Scenario: Unknown permission cannot be granted
-- **WHEN** a user holding `identity.permission.manage` grants `character.sheet.fly`, which is not in the catalogue
+- **WHEN** a user holding `identity.permission.manage` grants `game.campaign.fly`, which is not in the catalogue
 - **THEN** the request is refused with 400 `UNKNOWN_PERMISSION` and nothing is stored
 
 #### Scenario: Admin gets the campaign permission
 - **WHEN** `identity` starts after the deploy that adds `game.campaign.create`
 - **THEN** the `ADMIN_EMAIL` user holds `game.campaign.create`, and no other user gains it until the admin grants it
+
+#### Scenario: Retired sheet permissions are removed
+- **WHEN** the deploy that removes `character.sheet.create`, `character.sheet.assign`, `character.sheet.update` and `character.sheet.delete` runs, and users held them
+- **THEN** no user holds any of them, no stored grant of them remains, the Users screen and the Account page don't show them, and every other grant is unchanged
 
 ### Requirement: No permissions by default
 A user SHALL hold exactly the permissions stored for them in `identity`, and no others. Signing in for the first time SHALL grant nothing, except to the admin (see "The admin gets every permission").
@@ -67,11 +67,11 @@ Both SHALL add only the permissions the admin lacks. When `identity` starts, `id
 A user holding `identity.permission.manage` SHALL be able to list users, and grant or revoke any grantable catalogue permission for any user, including themselves. Granting a permission the user already has, or revoking one they don't have, SHALL succeed without change. Each grant SHALL record who granted it and when. Grants SHALL be direct, from a permission to a user. A permission that is not grantable SHALL be refused for both grant and revoke with 400 `PERMISSION_NOT_GRANTABLE`. `identity` SHALL check `identity.permission.manage` against its own stored grants, not against what the caller claims.
 
 #### Scenario: Admin grants a permission
-- **WHEN** the admin grants `character.sheet.create` to a user
-- **THEN** the user's entry in the users list shows `character.sheet.create`, and the grant records the admin and the time
+- **WHEN** the admin grants `game.campaign.create` to a user
+- **THEN** the user's entry in the users list shows `game.campaign.create`, and the grant records the admin and the time
 
 #### Scenario: Admin revokes a permission
-- **WHEN** the admin revokes `character.sheet.create` from a user who holds it
+- **WHEN** the admin revokes `game.campaign.create` from a user who holds it
 - **THEN** the user's entry no longer shows it
 
 #### Scenario: Granting twice changes nothing
@@ -98,8 +98,8 @@ A user holding `identity.permission.manage` SHALL be able to list users, and gra
 A grant or a revoke SHALL apply to the user's requests within about 30 s, without the user signing in again.
 
 #### Scenario: Granted permission arrives without signing in again
-- **WHEN** the admin grants `character.sheet.create` to a signed-in user
-- **THEN** within 30 s that user's `GET /api/me` includes `character.sheet.create`, in the same session
+- **WHEN** the admin grants `game.campaign.create` to a signed-in user
+- **THEN** within 30 s that user's `GET /api/me` includes `game.campaign.create`, in the same session
 
 #### Scenario: Revoked permission stops working without signing in again
 - **WHEN** the admin revokes a permission from a signed-in user
@@ -109,8 +109,8 @@ A grant or a revoke SHALL apply to the user's requests within about 30 s, withou
 `GET /api/me` SHALL return, in addition to the profile, the user's `permissions` (names) and nothing else about access: no admin flag or role. The Account page SHALL show the user's permissions by their descriptions. The web app SHALL use them only to hide actions and gate screens; it SHALL decide nothing.
 
 #### Scenario: User sees their permissions on the Account page
-- **WHEN** a user holding `character.sheet.create` opens `/account`
-- **THEN** the page lists "Create character sheets" among what they can do
+- **WHEN** a user holding `game.campaign.create` opens `/account`
+- **THEN** the page lists "Create campaigns, becoming their GM" among what they can do
 
 #### Scenario: User without permissions sees none
 - **WHEN** a user without permissions opens `/account`
@@ -120,12 +120,12 @@ A grant or a revoke SHALL apply to the user's requests within about 30 s, withou
 Every permission check SHALL be made by the service named by the permission's domain, in its use case, against the caller's permissions. A check SHALL name exactly one permission and SHALL never check a role or an email. A missing permission SHALL be refused with 403 `PERMISSION_REQUIRED`, naming the permission in the problem's `detail`. The gateway MAY refuse earlier with the same answer, but only as a shortcut in addition to the service's check.
 
 #### Scenario: Request without the permission is refused
-- **WHEN** a signed-in user without `character.sheet.create` calls an operation that requires it
-- **THEN** the response is 403 `PERMISSION_REQUIRED` and its `detail` names `character.sheet.create`
+- **WHEN** a signed-in user without `game.campaign.create` calls an operation that requires it
+- **THEN** the response is 403 `PERMISSION_REQUIRED` and its `detail` names `game.campaign.create`
 
 #### Scenario: Caller's permissions reach the service
-- **WHEN** a signed-in user holding `character.sheet.create` calls a service through the gateway
-- **THEN** the service sees an actor with the user's id that can `character.sheet.create` and cannot `character.sheet.delete`
+- **WHEN** a signed-in user holding `game.campaign.create` calls a service through the gateway
+- **THEN** the service sees an actor with the user's id that can `game.campaign.create` and cannot `activity.history.read`
 
 ### Requirement: Users screen
 The web app SHALL have a Users screen at `/admin/users` for users holding `identity.permission.manage`: a table with one row per user (avatar, display name, email, the permissions they hold) and, in each row, a permissions menu with a checkable item per grantable catalogue permission that grants or revokes it. A user holding `identity.permission.manage` SHALL be marked "Admin". The account menu SHALL link to the screen only for users holding `identity.permission.manage`. Anyone else signed in who opens it SHALL see a "not allowed" screen; a signed-out visitor SHALL be sent to sign in. The screen is built for desktop; on a narrow screen the table scrolls sideways, with no separate phone layout.

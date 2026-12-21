@@ -6,5 +6,6 @@ export {
   type LiveStatus,
   type LiveStreamHandlers,
 } from './live';
+export { campaignScope } from './query-scopes';
 export { apiRoutes } from './routes';
 export { getSession } from './session.api';

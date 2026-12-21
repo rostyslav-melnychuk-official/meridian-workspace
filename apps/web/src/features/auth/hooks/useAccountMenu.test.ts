@@ -108,7 +108,7 @@ describe('useAccountMenu', () => {
   });
 
   it('links to the Users screen only for a holder of identity.permission.manage', async () => {
-    stubFetch(json(200, aMeResponse({ permissions: ['character.sheet.create'] })));
+    stubFetch(json(200, aMeResponse({ permissions: ['game.campaign.create'] })));
     const player = renderAt('/');
     await waitFor(() => {
       expect(player.result.current.user).not.toBeNull();

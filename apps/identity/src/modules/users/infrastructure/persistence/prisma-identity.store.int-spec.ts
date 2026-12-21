@@ -75,15 +75,15 @@ describe('user_permission in Postgres', () => {
     await signIn(2);
     const grants = moduleRef.get(PrismaPermissionGrantRepository);
     await grants.add([
-      { userId: id(1), permission: 'character.sheet.create', grantedBy: id(2), grantedAt: now },
-      { userId: id(2), permission: 'character.sheet.create', grantedBy: null, grantedAt: now },
+      { userId: id(1), permission: 'game.campaign.create', grantedBy: id(2), grantedAt: now },
+      { userId: id(2), permission: 'game.campaign.create', grantedBy: null, grantedAt: now },
     ]);
 
     await moduleRef.get(PrismaService).user.delete({ where: { id: id(2) } });
 
     await expect(grants.listForUser(id(2))).resolves.toEqual([]);
     expect(await grants.listForUser(id(1))).toEqual([
-      { userId: id(1), permission: 'character.sheet.create', grantedBy: null, grantedAt: now },
+      { userId: id(1), permission: 'game.campaign.create', grantedBy: null, grantedAt: now },
     ]);
   });
 

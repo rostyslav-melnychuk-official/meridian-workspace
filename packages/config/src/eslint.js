@@ -110,7 +110,7 @@ export function webApp() {
   };
   return defineConfig(
     {
-      files: ['src/features/*/ui/**/*.{ts,tsx}'],
+      files: ['src/features/*/ui/**/*.{ts,tsx}', 'src/shared/ui/**/*.{ts,tsx}'],
       ignores: ['**/*.test.{ts,tsx}'],
       rules: {
         'no-restricted-imports': [

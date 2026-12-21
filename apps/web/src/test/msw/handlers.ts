@@ -2,6 +2,7 @@ import type { CampaignDetail, UserSummary } from '@meridian/api-schemas';
 import { ALL_PERMISSIONS, isGrantable, isPermission } from '@meridian/permissions';
 import { delay, http, HttpResponse } from 'msw';
 import { aCampaignDetail, aMeResponse, aPingResponse, aUserSummary } from '../fixtures';
+import { sheetHandlers } from './sheet-handlers';
 
 /**
  * `pnpm dev:mock` starts signed in. Sign-out is remembered in this cookie, and the dev server's
@@ -26,7 +27,7 @@ const me = aMeResponse({ permissions: [...ALL_PERMISSIONS] });
 /** The users `dev:mock` lists; grants and revokes change them until the page reloads. */
 const users: UserSummary[] = [
   aUserSummary({ ...me, lastSignedInAt: '2026-12-21T09:00:00.000Z' }),
-  aUserSummary({ permissions: ['character.sheet.create', 'character.sheet.update'] }),
+  aUserSummary({ permissions: ['game.campaign.create', 'activity.history.read'] }),
   aUserSummary({
     id: '7a3e9c10-2d4b-4f6a-9b8c-1e2f3a4b5c6d',
     displayName: 'Rookie',
@@ -35,8 +36,9 @@ const users: UserSummary[] = [
 ];
 
 /**
- * `dev:mock` campaigns: one you run (GM, with an invite link) and one you play in. Create, rename,
- * regenerate, remove and join change them until the page reloads.
+ * `dev:mock` campaigns: one you run (GM, with an invite link) and one you play in, each with
+ * sheets (`sheet-handlers.ts`). Create, rename, regenerate, remove and join change them until the
+ * page reloads.
  */
 const campaigns: CampaignDetail[] = [
   aCampaignDetail({
@@ -203,6 +205,7 @@ export const handlers = [
     }),
   ),
   ...campaignHandlers,
+  ...sheetHandlers(me, campaigns),
   http.post('/api/auth/logout', async () => {
     await delay(200);
     document.cookie = `${MOCK_SIGNED_OUT_COOKIE}=1; Path=/; SameSite=Lax`;

@@ -1,0 +1,1469 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`SheetScreen > character-sheets › Archived sheet is shown read-only 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02"
+    >
+      Back to the campaign
+    </a>
+    <header>
+      <div
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <div
+          class="flex flex-wrap items-start justify-between gap-3"
+        >
+          <h1
+            class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl -rotate-1 max-w-full wrap-anywhere"
+            data-slot="banner"
+            lang="uk"
+          >
+            <span
+              aria-hidden="true"
+              class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+            />
+            Чемпіон
+          </h1>
+        </div>
+        <dl
+          class="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-4"
+        >
+          <dt
+            class="font-display font-extrabold uppercase italic"
+          >
+            Real name
+          </dt>
+          <dd
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Рен Оказакі
+          </dd>
+        </dl>
+        <p
+          class="text-sm"
+        >
+          Played by 
+          <span
+            class="font-medium"
+            lang="uk"
+          >
+            Чемпіон Сили
+          </span>
+        </p>
+        <div
+          class="flex flex-wrap items-center gap-3"
+        >
+          <span
+            class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-ink text-white rotate-2"
+            data-slot="badge"
+          >
+            Archived
+          </span>
+          <p
+            class="text-sm"
+          >
+            This hero is archived, so the sheet is read-only. The GM can restore it.
+          </p>
+        </div>
+      </div>
+    </header>
+    <section
+      aria-labelledby="_r_11_"
+      class="flex flex-col gap-3"
+    >
+      <h2
+        id="_r_11_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-hero-red text-on-hero-red -rotate-1"
+          data-slot="label-tag"
+        >
+          Stats
+        </span>
+      </h2>
+      <div
+        class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        <figure
+          aria-labelledby="_r_13_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_13_"
+          >
+            Brawler
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-red"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="5"
+            >
+              <path
+                d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                fill="currentColor"
+                fill-opacity="0.9"
+              />
+              <path
+                d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                stroke="var(--color-paper)"
+                stroke-width="3"
+              />
+              <path
+                d="M34 58 C26 58 24 50 30 46 L44 50"
+              />
+              <path
+                d="M48 80 L48 92 M64 80 L64 92"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="3"
+          >
+            +3
+          </data>
+        </figure>
+        <figure
+          aria-labelledby="_r_14_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_14_"
+          >
+            Stuntman
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-blue"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="6"
+            >
+              <circle
+                cx="66"
+                cy="20"
+                fill="currentColor"
+                r="8"
+              />
+              <path
+                d="M60 32 L46 52 L26 56"
+              />
+              <path
+                d="M58 34 L74 46 L88 40"
+              />
+              <path
+                d="M46 52 L58 66 L52 86"
+              />
+              <path
+                d="M46 52 L30 70 L14 70"
+              />
+              <path
+                d="M10 30 L22 34 M8 44 L20 46"
+                stroke-width="3"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="1"
+          >
+            +1
+          </data>
+        </figure>
+        <figure
+          aria-labelledby="_r_15_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_15_"
+          >
+            Tactician
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-yellow"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="5"
+            >
+              <path
+                d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+              />
+              <path
+                d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                stroke-width="4"
+              />
+              <path
+                d="M40 54 C46 58 52 60 58 62"
+                stroke-dasharray="3 5"
+                stroke-width="3"
+              />
+              <path
+                d="M58 62 L56 56 M58 62 L52 63"
+                stroke-width="3"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="-1"
+          >
+            −1
+          </data>
+        </figure>
+        <figure
+          aria-labelledby="_r_16_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_16_"
+          >
+            Symbol
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-red"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="5"
+            >
+              <path
+                d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                fill="currentColor"
+                fill-opacity="0.9"
+              />
+              <path
+                d="M30 60 L36 80 L46 80 L42 62"
+              />
+              <path
+                d="M76 40 C82 46 82 58 76 64"
+              />
+              <path
+                d="M84 32 C94 44 94 60 84 72"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="2"
+          >
+            +2
+          </data>
+        </figure>
+      </div>
+    </section>
+    <section
+      aria-labelledby="_r_12_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+      data-slot="panel"
+    >
+      <h2
+        id="_r_12_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          Power reserve
+        </span>
+      </h2>
+      <div
+        class="min-w-0"
+        data-slot="power-reserve-track"
+      >
+        <ol
+          aria-label="Power reserve"
+          class="flex flex-col gap-2"
+        >
+          <li
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-blue size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-blue"
+              />
+              0
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Fresh and ready
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </li>
+          <li
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-red size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-red"
+              />
+              1
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                I’m just getting started!
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                A real hero doesn’t fall after the first hit.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </li>
+          <li
+            aria-current="step"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-ink bg-paper shadow-pop"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-blue size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-blue"
+              />
+              2
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Okay, now it’s serious.
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                If I have to, I’ll show what I can do.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo motion-safe:animate-stamp"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-check size-6"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="4"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 6 9 17l-5-5"
+                />
+              </svg>
+            </span>
+          </li>
+          <li
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-yellow size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-yellow"
+              />
+              3
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Even if it breaks me!
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                The cost doesn’t matter while people are safe.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </li>
+          <li
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-red size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-red"
+              />
+              4
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                For everyone I protect!
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                I have no right to lose.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </li>
+          <li
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-yellow size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-yellow"
+              />
+              5
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Out of the fight
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </li>
+        </ol>
+      </div>
+    </section>
+    <div
+      class="grid gap-6 md:grid-cols-3"
+    >
+      <section
+        aria-labelledby="_r_17_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_17_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Origin
+          </span>
+        </h2>
+        <p
+          class="whitespace-pre-line wrap-anywhere"
+          lang="uk"
+        >
+          Вижив після аварії на Меридіані.
+Тепер чує, як гуде місто.
+        </p>
+      </section>
+      <section
+        aria-labelledby="_r_18_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_18_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Abilities
+          </span>
+        </h2>
+        <p
+          class="whitespace-pre-line wrap-anywhere"
+          lang="uk"
+        >
+          Надлюдська сила; ударна хвиля.
+        </p>
+      </section>
+      <section
+        aria-labelledby="_r_19_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_19_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Limitations
+          </span>
+        </h2>
+        <p
+          class="whitespace-pre-line wrap-anywhere"
+          lang="uk"
+        >
+          Не контролює силу, коли злиться.
+        </p>
+      </section>
+    </div>
+    <div
+      class="grid gap-6 md:grid-cols-2"
+    >
+      <section
+        aria-labelledby="_r_1a_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_1a_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Signature moves
+          </span>
+        </h2>
+        <ul
+          class="list-disc space-y-1 pl-5"
+        >
+          <li
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Удар грому
+          </li>
+          <li
+            class="wrap-anywhere"
+          >
+            Leap of faith
+          </li>
+        </ul>
+      </section>
+      <section
+        aria-labelledby="_r_1b_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_1b_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Allies and enemies
+          </span>
+        </h2>
+        <ul
+          class="list-disc space-y-1 pl-5"
+        >
+          <li
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Тактик (друг)
+          </li>
+          <li
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Доктор Тиша (ворог)
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`SheetScreen > character-sheets › Assigned player opens their sheet 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02"
+    >
+      Back to the campaign
+    </a>
+    <header>
+      <div
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <div
+          class="flex flex-wrap items-start justify-between gap-3"
+        >
+          <h1
+            class="relative isolate inline-block px-5 py-3 font-display font-black tracking-wide uppercase italic text-on-hero-red text-4xl sm:text-5xl -rotate-1 max-w-full wrap-anywhere"
+            data-slot="banner"
+            lang="uk"
+          >
+            <span
+              aria-hidden="true"
+              class="absolute inset-0 -z-10 brush-stroke bg-hero-red"
+            />
+            Чемпіон
+          </h1>
+          <button
+            class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-hero-red text-on-hero-red min-h-12 px-5 text-lg"
+            data-slot="button"
+          >
+            Edit sheet
+          </button>
+        </div>
+        <dl
+          class="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-4"
+        >
+          <dt
+            class="font-display font-extrabold uppercase italic"
+          >
+            Real name
+          </dt>
+          <dd
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Рен Оказакі
+          </dd>
+        </dl>
+        <p
+          class="text-sm"
+        >
+          Played by 
+          <span
+            class="font-medium"
+            lang="uk"
+          >
+            Чемпіон Сили
+          </span>
+        </p>
+      </div>
+    </header>
+    <section
+      aria-labelledby="_r_0_"
+      class="flex flex-col gap-3"
+    >
+      <h2
+        id="_r_0_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-hero-red text-on-hero-red -rotate-1"
+          data-slot="label-tag"
+        >
+          Stats
+        </span>
+      </h2>
+      <div
+        class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        <figure
+          aria-labelledby="_r_2_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_2_"
+          >
+            Brawler
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-red"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="5"
+            >
+              <path
+                d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                fill="currentColor"
+                fill-opacity="0.9"
+              />
+              <path
+                d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                stroke="var(--color-paper)"
+                stroke-width="3"
+              />
+              <path
+                d="M34 58 C26 58 24 50 30 46 L44 50"
+              />
+              <path
+                d="M48 80 L48 92 M64 80 L64 92"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="3"
+          >
+            +3
+          </data>
+        </figure>
+        <figure
+          aria-labelledby="_r_3_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_3_"
+          >
+            Stuntman
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-blue"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="6"
+            >
+              <circle
+                cx="66"
+                cy="20"
+                fill="currentColor"
+                r="8"
+              />
+              <path
+                d="M60 32 L46 52 L26 56"
+              />
+              <path
+                d="M58 34 L74 46 L88 40"
+              />
+              <path
+                d="M46 52 L58 66 L52 86"
+              />
+              <path
+                d="M46 52 L30 70 L14 70"
+              />
+              <path
+                d="M10 30 L22 34 M8 44 L20 46"
+                stroke-width="3"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="1"
+          >
+            +1
+          </data>
+        </figure>
+        <figure
+          aria-labelledby="_r_4_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_4_"
+          >
+            Tactician
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-yellow"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="5"
+            >
+              <path
+                d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+              />
+              <path
+                d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                stroke-width="4"
+              />
+              <path
+                d="M40 54 C46 58 52 60 58 62"
+                stroke-dasharray="3 5"
+                stroke-width="3"
+              />
+              <path
+                d="M58 62 L56 56 M58 62 L52 63"
+                stroke-width="3"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="-1"
+          >
+            −1
+          </data>
+        </figure>
+        <figure
+          aria-labelledby="_r_5_"
+          class="flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm"
+          data-slot="stat-tile"
+        >
+          <figcaption
+            class="w-full text-center font-display text-base leading-none tracking-tight wrap-anywhere sm:text-lg font-black uppercase italic"
+            id="_r_5_"
+          >
+            Symbol
+          </figcaption>
+          <svg
+            aria-hidden="true"
+            class="aspect-square h-auto w-full max-w-16 text-ink"
+            viewBox="0 0 100 100"
+          >
+            <path
+              class="text-hero-red"
+              d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+              fill="currentColor"
+            />
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="5"
+            >
+              <path
+                d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                fill="currentColor"
+                fill-opacity="0.9"
+              />
+              <path
+                d="M30 60 L36 80 L46 80 L42 62"
+              />
+              <path
+                d="M76 40 C82 46 82 58 76 64"
+              />
+              <path
+                d="M84 32 C94 44 94 60 84 72"
+              />
+            </g>
+          </svg>
+          <data
+            class="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"
+            value="2"
+          >
+            +2
+          </data>
+        </figure>
+      </div>
+    </section>
+    <section
+      aria-labelledby="_r_1_"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+      data-slot="panel"
+    >
+      <h2
+        id="_r_1_"
+      >
+        <span
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+          data-slot="label-tag"
+        >
+          Power reserve
+        </span>
+      </h2>
+      <div
+        class="min-w-0"
+        data-slot="power-reserve-track"
+      >
+        <div
+          aria-label="Power reserve"
+          class="flex flex-col gap-2"
+          role="radiogroup"
+        >
+          <button
+            aria-checked="false"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged min-h-touch cursor-pointer focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-blue size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-blue"
+              />
+              0
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Fresh and ready
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </button>
+          <button
+            aria-checked="false"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged min-h-touch cursor-pointer focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-red size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-red"
+              />
+              1
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                I’m just getting started!
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                A real hero doesn’t fall after the first hit.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </button>
+          <button
+            aria-checked="true"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-ink bg-paper shadow-pop min-h-touch cursor-pointer focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            role="radio"
+            tabindex="0"
+            type="button"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-blue size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-blue"
+              />
+              2
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Okay, now it’s serious.
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                If I have to, I’ll show what I can do.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo motion-safe:animate-stamp"
+            >
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-check size-6"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="4"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20 6 9 17l-5-5"
+                />
+              </svg>
+            </span>
+          </button>
+          <button
+            aria-checked="false"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged min-h-touch cursor-pointer focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-yellow size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-yellow"
+              />
+              3
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Even if it breaks me!
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                The cost doesn’t matter while people are safe.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </button>
+          <button
+            aria-checked="false"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged min-h-touch cursor-pointer focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-red size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-red"
+              />
+              4
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                For everyone I protect!
+              </span>
+              <span
+                class="block font-hand text-lg leading-tight"
+              >
+                I have no right to lose.
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </button>
+          <button
+            aria-checked="false"
+            class="flex w-full items-center gap-3 rounded-scrap border-3 p-2 text-left text-ink border-transparent bg-paper-aged min-h-touch cursor-pointer focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60"
+            role="radio"
+            tabindex="-1"
+            type="button"
+          >
+            <span
+              class="relative isolate inline-flex shrink-0 items-center justify-center font-display font-black italic text-on-hero-yellow size-12 text-3xl"
+              data-slot="number-marker"
+            >
+              <span
+                aria-hidden="true"
+                class="absolute inset-0 -z-10 paint-square bg-hero-yellow"
+              />
+              5
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="block font-display text-xl leading-tight font-extrabold uppercase italic"
+              >
+                Out of the fight
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              class="flex size-8 shrink-0 items-center justify-center border-3 border-ink bg-photo opacity-0"
+            />
+          </button>
+        </div>
+      </div>
+    </section>
+    <div
+      class="grid gap-6 md:grid-cols-3"
+    >
+      <section
+        aria-labelledby="_r_6_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_6_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Origin
+          </span>
+        </h2>
+        <p
+          class="whitespace-pre-line wrap-anywhere"
+          lang="uk"
+        >
+          Вижив після аварії на Меридіані.
+Тепер чує, як гуде місто.
+        </p>
+      </section>
+      <section
+        aria-labelledby="_r_7_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_7_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Abilities
+          </span>
+        </h2>
+        <p
+          class="whitespace-pre-line wrap-anywhere"
+          lang="uk"
+        >
+          Надлюдська сила; ударна хвиля.
+        </p>
+      </section>
+      <section
+        aria-labelledby="_r_8_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_8_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Limitations
+          </span>
+        </h2>
+        <p
+          class="whitespace-pre-line wrap-anywhere"
+          lang="uk"
+        >
+          Не контролює силу, коли злиться.
+        </p>
+      </section>
+    </div>
+    <div
+      class="grid gap-6 md:grid-cols-2"
+    >
+      <section
+        aria-labelledby="_r_9_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_9_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Signature moves
+          </span>
+        </h2>
+        <ul
+          class="list-disc space-y-1 pl-5"
+        >
+          <li
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Удар грому
+          </li>
+          <li
+            class="wrap-anywhere"
+          >
+            Leap of faith
+          </li>
+        </ul>
+      </section>
+      <section
+        aria-labelledby="_r_a_"
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-3"
+        data-slot="panel"
+      >
+        <h2
+          id="_r_a_"
+        >
+          <span
+            class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1"
+            data-slot="label-tag"
+          >
+            Allies and enemies
+          </span>
+        </h2>
+        <ul
+          class="list-disc space-y-1 pl-5"
+        >
+          <li
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Тактик (друг)
+          </li>
+          <li
+            class="wrap-anywhere"
+            lang="uk"
+          >
+            Доктор Тиша (ворог)
+          </li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`SheetScreen > says so when the sheet is not found, with the way back 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02"
+    >
+      Back to the campaign
+    </a>
+    <div
+      class="pop-ink drop-shadow-pop"
+    >
+      <div
+        class="pop-ink relative p-4 text-ink sm:p-6 bg-paper torn-edge py-7 sm:py-8"
+        data-slot="panel"
+      >
+        <p
+          role="alert"
+        >
+          This sheet doesn’t exist, or you can’t see it.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`SheetScreen > shows a placeholder while loading 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-6"
+  >
+    <a
+      class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink min-h-touch px-3 text-base self-start"
+      data-discover="true"
+      data-slot="button"
+      href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02"
+    >
+      Back to the campaign
+    </a>
+    <div
+      aria-busy="true"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-3"
+      data-slot="panel"
+    >
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-12 w-2/3"
+        data-slot="skeleton"
+      />
+      <div
+        class="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        <div
+          aria-hidden="true"
+          class="rounded-scrap motion-safe:animate-pulse bg-paper h-36"
+          data-slot="skeleton"
+        />
+        <div
+          aria-hidden="true"
+          class="rounded-scrap motion-safe:animate-pulse bg-paper h-36"
+          data-slot="skeleton"
+        />
+        <div
+          aria-hidden="true"
+          class="rounded-scrap motion-safe:animate-pulse bg-paper h-36"
+          data-slot="skeleton"
+        />
+        <div
+          aria-hidden="true"
+          class="rounded-scrap motion-safe:animate-pulse bg-paper h-36"
+          data-slot="skeleton"
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        class="rounded-scrap motion-safe:animate-pulse bg-paper h-48 w-full"
+        data-slot="skeleton"
+      />
+      <span
+        class="sr-only"
+      >
+        Loading…
+      </span>
+    </div>
+  </div>
+</div>
+`;

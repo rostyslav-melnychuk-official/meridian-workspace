@@ -47,7 +47,7 @@ Rules:
 - **Feature UI never** calls `apiRequest`, `useQuery`, `useMutation`, `useNavigate`, reads the session, opens an `EventSource`, or imports React Hook Form. Data and actions arrive as props; inputs are form components placed by `name`.
 - **Containers never** hold logic. About to write an `if`, a `.map` over data or a computed value in a container? Move it into the hook.
 - **Hooks never** return JSX. They return values and functions named for the UI (`sheet`, `isLoading`, `errorMessageId`, `onRetry`, `onStatChange`), not raw query objects.
-- Features don't import from other features. Shared pieces move to `src/shared/`.
+- Features don't import from other features. Shared pieces move to `src/shared/` (UI used by two features goes to `src/shared/ui`, with the same rules as feature UI). A page may lay out another feature's container (the campaign page places the sheets feature's Characters panel through a slot prop); cache entries two features share hang off a common key prefix in `src/shared/api/query-scopes.ts` (`campaignScope`).
 - Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them. IDs are type-checked against the catalogue: hooks and props use the `MessageId` type from `src/shared/i18n`.
 - **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue (`frontend-ui-kit` covers `lang="uk"` and fonts).
 - **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Use the permissions from `useSession()` only to hide actions and gate routes; never derive access from anything else (there are no roles, ADR-019).
@@ -60,6 +60,7 @@ apps/web/
     app/                    # providers (QueryClient, IntlProvider, Router), root layout, error boundary
     shared/
       form/                 # form components, applyServerErrors / formLevelErrorId
+      ui/                   # feature-free UI used by several features (ConfirmDialog); props only, like feature UI
       api/                  # client.ts (apiRequest), ApiError, live.ts (SSE helper)
       hooks/                # useSession, useLiveEvents, …
       i18n/                 # messages/en.json, AppIntlProvider, MessageId type
@@ -127,7 +128,7 @@ export function SheetViewContainer({ id }: { id: string }) {
 ## 6. Routing and access
 
 - React Router (data mode). Every feature route is lazy (`lazy: () => import('./…')`).
-- `<RequireSession>` wraps screens that need login; `<RequirePermission permission="character.sheet.create">` wraps screens that need a permission (names from `@meridian/permissions`, ADR-019). Both read `useSession()` (`frontend-data`) and redirect to the login screen or show `NotAllowedPage` (`app/`). There is no admin check: admin screens require their permission (the Users screen: `identity.permission.manage`). `useCan(permission)` hides actions; the owning service decides.
+- `<RequireSession>` wraps screens that need login; `<RequirePermission permission="game.campaign.create">` wraps screens that need a permission (names from `@meridian/permissions`, ADR-019). Both read `useSession()` (`frontend-data`) and redirect to the login screen or show `NotAllowedPage` (`app/`). There is no admin check: admin screens require their permission (the Users screen: `identity.permission.manage`). `useCan(permission)` hides actions; the owning service decides.
 - Public screens (phase 2 lore, Registry, recaps) need no login.
 - Login is a full-page navigation to `/api/auth/google`, not a fetch.
 

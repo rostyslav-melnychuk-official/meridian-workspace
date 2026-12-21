@@ -8,7 +8,10 @@ export function gameGrpcOptions(port: number): GrpcOptions {
     transport: Transport.GRPC,
     options: {
       package: MERIDIAN_GAME_V1_PACKAGE_NAME,
-      protoPath: protoFile('meridian/game/v1/campaign_service.proto'),
+      protoPath: [
+        protoFile('meridian/game/v1/campaign_service.proto'),
+        protoFile('meridian/game/v1/character_service.proto'),
+      ],
       url: `0.0.0.0:${port}`,
       loader: { includeDirs: [protoRoot] },
     },

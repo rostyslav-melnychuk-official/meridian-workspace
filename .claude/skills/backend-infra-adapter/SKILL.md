@@ -22,7 +22,7 @@ export const catalogue = {
 
 // apps/game/src/config/env.ts — the service picks what it uses and adds its own.
 // Import from '@meridian/service-kit/env' (zod only): instrumentation.ts loads this file first.
-export const characterEnv = defineServiceEnv('character', {
+export const gameEnv = defineServiceEnv('game', {
   ...databaseEnv, ...kafkaEnv, ...grpcServerEnv, ...grpcClientEnv('identity'),
   SHEET_HISTORY_LIMIT: envVar(z.coerce.number().int().positive().default(100), { description: '…' }),
 });
@@ -32,7 +32,7 @@ export const characterEnv = defineServiceEnv('character', {
 - Rules across variables (e.g. `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` required when `OAUTH_PROVIDER=google`, `fake` refused in production) go in `defineServiceEnv(name, shape, { check: (env) => problems })`: it runs after the schema and fails startup like a missing variable. An optional secret (`z.string().optional()`, `secret: true`) is fine; a secret with a default is not.
 - `defineServiceEnv(name, shape)` always adds `coreEnv` (`NODE_ENV`, `LOG_LEVEL`, `HTTP_PORT`, `SHUTDOWN_TIMEOUT_MS`) and `otelEnv`. The name becomes the OpenTelemetry `service.name`.
 - `bootstrapService` and `startTelemetry` parse it once at startup; invalid or missing values print one fatal JSON line naming the variables (never their values) and exit with code 1.
-- Map the flat env to a typed, nested config provider in the root module (`AppModule.forRoot(env)` provides e.g. `CharacterConfig` with `cfg.database.url`, `cfg.grpc.identityUrl`). Inject it; **never read `process.env` anywhere else** (ESLint enforces it).
+- Map the flat env to a typed, nested config provider in the root module (`AppModule.forRoot(env)` provides e.g. `GameConfig` with `cfg.database.url`, `cfg.grpc.identityUrl`). Inject it; **never read `process.env` anywhere else** (ESLint enforces it).
 - A variable used by two or more services goes in the catalogue; a variable only one service uses stays in that service's `env.ts`. Never copy a catalogue entry into a service with a different type.
 - Every variable has a `description`. Secrets are marked `secret: true`, have no default, and are redacted whenever config is logged (`redactEnv`) or shown in an error. Secrets come only from env (TrueNAS app env now, Kubernetes Secrets later), never from images.
 - `docs/env.md` and `infra/compose/.env.example` are **generated** (`pnpm env:generate`); never edit them by hand. CI runs `pnpm env:check`.
@@ -61,7 +61,7 @@ const { ConfigurableModuleClass, MODULE_OPTIONS_TOKEN } =
 export class ClockModule extends ConfigurableModuleClass {}
 
 // app.module.ts (composition root)
-ClockModule.forRootAsync({ inject: [CharacterConfig], useFactory: (cfg: CharacterConfig) => ({ driver: cfg.clock.driver }) });
+ClockModule.forRootAsync({ inject: [GameConfig], useFactory: (cfg: GameConfig) => ({ driver: cfg.clock.driver }) });
 ```
 
 Rules:

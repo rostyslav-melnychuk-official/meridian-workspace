@@ -36,15 +36,15 @@ apps/<service>/
 ### Schema conventions
 
 ```prisma
-model CharacterSheet {
+model Sheet {
   id         String   @id @db.Uuid
-  ownerId    String?  @map("owner_id") @db.Uuid
-  name       String
+  assigneeId String?  @map("assignee_id") @db.Uuid
+  heroName   String   @map("hero_name")
   version    Int      @default(1)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt  DateTime @updatedAt     @map("updated_at") @db.Timestamptz(6)
 
-  @@map("character_sheet")
+  @@map("sheet")
 }
 ```
 
@@ -73,14 +73,14 @@ export class PrismaSheetRepository extends SheetRepository {
   }
 
   async findById(id: SheetId): Promise<Sheet | null> {
-    const row = await this.txHost.tx.characterSheet.findUnique({ where: { id: id.value } });
+    const row = await this.txHost.tx.sheet.findUnique({ where: { id: id.value } });
     return row ? SheetMapper.toDomain(row) : null;
   }
 
   async save(sheet: Sheet): Promise<void> {
     const data = SheetMapper.toPersistence(sheet);
     try {
-      await this.txHost.tx.characterSheet.upsert({ where: { id: data.id }, create: data, update: data });
+      await this.txHost.tx.sheet.upsert({ where: { id: data.id }, create: data, update: data });
     } catch (err) {
       throw translatePrismaError(err); // P2002 → conflict DomainError, P2025 → not_found, etc.
     }

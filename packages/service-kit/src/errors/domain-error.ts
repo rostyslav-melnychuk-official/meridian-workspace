@@ -1,6 +1,14 @@
 /** What kind of failure a DomainError is. Transports map it to a status (backend-architecture §6). */
 export type DomainErrorKind =
-  'invalid' | 'unauthenticated' | 'forbidden' | 'not_found' | 'conflict' | 'precondition';
+  | 'invalid'
+  | 'unauthenticated'
+  | 'forbidden'
+  | 'not_found'
+  /** The change clashes with what exists (a duplicate, a second active sheet). */
+  | 'conflict'
+  /** Someone changed the thing since the caller read it (optimistic concurrency): reload, retry. */
+  | 'stale'
+  | 'precondition';
 
 /**
  * Base of every error domain and application code throws on purpose. Subclass it per rule, with

@@ -16,6 +16,18 @@ test.describe('access-control', () => {
     expect([...user.permissions].sort()).toEqual([...ALL_PERMISSIONS].sort());
   });
 
+  test('access-control › Retired sheet permissions are removed', async ({ admin }) => {
+    // character.sheet.* left the catalogue (ADR-020: sheet rules are relationships) and the
+    // identity migration deleted their grants. Neither the admin's session nor the users list
+    // shows them any more.
+    const retired = (permissions: readonly string[]) =>
+      permissions.filter((p) => p.startsWith('character.sheet.'));
+
+    expect(retired((await me(admin)).permissions)).toEqual([]);
+    const list = UserListResponseSchema.parse(await (await admin.get('/api/users')).json());
+    expect(list.users.flatMap((u) => retired(u.permissions))).toEqual([]);
+  });
+
   test('access-control › New user holds no permissions', async ({ player }) => {
     expect((await me(player.request)).permissions).toEqual([]);
   });
@@ -42,23 +54,18 @@ test.describe('access-control', () => {
   }) => {
     expect((await me(gm.request)).permissions).toEqual([...GM_PERMISSIONS]);
 
-    expect((await revoke(admin, baseURL, gm.id, 'character.sheet.delete')).status()).toBe(204);
+    expect((await revoke(admin, baseURL, gm.id, 'game.campaign.create')).status()).toBe(204);
 
-    await expect
-      .poll(async () => (await me(gm.request)).permissions, WITHIN_THE_CACHE)
-      .not.toContain('character.sheet.delete');
-    expect((await me(gm.request)).permissions).toEqual(
-      GM_PERMISSIONS.filter((p) => p !== 'character.sheet.delete'),
-    );
+    await expect.poll(async () => (await me(gm.request)).permissions, WITHIN_THE_CACHE).toEqual([]);
   });
 
   test('access-control › Granting twice changes nothing', async ({ admin, player, baseURL }) => {
-    expect((await grant(admin, baseURL, player.id, 'character.sheet.create')).status()).toBe(204);
-    expect((await grant(admin, baseURL, player.id, 'character.sheet.create')).status()).toBe(204);
+    expect((await grant(admin, baseURL, player.id, 'game.campaign.create')).status()).toBe(204);
+    expect((await grant(admin, baseURL, player.id, 'game.campaign.create')).status()).toBe(204);
 
     const list = UserListResponseSchema.parse(await (await admin.get('/api/users')).json());
     expect(list.users.find((u) => u.id === player.id)?.permissions).toEqual([
-      'character.sheet.create',
+      'game.campaign.create',
     ]);
   });
 
@@ -66,7 +73,7 @@ test.describe('access-control', () => {
     gm,
     baseURL,
   }) => {
-    // Even a user with every sheet permission can't hand out permissions, not even to themselves.
+    // Even a GM can't hand out permissions, not even to themselves.
     const res = await grant(gm.request, baseURL, gm.id, 'activity.history.read');
 
     expect(res.status()).toBe(403);
@@ -107,7 +114,7 @@ test.describe('access-control', () => {
     player,
     baseURL,
   }) => {
-    const res = await grant(admin, baseURL, player.id, 'character.sheet.fly');
+    const res = await grant(admin, baseURL, player.id, 'game.campaign.fly');
 
     expect(res.status()).toBe(400);
     expect(ProblemSchema.parse(await res.json())).toMatchObject({ code: 'UNKNOWN_PERMISSION' });
@@ -118,7 +125,7 @@ test.describe('access-control', () => {
       admin,
       baseURL,
       '00000000-0000-4000-8000-000000000000',
-      'character.sheet.create',
+      'game.campaign.create',
     );
 
     expect(res.status()).toBe(404);

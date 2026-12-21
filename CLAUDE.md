@@ -110,4 +110,4 @@ Notes with `hidden: true` must be excluded from every output: Kafka topics, data
 
 ## Specs
 
-New features start as OpenSpec changes in `openspec/` before implementation. The character sheet model (4 stats plus free-text abilities) is not defined yet and must be specified there first; sheets live in the `characters` module of `game`, inside a campaign.
+New features start as OpenSpec changes in `openspec/` before implementation. The character sheet model is specified in `openspec/specs/character-sheets` (from `add-character-sheets`); sheets live in the `characters` module of `game`, inside a campaign, and who sees or edits one is a campaign relationship, not a permission.

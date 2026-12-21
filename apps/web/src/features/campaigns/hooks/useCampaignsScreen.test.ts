@@ -8,7 +8,7 @@ import {
 } from '../../../test/fixtures';
 import { json, problem } from '../../../test/http';
 import { renderHookWithClient } from '../../../test/render';
-import { stubApi } from './campaign-test-api';
+import { stubApi } from '../../../test/stub-api';
 import { useCampaignsScreen } from './useCampaignsScreen';
 
 const navigate = vi.fn();

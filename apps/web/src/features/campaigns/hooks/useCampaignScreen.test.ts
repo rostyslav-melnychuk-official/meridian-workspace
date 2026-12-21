@@ -4,7 +4,7 @@ import { copyText } from '../../../shared/lib/browser';
 import { aCampaignDetail, aMeResponse, CAMPAIGN_ID, GM_ID } from '../../../test/fixtures';
 import { json, problem } from '../../../test/http';
 import { renderHookWithClient } from '../../../test/render';
-import { stubApi } from './campaign-test-api';
+import { stubApi } from '../../../test/stub-api';
 import { useCampaignScreen } from './useCampaignScreen';
 
 const navigate = vi.fn();

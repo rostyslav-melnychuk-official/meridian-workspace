@@ -9,14 +9,14 @@ import { useSession } from './useSession';
 function renderCan() {
   return renderHookWithClient(() => ({
     loaded: !useSession().isLoading,
-    canCreate: useCan('character.sheet.create'),
+    canCreate: useCan('game.campaign.create'),
     canManage: useCan('identity.permission.manage'),
   }));
 }
 
 describe('useCan', () => {
   it("answers from the session user's permissions", async () => {
-    stubFetch(json(200, aMeResponse({ permissions: ['character.sheet.create'] })));
+    stubFetch(json(200, aMeResponse({ permissions: ['game.campaign.create'] })));
 
     const { result } = renderCan();
 

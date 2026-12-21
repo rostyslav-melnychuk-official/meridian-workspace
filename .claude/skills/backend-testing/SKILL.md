@@ -83,7 +83,7 @@ For any service that publishes or consumes events (`backend-events`):
 
 ## Must-have tests for authorization
 
-For every write use case: GM allowed, assigned player allowed, other player gets `forbidden` with its stable code, missing actor gets `unauthenticated`.
+For every write use case: GM allowed, assigned player allowed (where the rule allows), other player and non-member get `not_found` (`SHEET_NOT_FOUND`, so they learn nothing), a player on a GM-only action gets `forbidden` (`CAMPAIGN_GM_REQUIRED`), missing actor gets `unauthenticated`.
 
 ## Checklist
 

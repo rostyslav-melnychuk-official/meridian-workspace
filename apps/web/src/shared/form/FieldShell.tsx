@@ -6,6 +6,11 @@ import { isMessageId, type MessageId } from '../i18n';
 export interface FieldShellProps {
   /** The input's id, linked from the label. */
   inputId: string;
+  /**
+   * The label's own id, for inputs a `<label for>` can't name (a `spinbutton` div, a group):
+   * they point at it with `aria-labelledby`.
+   */
+  labelElementId?: string;
   /** The id of the hint/error line (see `describedBy`). */
   messageId: string;
   labelId: MessageId;
@@ -18,6 +23,7 @@ export interface FieldShellProps {
 /** Label tag above, input in the middle, hint or announced error below. */
 export function FieldShell({
   inputId,
+  labelElementId,
   messageId,
   labelId,
   hintId,
@@ -27,7 +33,7 @@ export function FieldShell({
   return (
     <div className="flex flex-col gap-2">
       <LabelTag asChild className="self-start">
-        <label htmlFor={inputId}>
+        <label id={labelElementId} htmlFor={inputId}>
           <FormattedMessage id={labelId} />
         </label>
       </LabelTag>

@@ -4,8 +4,9 @@ import { Injectable } from '@nestjs/common';
 import type { GameCampaign, GameInvite } from '../../../../infrastructure/game/game.client.js';
 import { IdentityClient } from '../../../../infrastructure/identity/identity.client.js';
 
-/** Shown for a member identity has no profile for (design §8). */
-export const UNKNOWN_USER = 'Unknown user';
+import { UNKNOWN_USER } from '../../../../presentation/http/profiles.js';
+
+export { UNKNOWN_USER };
 
 /**
  * Read-only composition: what `game` answered, with names and avatars from identity

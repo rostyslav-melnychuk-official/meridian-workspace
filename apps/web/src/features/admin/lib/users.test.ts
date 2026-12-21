@@ -4,11 +4,11 @@ import { applyChange, GRANTABLE_PERMISSIONS, toUserRow } from './users';
 
 describe('toUserRow', () => {
   it('offers a checkbox per grantable permission, ticked where held', () => {
-    const row = toUserRow(aUserSummary({ permissions: ['character.sheet.update', 'gone.old.x'] }));
+    const row = toUserRow(aUserSummary({ permissions: ['activity.history.read', 'gone.old.x'] }));
 
     expect(row.permissions.map((p) => p.permission)).toEqual(GRANTABLE_PERMISSIONS);
     expect(row.permissions.filter((p) => p.granted).map((p) => p.permission)).toEqual([
-      'character.sheet.update',
+      'activity.history.read',
     ]);
     expect(row.permissions[0]?.label).toBe('Create campaigns, becoming their GM');
     expect(row.managesPermissions).toBe(false);
@@ -29,14 +29,14 @@ describe('applyChange', () => {
   it('grants and revokes for one user only', () => {
     const granted = applyChange(list, {
       userId: 'a',
-      permission: 'character.sheet.create',
+      permission: 'game.campaign.create',
       granted: true,
     });
-    expect(granted?.users.map((u) => u.permissions)).toEqual([['character.sheet.create'], []]);
+    expect(granted?.users.map((u) => u.permissions)).toEqual([['game.campaign.create'], []]);
 
     const revoked = applyChange(granted, {
       userId: 'a',
-      permission: 'character.sheet.create',
+      permission: 'game.campaign.create',
       granted: false,
     });
     expect(revoked?.users.map((u) => u.permissions)).toEqual([[], []]);
@@ -44,7 +44,7 @@ describe('applyChange', () => {
 
   it('leaves an empty cache alone', () => {
     expect(
-      applyChange(undefined, { userId: 'a', permission: 'character.sheet.create', granted: true }),
+      applyChange(undefined, { userId: 'a', permission: 'game.campaign.create', granted: true }),
     ).toBeUndefined();
   });
 });

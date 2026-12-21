@@ -89,12 +89,12 @@ Startup, with `@meridian/service-kit`:
 ```ts
 // src/instrumentation.ts: imports only the kit's env and telemetry entry points
 import { startTelemetry } from '@meridian/service-kit/telemetry';
-import { characterEnv } from './config/env.js';
-startTelemetry(characterEnv);
+import { gameEnv } from './config/env.js';
+startTelemetry(gameEnv);
 
 // src/main.ts
-await bootstrapService(characterEnv, {
-  appModule: (env) => AppModule.forRoot(env),   // maps env → CharacterConfig provider
+await bootstrapService(gameEnv, {
+  appModule: (env) => AppModule.forRoot(env),   // maps env → GameConfig provider
   configure: (app, env) => { app.connectMicroservice({ transport: Transport.GRPC, options: { url: `0.0.0.0:${env.GRPC_PORT}`, /* … */ } }); },
 });
 ```
@@ -110,13 +110,13 @@ Small modules skip empty folders. Most Meridian services have one or two modules
 Ports are **abstract classes** in `application/ports/`. Nest uses them directly as injection tokens: no string tokens, full typing.
 
 ```ts
-// modules/sheets/application/ports/sheet.repository.ts
+// modules/characters/application/ports/sheet.repository.ts
 export abstract class SheetRepository {
   abstract findById(id: SheetId): Promise<Sheet | null>;
   abstract save(sheet: Sheet): Promise<void>;
 }
 
-// modules/sheets/application/use-cases/update-sheet-stats.use-case.ts
+// modules/characters/application/use-cases/update-sheet-stats.use-case.ts
 @Injectable()
 export class UpdateSheetStatsUseCase {
   constructor(
@@ -127,7 +127,7 @@ export class UpdateSheetStatsUseCase {
   ) {}
 }
 
-// modules/sheets/sheets.module.ts
+// modules/characters/characters.module.ts
 providers: [
   UpdateSheetStatsUseCase,
   { provide: SheetRepository, useClass: PrismaSheetRepository },
@@ -151,7 +151,7 @@ No generic repositories (`Repository<T>`). One repository port per aggregate wit
 ## 5. Use cases and authorization
 
 - One class, one public `execute(input)` method. Input is a plain object of domain types plus the **`Actor`** (who is calling: `{ userId, permissions }` with `can(permission)`, ADR-019), built by presentation from gRPC metadata `x-user-id` / `x-user-permissions`.
-- The service that owns the data decides access. Put the rule in the domain (`SheetPolicy.canUpdate(actor, sheet)`) and call it from the use case: check the **relationship** first (the sheet is assigned to the actor), then the **permission** (`actor.can('character.sheet.update')`). Never check a role. Permission names are `<domain>.<resource>.<action>` from `@meridian/permissions`; a service checks only its own domain's permissions. Missing permission → `forbidden` with code `PERMISSION_REQUIRED`. The gateway only checks "is logged in" (plus optional early `@RequirePermission`).
+- The service that owns the data decides access. Put the rule in the domain and call it from the use case. **Relationships** decide most rules: `SheetPolicy` decides from the actor's campaign membership (read through the `campaigns` facade) and the sheet's assignee: the GM edits any sheet in their campaign, a player only the sheets assigned to them. **Permissions** decide site-wide powers (`actor.can('game.campaign.create')` in `CreateCampaignUseCase`). Never check a role. Permission names are `<domain>.<resource>.<action>` from `@meridian/permissions`; a service checks only its own domain's permissions. Missing permission → `forbidden` with code `PERMISSION_REQUIRED`. The gateway only checks "is logged in" (plus optional early `@RequirePermission`).
 - Multi-step writes that must be atomic, and every write that emits an event, run inside `TransactionRunner.run()` (see `backend-persistence`, `backend-events`).
 
 ## 6. Errors
@@ -164,7 +164,8 @@ No generic repositories (`Repository<T>`). One repository port per aggregate wit
 | `unauthenticated` | `UNAUTHENTICATED` | 401 |
 | `forbidden` | `PERMISSION_DENIED` | 403 |
 | `not_found` | `NOT_FOUND` | 404 |
-| `conflict` | `ALREADY_EXISTS` / `ABORTED` | 409 |
+| `conflict` | `ALREADY_EXISTS` | 409 |
+| `stale` (changed since the caller read it: optimistic concurrency) | `ABORTED` | 409 |
 | `precondition` | `FAILED_PRECONDITION` | 422 |
 | (anything else) | `INTERNAL` | 500 |
 

@@ -49,8 +49,9 @@ describe('permissionsOf', () => {
       grantedBy: null,
       grantedAt: now,
     });
-    expect(
-      permissionsOf([grant('activity.history.read'), grant('character.sheet.create')]),
-    ).toEqual(['character.sheet.create', 'activity.history.read']);
+    expect(permissionsOf([grant('activity.history.read'), grant('game.campaign.create')])).toEqual([
+      'game.campaign.create',
+      'activity.history.read',
+    ]);
   });
 });

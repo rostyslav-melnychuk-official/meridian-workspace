@@ -4,7 +4,7 @@ import { isApiError } from '../../../shared/api';
 import { aCampaignDetail, aCampaignSummary, CAMPAIGN_ID } from '../../../test/fixtures';
 import { json, problem } from '../../../test/http';
 import { renderHookWithClient } from '../../../test/render';
-import { stubApi } from './campaign-test-api';
+import { stubApi } from '../../../test/stub-api';
 import { useCampaign, useCampaigns, useCreateCampaign, useJoinCampaign } from './campaigns.queries';
 import { campaignKeys } from './query-keys';
 

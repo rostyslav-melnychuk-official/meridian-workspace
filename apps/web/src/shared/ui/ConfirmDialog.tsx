@@ -32,7 +32,7 @@ export function ConfirmDialog({
   const intl = useIntl();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent closeLabel={intl.formatMessage({ id: 'campaigns.dialog.close' })}>
+      <DialogContent closeLabel={intl.formatMessage({ id: 'common.close' })}>
         <DialogHeader>
           <DialogTitle className="wrap-anywhere">{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -49,7 +49,7 @@ export function ConfirmDialog({
           </Button>
           <DialogClose asChild>
             <Button variant="paper">
-              <FormattedMessage id="campaigns.dialog.cancel" />
+              <FormattedMessage id="common.cancel" />
             </Button>
           </DialogClose>
         </DialogFooter>

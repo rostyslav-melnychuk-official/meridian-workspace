@@ -4,6 +4,8 @@ import type {
   InvitePreview,
   MeResponse,
   PingResponse,
+  SheetDetail,
+  SheetSummary,
   UserSummary,
 } from '@meridian/api-schemas';
 
@@ -88,6 +90,51 @@ export function anInvitePreview(overrides: Partial<InvitePreview> = {}): InviteP
     campaignName: 'Нові герої',
     gmDisplayName: 'Ростислав',
     alreadyMember: false,
+    ...overrides,
+  };
+}
+
+export const PLAYER_ID = '0b9e3a51-6a9b-4c55-9d2a-8f7f3e0c1a11';
+export const SHEET_ID = '4c9f6e5d-2a7b-4d0e-9f4a-3b5c6d7e8f04';
+
+/** A sheet in a campaign's list, as the GM sees it, assigned to the player above. */
+export function aSheetSummary(overrides: Partial<SheetSummary> = {}): SheetSummary {
+  return {
+    id: SHEET_ID,
+    heroName: 'Чемпіон',
+    status: 'active',
+    powerReserve: 2,
+    assignee: { userId: PLAYER_ID, displayName: 'Чемпіон Сили', isMember: true },
+    myAccess: 'manage',
+    ...overrides,
+  };
+}
+
+/** A filled-in sheet as its assigned player sees it. Player text is real Ukrainian. */
+export function aSheetDetail(overrides: Partial<SheetDetail> = {}): SheetDetail {
+  return {
+    id: SHEET_ID,
+    campaignId: CAMPAIGN_ID,
+    status: 'active',
+    version: 3,
+    assignee: { userId: PLAYER_ID, displayName: 'Чемпіон Сили', isMember: true },
+    content: {
+      heroName: 'Чемпіон',
+      realName: 'Рен Оказакі',
+      brawler: 3,
+      stuntman: 1,
+      tactician: -1,
+      symbol: 2,
+      powerReserve: 2,
+      origin: 'Вижив після аварії на Меридіані.\nТепер чує, як гуде місто.',
+      abilities: 'Надлюдська сила; ударна хвиля.',
+      limitations: 'Не контролює силу, коли злиться.',
+      signatureMoves: ['Удар грому', 'Leap of faith'],
+      alliesAndEnemies: ['Тактик (друг)', 'Доктор Тиша (ворог)'],
+    },
+    myAccess: 'edit',
+    createdAt: '2026-12-21T12:00:00.000Z',
+    updatedAt: '2026-12-21T13:00:00.000Z',
     ...overrides,
   };
 }

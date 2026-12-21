@@ -53,7 +53,7 @@ async function renderLoaded() {
 
 const createFor = (userId: string) => ({
   userId,
-  permission: 'character.sheet.create' as const,
+  permission: 'game.campaign.create' as const,
   granted: true,
 });
 
@@ -81,7 +81,7 @@ describe('useUsersScreen', () => {
     const fetchMock = stubApi({
       grant: () => answered,
       usersAfter: {
-        users: [users.users[0], { ...player, permissions: ['character.sheet.create'] }],
+        users: [users.users[0], { ...player, permissions: ['game.campaign.create'] }],
       },
     });
     const { result } = await renderLoaded();
@@ -93,11 +93,11 @@ describe('useUsersScreen', () => {
     // Ticked while the PUT is still in flight.
     await waitFor(() => {
       expect(
-        result.current.users[1]?.permissions.find((p) => p.permission === 'character.sheet.create'),
+        result.current.users[1]?.permissions.find((p) => p.permission === 'game.campaign.create'),
       ).toMatchObject({ granted: true });
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      `/api/users/${player.id}/permissions/character.sheet.create`,
+      `/api/users/${player.id}/permissions/game.campaign.create`,
       expect.objectContaining({ method: 'PUT' }),
     );
     release();
@@ -105,7 +105,7 @@ describe('useUsersScreen', () => {
       expect(fetchMock.mock.calls.filter(([url]) => url === '/api/users')).toHaveLength(2);
     });
     expect(
-      result.current.users[1]?.permissions.find((p) => p.permission === 'character.sheet.create')
+      result.current.users[1]?.permissions.find((p) => p.permission === 'game.campaign.create')
         ?.granted,
     ).toBe(true);
   });
@@ -122,7 +122,7 @@ describe('useUsersScreen', () => {
       expect(toastError).toHaveBeenCalledWith('You don’t have the permission to do that.');
     });
     expect(
-      result.current.users[1]?.permissions.find((p) => p.permission === 'character.sheet.create')
+      result.current.users[1]?.permissions.find((p) => p.permission === 'game.campaign.create')
         ?.granted,
     ).toBe(false);
   });

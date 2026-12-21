@@ -43,7 +43,7 @@ describe('UsersGrpcMapper', () => {
         expiresAt: at,
         returnTo: '/account',
         user,
-        permissions: ['character.sheet.create'],
+        permissions: ['game.campaign.create'],
       }),
     ).toEqual({
       sessionToken: 't',
@@ -55,7 +55,7 @@ describe('UsersGrpcMapper', () => {
         email: 'champion@example.com',
         avatarUrl: 'https://x/photo',
         lastSignedInAt: at,
-        permissions: ['character.sheet.create'],
+        permissions: ['game.campaign.create'],
       },
     });
   });
