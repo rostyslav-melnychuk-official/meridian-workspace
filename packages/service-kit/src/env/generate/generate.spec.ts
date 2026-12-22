@@ -5,7 +5,7 @@ import { defineServiceEnv } from '../define-service-env.js';
 import { envVar } from '../env-var.js';
 import { checkComposeMatchesSchemas, collectEnvReferences } from './compose.js';
 import { renderEnvDocs } from './render-env-docs.js';
-import { renderEnvExample } from './render-env-example.js';
+import { envExamplePath, renderEnvExample } from './render-env-example.js';
 
 const identityEnv = defineServiceEnv('identity', {
   ...databaseEnv,
@@ -137,7 +137,7 @@ describe('renderEnvExample', () => {
   it('leaves secrets empty and fills examples or defaults for the rest', () => {
     const { references } = collectEnvReferences(validCompose, [identityEnv, characterEnv]);
 
-    const example = renderEnvExample(references);
+    const example = renderEnvExample(references, 'infra/compose/compose.yml');
 
     expect(example).toContain('IDENTITY_DATABASE_URL=\n');
     expect(example).toContain('POSTGRES_PASSWORD=\n');
@@ -147,6 +147,17 @@ describe('renderEnvExample', () => {
       '# Used by identity: DATABASE_URL, identity-migrate: DATABASE_URL. Secret.',
     );
     expect(example).not.toContain('change-me');
+    expect(example).toContain('from infra/compose/compose.yml and the service env schemas');
+  });
+});
+
+describe('envExamplePath', () => {
+  it('names one example per compose file: .env for development, meridian.env for the NAS', () => {
+    expect(envExamplePath('infra/compose/compose.dev.yml')).toBe('infra/compose/.env.example');
+    expect(envExamplePath('infra/compose/compose.yml')).toBe('infra/compose/meridian.env.example');
+    expect(envExamplePath('infra/compose/compose.observability.yml')).toBe(
+      'infra/compose/compose.observability.env.example',
+    );
   });
 });
 

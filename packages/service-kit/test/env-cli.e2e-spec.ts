@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ENV_DOCS, ENV_EXAMPLE, runEnvCli } from '../src/env/cli/run-env-cli.js';
+import { ENV_DOCS, runEnvCli } from '../src/env/cli/run-env-cli.js';
 
 const root = join(import.meta.dirname, 'fixtures/env-repo');
+// The fixture's compose.yml is a production file, so its example is meridian.env.example.
+const ENV_EXAMPLE = 'infra/compose/meridian.env.example';
 
 async function generate() {
   const files = new Map<string, string>();
@@ -19,7 +21,7 @@ async function generate() {
 }
 
 describe('env CLI', () => {
-  it('generates docs and .env.example from service env.ts files loaded as separate modules', async () => {
+  it("generates docs and the compose file's env example from service env.ts files loaded as separate modules", async () => {
     const { problems, files } = await generate();
 
     expect(problems).toEqual([]);
@@ -38,7 +40,7 @@ describe('env CLI', () => {
 
     expect(problems).toEqual([
       'docs/env.md is out of date: run pnpm env:generate',
-      'infra/compose/.env.example is out of date: run pnpm env:generate',
+      'infra/compose/meridian.env.example is out of date: run pnpm env:generate',
     ]);
   });
 

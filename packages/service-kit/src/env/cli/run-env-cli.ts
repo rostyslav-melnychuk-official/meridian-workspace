@@ -10,11 +10,10 @@ import {
   type ComposeFile,
 } from '../generate/compose.js';
 import { renderEnvDocs } from '../generate/render-env-docs.js';
-import { renderEnvExample } from '../generate/render-env-example.js';
+import { envExamplePath, renderEnvExample } from '../generate/render-env-example.js';
 
 export const ENV_DOCS = 'docs/env.md';
 export const COMPOSE_DIR = 'infra/compose';
-export const ENV_EXAMPLE = `${COMPOSE_DIR}/.env.example`;
 
 export interface EnvCliOptions {
   command: 'generate' | 'check';
@@ -43,14 +42,17 @@ export async function runEnvCli(options: EnvCliOptions): Promise<EnvCliResult> {
 
   const outputs = new Map<string, string>([[ENV_DOCS, renderEnvDocs(services)]]);
   if (composeFiles.length > 0) {
-    const references = collectEnvReferences(composeFiles, services);
-    problems.push(...references.problems, ...checkComposeMatchesSchemas(composeFiles, services));
-    outputs.set(ENV_EXAMPLE, renderEnvExample(references.references));
+    problems.push(...checkComposeMatchesSchemas(composeFiles, services));
+    for (const file of composeFiles) {
+      const references = collectEnvReferences([file], services);
+      problems.push(...references.problems);
+      outputs.set(envExamplePath(file.path), renderEnvExample(references.references, file.path));
+    }
   }
 
   report(`services with an env schema: ${services.map((s) => s.service).join(', ') || 'none yet'}`);
   if (composeFiles.length === 0) {
-    report(`no compose files in ${COMPOSE_DIR} yet: .env.example and compose checks skipped`);
+    report(`no compose files in ${COMPOSE_DIR} yet: env examples and compose checks skipped`);
   }
 
   for (const [path, content] of outputs) {

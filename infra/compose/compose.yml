@@ -1,0 +1,179 @@
+# Production (ADR-009): the TrueNAS app. Installed and updated as in docs/runbooks/deploy.md.
+#
+# On the NAS this file lives in /mnt/apps/meridian/ next to postgres/db-init.sh and meridian.env
+# (every ${VAR} below; generated example: meridian.env.example). The TrueNAS Custom App only
+# includes it:
+#
+#   include:
+#     - path: /mnt/apps/meridian/compose.yml
+#       env_file: /mnt/apps/meridian/meridian.env
+#
+# Start order: postgres → db-init → *-migrate → identity, game → gateway → edge. Every start
+# repeats db-init and the migrations, so "pull images, redeploy" is the whole upgrade.
+#
+# Exposure (ADR-011): Cloudflare (*.cyber-home.xyz) → the NAS's existing tunnel → Traefik →
+# edge on host port 28080. Nothing else has a host port. Kafka joins with its first event, and
+# the observability stack with #6: until then services run with OpenTelemetry off.
+
+name: meridian
+
+# Variables only infra containers read, for meridian.env.example (ADR-014, `pnpm env:generate`).
+x-meridian-env:
+  POSTGRES_PASSWORD:
+    description: Password of the Postgres superuser, used only by postgres and db-init. Hex (openssl rand -hex 24).
+    secret: true
+  IDENTITY_DB_PASSWORD:
+    description: Password of the identity database role (db-init sets it; part of identity's DATABASE_URL). Hex, so it is URL-safe (openssl rand -hex 24).
+    secret: true
+  GAME_DB_PASSWORD:
+    description: Password of the game database role (db-init sets it; part of game's DATABASE_URL). Hex, so it is URL-safe (openssl rand -hex 24).
+    secret: true
+  PUBLIC_ORIGIN:
+    description: The app's public origin. The gateway's CSRF check and Google's sign-in redirect (registered in the Google Cloud Console) are built from it.
+    example: https://meridian.cyber-home.xyz
+
+# Docker's default json-file log has no size limit; cap it so a noisy service can't fill the pool.
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+x-node-service: &node-service
+  <<: *logging
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  # SHUTDOWN_TIMEOUT_MS (10 s) plus margin, so in-flight requests finish before SIGKILL.
+  stop_grace_period: 15s
+  mem_limit: 384m
+  networks: [internal]
+
+# A one-shot job: runs to completion on every start, never restarted.
+x-job: &job
+  <<: *logging
+  restart: 'no'
+  security_opt: ['no-new-privileges:true']
+  mem_limit: 384m
+  networks: [internal]
+
+services:
+  postgres:
+    <<: *logging
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in meridian.env}
+    volumes:
+      # The apps/meridian/pgdata dataset (docs/runbooks/deploy.md).
+      - ./pgdata:/var/lib/postgresql
+    shm_size: 128m
+    mem_limit: 512m
+    stop_grace_period: 30s
+    networks: [internal]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d postgres']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # One role and database per service, created if missing, passwords synced (ADR-007).
+  db-init:
+    <<: *job
+    image: postgres:18
+    command: ['bash', '/db-init.sh']
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in meridian.env}
+      MERIDIAN_DATABASES: identity game
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?set IDENTITY_DB_PASSWORD in meridian.env}
+      GAME_DB_PASSWORD: ${GAME_DB_PASSWORD:?set GAME_DB_PASSWORD in meridian.env}
+    volumes:
+      - ./postgres/db-init.sh:/db-init.sh:ro
+    mem_limit: 128m
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  identity-migrate:
+    <<: *job
+    image: ghcr.io/rostyslav-melnychuk-official/meridian-identity:${MERIDIAN_IMAGE_TAG:-main}
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: postgresql://identity:${IDENTITY_DB_PASSWORD}@postgres:5432/identity
+    healthcheck: { disable: true }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+
+  identity:
+    <<: *node-service
+    image: ghcr.io/rostyslav-melnychuk-official/meridian-identity:${MERIDIAN_IMAGE_TAG:-main}
+    environment:
+      DATABASE_URL: postgresql://identity:${IDENTITY_DB_PASSWORD}@postgres:5432/identity
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      # Until the collector arrives (#6).
+      OTEL_SDK_DISABLED: 'true'
+      OAUTH_REDIRECT_URL: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN in meridian.env}/api/auth/google/callback
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?set GOOGLE_CLIENT_ID in meridian.env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?set GOOGLE_CLIENT_SECRET in meridian.env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in meridian.env}
+    depends_on:
+      identity-migrate: { condition: service_completed_successfully }
+
+  game-migrate:
+    <<: *job
+    image: ghcr.io/rostyslav-melnychuk-official/meridian-game:${MERIDIAN_IMAGE_TAG:-main}
+    command: ['./node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      DATABASE_URL: postgresql://game:${GAME_DB_PASSWORD}@postgres:5432/game
+    healthcheck: { disable: true }
+    depends_on:
+      db-init: { condition: service_completed_successfully }
+
+  # Everything played in a campaign: campaigns, members, character sheets (ADR-020).
+  game:
+    <<: *node-service
+    image: ghcr.io/rostyslav-melnychuk-official/meridian-game:${MERIDIAN_IMAGE_TAG:-main}
+    environment:
+      DATABASE_URL: postgresql://game:${GAME_DB_PASSWORD}@postgres:5432/game
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SDK_DISABLED: 'true'
+    depends_on:
+      game-migrate: { condition: service_completed_successfully }
+
+  gateway:
+    <<: *node-service
+    image: ghcr.io/rostyslav-melnychuk-official/meridian-gateway:${MERIDIAN_IMAGE_TAG:-main}
+    environment:
+      IDENTITY_GRPC_URL: identity:50051
+      GAME_GRPC_URL: game:50051
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_SDK_DISABLED: 'true'
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN in meridian.env}
+    networks: [public, internal]
+    depends_on:
+      identity: { condition: service_healthy }
+      game: { condition: service_healthy }
+
+  # Caddy with the web app (ADR-006): serves the SPA, proxies /api to gateway.
+  edge:
+    <<: *logging
+    image: ghcr.io/rostyslav-melnychuk-official/meridian-edge:${MERIDIAN_IMAGE_TAG:-main}
+    restart: unless-stopped
+    security_opt: ['no-new-privileges:true']
+    environment:
+      OTEL_SERVICE_NAME: edge
+      # Caddy's `tracing` exports nothing until the collector arrives (#6).
+      OTEL_TRACES_EXPORTER: none
+    tmpfs: ['/data:uid=1000,gid=1000', '/config:uid=1000,gid=1000']
+    # Traefik on the NAS routes meridian.cyber-home.xyz here.
+    ports: ['28080:8080']
+    mem_limit: 128m
+    networks: [public]
+    depends_on:
+      gateway: { condition: service_healthy }
+
+networks:
+  # Traefik → edge → gateway. Services aren't reachable from edge (ADR-009).
+  public:
+  # gateway, services, Postgres.
+  internal:

@@ -303,6 +303,12 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 | `prometheus` | `prom/prometheus` | Metrics |
 | `grafana` | `grafana/grafana` | UI, dashboards, alerts. **LAN only** (a host port on the NAS, never behind the tunnel). |
 
+- **Production as deployed (2026-12-22, `infra/compose/compose.yml`, runbook `docs/runbooks/deploy.md`).** The table is the target shape; the NAS runs only what has a job today:
+  - `postgres`, `db-init`, the `*-migrate` jobs, `identity`, `game`, `gateway`, `edge`. Kafka and `kafka-init` join with the first event (no service uses Kafka yet), the observability stack with #6 (until then `OTEL_SDK_DISABLED=true`, and Caddy's tracing exports nothing).
+  - No `cloudflared` in our compose: the NAS already runs a tunnel and Traefik for its other apps (ADR-011). `edge` publishes host port **28080**; LAN-only tools get the same 28xxx block (Grafana 28030, kafka-ui 28081). The block is below Linux's ephemeral range and clear of the 30000s that TrueNAS catalog apps take.
+  - The TrueNAS Custom App is only an `include:` of `/mnt/apps/meridian/compose.yml` with `env_file: /mnt/apps/meridian/meridian.env`, so the compose file stays the one in the repo and secrets stay in one root-only file (ADR-014).
+  - Data on datasets: `apps/meridian` (compose file, `db-init.sh`, `meridian.env`) and `apps/meridian/pgdata`.
+  - Limits sized for an idle app with four players, on a NAS with no spare RAM: Postgres 512 MB, each Node service 384 MB, `edge` 128 MB; measured idle use is about 380 MB in total. Container logs are capped (json-file, 3 × 10 MB).
 - **Networks:** `public` (cloudflared ↔ edge ↔ gateway), `internal` (gateway, services, postgres, kafka) and `observability` (services → collector → backends → Grafana). Services are not reachable from `edge` directly.
 - **Startup order** via healthchecks and `depends_on: condition: service_healthy` / `service_completed_successfully`: `postgres`, `kafka` → `*-migrate`, `kafka-init` → services → `gateway` → `edge` → `cloudflared`.
 - **Volumes (TrueNAS datasets):** `pgdata`, `kafka-data`, `tempo-data`, `loki-data`, `prometheus-data`, `grafana-data`. Phase 2 adds `vault`, `wiki-site`, `media`.
@@ -356,7 +362,9 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 ## ADR-011 — Exposure: Cloudflare Tunnel
 **Status:** Accepted
 
-**Decision.** The public domain points to a Cloudflare Tunnel. `cloudflared` connects outbound and forwards to `edge:80`. No router ports are opened. TLS terminates at Cloudflare.
+**Decision.** The public domain points to a Cloudflare Tunnel. `cloudflared` connects outbound and forwards to `edge`. No router ports are opened. TLS terminates at Cloudflare.
+
+**As deployed (2026-12-22).** The NAS already has a tunnel (the TrueNAS `cloudflared` app) for `*.cyber-home.xyz`, ending at Traefik, which routes each hostname to an app's host port with its own Let's Encrypt certificate. Meridian reuses it: `meridian.cyber-home.xyz` → Traefik (route in `/mnt/apps/traefik/config/dynamic-services.yml`) → `edge` on host port 28080. One tunnel for the whole NAS instead of one per app; the cost is that `edge` is reachable on the LAN at that port, which only serves what the public gets anyway. Traefik streams responses unbuffered, so SSE still works.
 
 **Consequences.**
 - `edge` and `gateway` trust `CF-Connecting-IP` for client IPs.
@@ -380,6 +388,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 - **Not in CI:** visual regression screenshots of the UI kit run locally only (ADR-017).
 - **Cost.** The repository is public, so GitHub-hosted standard runners are free with no minute limit. The limits that matter are per job: 6 hours, a Linux runner with 4 vCPUs, 16 GB RAM and about 14 GB of free disk, and up to 20 concurrent jobs. The whole compose stack fits on one runner. Docker layer and pnpm caches use the 10 GB Actions cache. If PR runs get slow, shard e2e across jobs before dropping anything from PRs.
 - **On push to `main`:** after every PR check passes on `main`, build and push one image per service to GHCR (`ghcr.io/<owner>/meridian-{edge,gateway,identity,game}`), tagged `main` and `sha-<short>`, only for services whose code or dependencies changed. `infra/ci/changed-images.sh` decides: `turbo ls --affected` against the previous tip of `main` (dependents included), plus paths Turbo doesn't attribute to a package (`proto/`, the Dockerfiles, the Caddyfile, root manifests); a first or force push publishes every image. Builds are `linux/amd64` only (the NAS) and share the e2e job's layer cache.
+- **Manual run** (`workflow_dispatch` on `main`): every check, then every image, e.g. for the first deploy or after a base image update.
 - **Images are public.** The repository is public, images hold no secrets or vault content, and private GHCR packages would run into the free plan's storage and transfer limits (a `sha-` tag per merge). The NAS pulls without credentials.
 - **Deploy: manual for now** (open question 4, 2026-12-22). The NAS runs `:main`; the GM redeploys the TrueNAS app (pull images, `compose up`) when they choose, never in the middle of a session. Pinning a `sha-` tag rolls back. Automatic updates come later: a TrueNAS cron job calling the app's pull-and-redeploy keeps compose's `depends_on` order (migrations before services), which Watchtower's per-container swaps would not.
 - Images never contain vault content or secrets.
@@ -407,7 +416,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 ### Secrets
 
 - GitHub stores only what CI needs (`GITHUB_TOKEN` for GHCR). CI uses the fake OAuth provider, so it needs no Google credentials.
-- Runtime secrets live in the TrueNAS app env or `.env`, never committed: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
+- Runtime secrets live in `.env` (development) or, on the NAS, in `/mnt/apps/meridian/meridian.env` (root only; a copy in the GM's Vaultwarden), never committed. Each compose file has a generated example of exactly the variables it reads (`.env.example`, `meridian.env.example`). No secrets manager: about eight values, read once at start, don't justify one. Secrets in production: per-service `DATABASE_URL`s, `POSTGRES_PASSWORD`, `GOOGLE_CLIENT_ID/SECRET`, `ADMIN_EMAIL`, `CLOUDFLARE_TUNNEL_TOKEN`, `GRAFANA_ADMIN_PASSWORD`; phase 2 adds `COUCHDB_URL/USER/PASSWORD`, `LIVESYNC_PASSPHRASE`.
 - Each service receives only the variables and secrets it needs.
 - Sessions need no signing secret: tokens are random and stored hashed (ADR-008), so there is no `SESSION_SECRET`. Sign-in settings are on `identity` (`OAUTH_PROVIDER`, `OAUTH_REDIRECT_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and the gateway (`PUBLIC_ORIGIN`, `SESSION_COOKIE_SECURE`); setup in `docs/runbooks/google-sign-in.md`.
 
@@ -426,6 +435,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 
 ### Backups
 
+- **Not part of the app's deploy (2026-12-22):** the NAS owner sets up backups for the whole NAS (it has a single disk and no snapshot or replication tasks yet). What Meridian needs from them:
 - Nightly `pg_dump` of the `identity` and `game` databases to a dataset with ZFS snapshots and retention. `activity` and `lore` are rebuildable by replaying Kafka. A restore is tested once before players rely on sheets. Kafka data is not backed up (Postgres plus the outbox are the source of truth).
 
 ---
