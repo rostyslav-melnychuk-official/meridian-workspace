@@ -139,3 +139,68 @@ jobs:
       - name: Stop the stack
         if: always()
         run: pnpm stack --profile e2e down -v
+
+  # On main, after every check passes: one image per changed service to GHCR (ADR-012), pulled by
+  # the TrueNAS app (docs/runbooks/deploy.md). Tags: `main` (what the NAS runs) and `sha-<short>`
+  # (to pin or roll back). Public packages, so the NAS pulls without credentials.
+  changed-images:
+    name: Images to publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [proto, checks, integration, e2e]
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.changed.outputs.images }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: changed
+        # `before` is the previous tip of main; a first or force push lists every image.
+        run: echo "images=$(infra/ci/changed-images.sh '${{ github.event.before }}')" >> "$GITHUB_OUTPUT"
+      - run: 'echo "Images to publish: ${{ steps.changed.outputs.images }}"'
+
+  publish-images:
+    name: Publish ${{ matrix.image }} to GHCR
+    needs: changed-images
+    if: needs.changed-images.outputs.images != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.changed-images.outputs.images) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/meridian-${{ matrix.image }}
+          tags: |
+            type=raw,value=main
+            type=sha,prefix=sha-
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: infra/docker/${{ matrix.image == 'edge' && 'edge' || 'node-service' }}.Dockerfile
+          build-args: ${{ matrix.image != 'edge' && format('APP={0}', matrix.image) || '' }}
+          # The NAS is x86-64.
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # The same layer cache as the e2e job's builds, so most layers are already there.
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,scope=${{ matrix.image }},mode=max

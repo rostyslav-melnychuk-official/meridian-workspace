@@ -366,7 +366,7 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 ---
 
 ## ADR-012 — CI/CD: GitHub Actions → GHCR → TrueNAS
-**Status:** Accepted (deploy trigger is open)
+**Status:** Accepted
 
 **Decision.**
 - **On pull request** (which tests run where is defined in ADR-017):
@@ -379,8 +379,9 @@ Kafka, Postgres, containers ◀── receivers ───┘  redaction       �
 - **Scheduled (nightly or weekly):** the full e2e suite on `main`, and mutation testing (ADR-017).
 - **Not in CI:** visual regression screenshots of the UI kit run locally only (ADR-017).
 - **Cost.** The repository is public, so GitHub-hosted standard runners are free with no minute limit. The limits that matter are per job: 6 hours, a Linux runner with 4 vCPUs, 16 GB RAM and about 14 GB of free disk, and up to 20 concurrent jobs. The whole compose stack fits on one runner. Docker layer and pnpm caches use the 10 GB Actions cache. If PR runs get slow, shard e2e across jobs before dropping anything from PRs.
-- **On push to `main`:** build and push one image per service to GHCR, tagged `sha-<short>` and `main`, only for services whose code or dependencies changed.
-- **Deploy:** TrueNAS pulls new images and restarts changed services. Trigger is open (manual, or Watchtower limited to Meridian images).
+- **On push to `main`:** after every PR check passes on `main`, build and push one image per service to GHCR (`ghcr.io/<owner>/meridian-{edge,gateway,identity,game}`), tagged `main` and `sha-<short>`, only for services whose code or dependencies changed. `infra/ci/changed-images.sh` decides: `turbo ls --affected` against the previous tip of `main` (dependents included), plus paths Turbo doesn't attribute to a package (`proto/`, the Dockerfiles, the Caddyfile, root manifests); a first or force push publishes every image. Builds are `linux/amd64` only (the NAS) and share the e2e job's layer cache.
+- **Images are public.** The repository is public, images hold no secrets or vault content, and private GHCR packages would run into the free plan's storage and transfer limits (a `sha-` tag per merge). The NAS pulls without credentials.
+- **Deploy: manual for now** (open question 4, 2026-12-22). The NAS runs `:main`; the GM redeploys the TrueNAS app (pull images, `compose up`) when they choose, never in the middle of a session. Pinning a `sha-` tag rolls back. Automatic updates come later: a TrueNAS cron job calling the app's pull-and-redeploy keeps compose's `depends_on` order (migrations before services), which Watchtower's per-container swaps would not.
 - Images never contain vault content or secrets.
 
 ---
@@ -609,7 +610,7 @@ Unit tests cover each rule. A CI check builds a fixture vault through the whole 
 1. ~~Character sheet model~~: decided in `openspec/specs/character-sheets` (`add-character-sheets`): hero and real name, four stats (Brawler, Stuntman, Tactician, Symbol; −6 to +6), power reserve 0–5 with an English line per level, origin, abilities, limitations, signature moves, allies and enemies. Field names are English; player content is kept as written. Portraits follow in `add-sheet-portraits` (ADR-018).
 2. **Sheet ↔ PC note link (phase 2).** Sheets need a stable link to their PC note even if renamed. Options: vault path (breaks on rename), a frontmatter `id` in the PC template, or the LiveSync document id. *Leaning:* frontmatter `id`. Phase 1 adds no link column: `add-character-sheets` leaves it out, and the nullable `pc_note_id` is added when phase 2 needs it.
 3. **Live view scope.** Does the GM's live view show only sheet changes, or also things like dice rolls or HP during a session later?
-4. **Deploy trigger.** Manual pull on TrueNAS, or Watchtower limited to Meridian images (`--label-enable`). Later replaced by Argo CD on Kubernetes.
+4. ~~Deploy trigger~~: manual redeploy on TrueNAS for now (ADR-012). Automatic updates later; Argo CD once on Kubernetes.
 5. **Publish gate (phase 2).** Is "save without `hidden` = public within a minute" acceptable, or does the GM want a "Publish" step?
 6. **livesync-bridge vs. own decryption (phase 2).** Spike before committing.
 7. **Quartz theme (phase 2).** The app's UI kit is decided (ADR-006). Open: whether and how to theme Quartz to match it.
