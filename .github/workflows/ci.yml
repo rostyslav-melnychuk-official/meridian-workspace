@@ -7,6 +7,9 @@ on:
   # Runs on main too, so PRs can restore the pnpm and Turbo caches saved by main.
   push:
     branches: [main]
+  # Manual run on main: every check, then every image is published (e.g. the first deploy, or
+  # after a base image update).
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -145,7 +148,7 @@ jobs:
   # (to pin or roll back). Public packages, so the NAS pulls without credentials.
   changed-images:
     name: Images to publish
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [proto, checks, integration, e2e]
     runs-on: ubuntu-latest
     outputs:
@@ -161,7 +164,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - id: changed
-        # `before` is the previous tip of main; a first or force push lists every image.
+        # `before` is the previous tip of main; a first or force push, or a manual run (no
+        # `before`), lists every image.
         run: echo "images=$(infra/ci/changed-images.sh '${{ github.event.before }}')" >> "$GITHUB_OUTPUT"
       - run: 'echo "Images to publish: ${{ steps.changed.outputs.images }}"'
 

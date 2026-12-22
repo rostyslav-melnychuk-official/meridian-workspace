@@ -64,7 +64,7 @@ packages/
   vault/         (phase 2) vault parsing and isPublished()
   config/        shared tsconfig / eslint / prettier
 openspec/        specs and changes (spec-driven development)
-infra/compose/   docker-compose files, Caddyfile, Postgres `db-init` script, generated .env.example
+infra/compose/   compose.dev.yml (dev, CI), compose.yml (production, the NAS), Caddyfile, Postgres `db-init` script, generated env examples
 infra/docker/    node-service.Dockerfile: one image per Node service (turbo prune, pnpm deploy)
 infra/observability/  OTel Collector, Loki, Tempo, Prometheus configs; Grafana provisioning
 docs/            architecture decisions (ADRs) and other docs for people; see docs/README.md
@@ -86,7 +86,8 @@ docs/            architecture decisions (ADRs) and other docs for people; see do
 
 - GitHub Actions (public repo, free runners): on PRs, Buf checks, env checks, `turbo lint typecheck test build`, Testcontainers integration tests (`test:int`), and `apps/e2e` against the compose stack. Nightly/weekly: full e2e and mutation testing. On `main`, one image per changed service pushed to GHCR.
 - Runtime: Docker Compose on the GM's TrueNAS SCALE server (Custom App), exposed only through a Cloudflare Tunnel to the `edge` (Caddy) container. Kafka, Postgres, Grafana, and kafka-ui are never exposed publicly (Grafana and kafka-ui are LAN only).
-- Secrets live only in the TrueNAS app env. Never commit secrets, and never bake secrets or vault content into images.
+- Production: `infra/compose/compose.yml` as a TrueNAS Custom App at https://meridian.cyber-home.xyz (existing tunnel → Traefik → `edge` on host port 28080); install, update and rollback in `docs/runbooks/deploy.md`.
+- Secrets live only in `meridian.env` on the NAS. Never commit secrets, and never bake secrets or vault content into images.
 - Google OAuth redirect URIs need the public HTTPS domain in production and `localhost` in development.
 
 ## The vault (phase 2)
