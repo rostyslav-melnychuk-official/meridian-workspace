@@ -64,7 +64,7 @@ packages/
   vault/         (phase 2) vault parsing and isPublished()
   config/        shared tsconfig / eslint / prettier
 openspec/        specs and changes (spec-driven development)
-infra/compose/   docker-compose files, Caddyfile, Postgres init script, generated .env.example
+infra/compose/   docker-compose files, Caddyfile, Postgres `db-init` script, generated .env.example
 infra/docker/    node-service.Dockerfile: one image per Node service (turbo prune, pnpm deploy)
 infra/observability/  OTel Collector, Loki, Tempo, Prometheus configs; Grafana provisioning
 docs/            architecture decisions (ADRs) and other docs for people; see docs/README.md

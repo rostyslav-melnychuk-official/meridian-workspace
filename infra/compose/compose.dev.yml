@@ -34,18 +34,8 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      # One database and role per service (postgres/init-databases.sh). Phase-1 services are all
-      # listed now: the script only runs when the volume is empty.
-      # An existing volume doesn't get a new service's database: see
-      # docs/runbooks/add-a-service-database.md.
-      MERIDIAN_DATABASES: identity game activity
-      IDENTITY_DB_PASSWORD: identity
-      GAME_DB_PASSWORD: game
-      ACTIVITY_DB_PASSWORD: activity
-      MERIDIAN_DB_CREATEDB: 'true'
     volumes:
       - pgdata:/var/lib/postgresql
-      - ./postgres/init-databases.sh:/docker-entrypoint-initdb.d/10-databases.sh:ro
     ports: ['${POSTGRES_HOST_PORT:-5432}:5432']
     networks: [internal]
     healthcheck:
@@ -53,6 +43,27 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  # One-shot, on every `up` (ADR-007): one role and database per service, created if missing,
+  # passwords synced. The `<service>-migrate` jobs wait for it. No profile: services run on the
+  # host need their databases too.
+  db-init:
+    image: postgres:18
+    command: ['bash', '/db-init.sh']
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      MERIDIAN_DATABASES: identity game activity
+      IDENTITY_DB_PASSWORD: identity
+      GAME_DB_PASSWORD: game
+      ACTIVITY_DB_PASSWORD: activity
+      MERIDIAN_DB_CREATEDB: 'true'
+    volumes:
+      - ./postgres/db-init.sh:/db-init.sh:ro
+    networks: [internal]
+    depends_on:
+      postgres: { condition: service_healthy }
 
   kafka:
     image: apache/kafka:4.3.2
@@ -122,7 +133,7 @@ services:
     networks: [internal]
     healthcheck: { disable: true }
     depends_on:
-      postgres: { condition: service_healthy }
+      db-init: { condition: service_completed_successfully }
 
   identity:
     <<: [*service, *app-profiles]
@@ -160,7 +171,7 @@ services:
     networks: [internal]
     healthcheck: { disable: true }
     depends_on:
-      postgres: { condition: service_healthy }
+      db-init: { condition: service_completed_successfully }
 
   # Everything played in a campaign: campaigns and members, then character sheets (ADR-020).
   game:
