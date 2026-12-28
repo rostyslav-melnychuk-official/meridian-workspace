@@ -64,7 +64,7 @@ export class SheetsController {
     return this.views.detail(actor, sheet);
   }
 
-  /** Sets only the power reserve; last write wins. */
+  /** Sets only the power reserve, with an optional reason; last write wins. */
   @Put('power-reserve')
   @ZodResponse({ status: 200, type: SheetDetailDto, description: 'The sheet' })
   @ApiResponse({ status: 400, type: ProblemDto, description: 'VALIDATION_FAILED' })
@@ -75,7 +75,12 @@ export class SheetsController {
     @Param() params: SheetParamsDto,
     @Body() body: SetPowerReserveRequestDto,
   ) {
-    const sheet = await this.characters.setPowerReserve(actor, params.sheetId, body.level);
+    const sheet = await this.characters.setPowerReserve(
+      actor,
+      params.sheetId,
+      body.level,
+      body.reason,
+    );
     return this.views.detail(actor, sheet);
   }
 

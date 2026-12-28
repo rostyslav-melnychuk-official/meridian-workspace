@@ -31,24 +31,293 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
       class="divide-y-2 divide-ink/20"
     >
       <li
-        class="flex items-center gap-3 py-3"
+        class="relative py-3"
       >
         <div
-          class="min-w-0 flex-1 space-y-1"
+          class="space-y-1 sm:pr-16"
         >
           <div
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
-            <a
-              class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
-              data-discover="true"
-              href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02"
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-2 min-h-touch w-full pr-16 sm:min-h-0 sm:w-auto sm:pr-0"
             >
-              Rocket Girl
-            </a>
+              <a
+                class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+                data-discover="true"
+                href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02"
+              >
+                Rocket Girl
+              </a>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-2"
+            >
+              <dl
+                class="flex w-fit items-center gap-2 text-ink sm:gap-3"
+                data-slot="stat-row"
+              >
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                          stroke="var(--color-paper)"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M34 58 C26 58 24 50 30 46 L44 50"
+                        />
+                        <path
+                          d="M48 80 L48 92 M64 80 L64 92"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Brawler
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="1"
+                    >
+                      +1
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-blue"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="6"
+                      >
+                        <circle
+                          cx="66"
+                          cy="20"
+                          fill="currentColor"
+                          r="8"
+                        />
+                        <path
+                          d="M60 32 L46 52 L26 56"
+                        />
+                        <path
+                          d="M58 34 L74 46 L88 40"
+                        />
+                        <path
+                          d="M46 52 L58 66 L52 86"
+                        />
+                        <path
+                          d="M46 52 L30 70 L14 70"
+                        />
+                        <path
+                          d="M10 30 L22 34 M8 44 L20 46"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Stuntman
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="4"
+                    >
+                      +4
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-yellow"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+                        />
+                        <path
+                          d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                          stroke-width="4"
+                        />
+                        <path
+                          d="M40 54 C46 58 52 60 58 62"
+                          stroke-dasharray="3 5"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M58 62 L56 56 M58 62 L52 63"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Tactician
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="2"
+                    >
+                      +2
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M30 60 L36 80 L46 80 L42 62"
+                        />
+                        <path
+                          d="M76 40 C82 46 82 58 76 64"
+                        />
+                        <path
+                          d="M84 32 C94 44 94 60 84 72"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Symbol
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="-1"
+                    >
+                      −1
+                    </data>
+                  </dd>
+                </div>
+              </dl>
+              <span
+                class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
+                data-slot="badge"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-zap"
+                  fill="currentColor"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                >
+                  1
+                </span>
+                <span
+                  class="sr-only"
+                >
+                  Power reserve 1
+                </span>
+              </span>
+            </div>
           </div>
           <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+            class="text-sm"
           >
             <span
               class="flex min-w-0 items-center gap-2"
@@ -72,18 +341,12 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
                 Rookie
               </span>
             </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
-              data-slot="badge"
-            >
-              Power reserve 1
-            </span>
           </div>
         </div>
         <button
           aria-expanded="false"
           aria-haspopup="menu"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shrink-0"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 absolute top-3 right-0"
           data-slot="button"
           data-state="closed"
           id="radix-_r_h_"
@@ -131,25 +394,294 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
         </button>
       </li>
       <li
-        class="flex items-center gap-3 py-3"
+        class="relative py-3"
       >
         <div
-          class="min-w-0 flex-1 space-y-1"
+          class="space-y-1 sm:pr-16"
         >
           <div
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
-            <a
-              class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
-              data-discover="true"
-              href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c03"
-              lang="uk"
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-2 min-h-touch w-full pr-16 sm:min-h-0 sm:w-auto sm:pr-0"
             >
-              Стратег
-            </a>
+              <a
+                class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+                data-discover="true"
+                href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c03"
+                lang="uk"
+              >
+                Стратег
+              </a>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-2"
+            >
+              <dl
+                class="flex w-fit items-center gap-2 text-ink sm:gap-3"
+                data-slot="stat-row"
+              >
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                          stroke="var(--color-paper)"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M34 58 C26 58 24 50 30 46 L44 50"
+                        />
+                        <path
+                          d="M48 80 L48 92 M64 80 L64 92"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Brawler
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="1"
+                    >
+                      +1
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-blue"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="6"
+                      >
+                        <circle
+                          cx="66"
+                          cy="20"
+                          fill="currentColor"
+                          r="8"
+                        />
+                        <path
+                          d="M60 32 L46 52 L26 56"
+                        />
+                        <path
+                          d="M58 34 L74 46 L88 40"
+                        />
+                        <path
+                          d="M46 52 L58 66 L52 86"
+                        />
+                        <path
+                          d="M46 52 L30 70 L14 70"
+                        />
+                        <path
+                          d="M10 30 L22 34 M8 44 L20 46"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Stuntman
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="4"
+                    >
+                      +4
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-yellow"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+                        />
+                        <path
+                          d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                          stroke-width="4"
+                        />
+                        <path
+                          d="M40 54 C46 58 52 60 58 62"
+                          stroke-dasharray="3 5"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M58 62 L56 56 M58 62 L52 63"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Tactician
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="2"
+                    >
+                      +2
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M30 60 L36 80 L46 80 L42 62"
+                        />
+                        <path
+                          d="M76 40 C82 46 82 58 76 64"
+                        />
+                        <path
+                          d="M84 32 C94 44 94 60 84 72"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Symbol
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="-1"
+                    >
+                      −1
+                    </data>
+                  </dd>
+                </div>
+              </dl>
+              <span
+                class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red"
+                data-slot="badge"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-zap"
+                  fill="currentColor"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                >
+                  4
+                </span>
+                <span
+                  class="sr-only"
+                >
+                  Power reserve 4
+                </span>
+              </span>
+            </div>
           </div>
           <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+            class="text-sm"
           >
             <span
               class="flex min-w-0 items-center gap-2"
@@ -181,18 +713,12 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
                 Former member
               </span>
             </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red"
-              data-slot="badge"
-            >
-              Power reserve 4
-            </span>
           </div>
         </div>
         <button
           aria-expanded="false"
           aria-haspopup="menu"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shrink-0"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 absolute top-3 right-0"
           data-slot="button"
           data-state="closed"
           id="radix-_r_j_"
@@ -240,43 +766,306 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
         </button>
       </li>
       <li
-        class="flex items-center gap-3 py-3"
+        class="relative py-3"
       >
         <div
-          class="min-w-0 flex-1 space-y-1"
+          class="space-y-1 sm:pr-16"
         >
           <div
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
-            <a
-              class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
-              data-discover="true"
-              href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
-              lang="uk"
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-2 min-h-touch w-full pr-16 sm:min-h-0 sm:w-auto sm:pr-0"
             >
-              Тінь
-            </a>
+              <a
+                class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+                data-discover="true"
+                href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c01"
+                lang="uk"
+              >
+                Тінь
+              </a>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-2"
+            >
+              <dl
+                class="flex w-fit items-center gap-2 text-ink sm:gap-3"
+                data-slot="stat-row"
+              >
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                          stroke="var(--color-paper)"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M34 58 C26 58 24 50 30 46 L44 50"
+                        />
+                        <path
+                          d="M48 80 L48 92 M64 80 L64 92"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Brawler
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="1"
+                    >
+                      +1
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-blue"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="6"
+                      >
+                        <circle
+                          cx="66"
+                          cy="20"
+                          fill="currentColor"
+                          r="8"
+                        />
+                        <path
+                          d="M60 32 L46 52 L26 56"
+                        />
+                        <path
+                          d="M58 34 L74 46 L88 40"
+                        />
+                        <path
+                          d="M46 52 L58 66 L52 86"
+                        />
+                        <path
+                          d="M46 52 L30 70 L14 70"
+                        />
+                        <path
+                          d="M10 30 L22 34 M8 44 L20 46"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Stuntman
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="4"
+                    >
+                      +4
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-yellow"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+                        />
+                        <path
+                          d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                          stroke-width="4"
+                        />
+                        <path
+                          d="M40 54 C46 58 52 60 58 62"
+                          stroke-dasharray="3 5"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M58 62 L56 56 M58 62 L52 63"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Tactician
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="2"
+                    >
+                      +2
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M30 60 L36 80 L46 80 L42 62"
+                        />
+                        <path
+                          d="M76 40 C82 46 82 58 76 64"
+                        />
+                        <path
+                          d="M84 32 C94 44 94 60 84 72"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Symbol
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="-1"
+                    >
+                      −1
+                    </data>
+                  </dd>
+                </div>
+              </dl>
+              <span
+                class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
+                data-slot="badge"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-zap"
+                  fill="currentColor"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                >
+                  0
+                </span>
+                <span
+                  class="sr-only"
+                >
+                  Power reserve 0
+                </span>
+              </span>
+            </div>
           </div>
           <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+            class="text-sm"
           >
             <span
               class="text-ink-muted"
             >
               Unassigned
             </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-blue text-on-hero-blue"
-              data-slot="badge"
-            >
-              Power reserve 0
-            </span>
           </div>
         </div>
         <button
           aria-expanded="false"
           aria-haspopup="menu"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shrink-0"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 absolute top-3 right-0"
           data-slot="button"
           data-state="closed"
           id="radix-_r_l_"
@@ -324,49 +1113,312 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
         </button>
       </li>
       <li
-        class="flex items-center gap-3 py-3"
+        class="relative py-3"
       >
         <div
-          class="min-w-0 flex-1 space-y-1"
+          class="space-y-1 sm:pr-16"
         >
           <div
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
-            <a
-              class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
-              data-discover="true"
-              href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c04"
-              lang="uk"
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-2 min-h-touch w-full pr-16 sm:min-h-0 sm:w-auto sm:pr-0"
             >
-              Полум’я
-            </a>
-            <span
-              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-ink text-white"
-              data-slot="badge"
+              <a
+                class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+                data-discover="true"
+                href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c04"
+                lang="uk"
+              >
+                Полум’я
+              </a>
+              <span
+                class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-ink text-white"
+                data-slot="badge"
+              >
+                Archived
+              </span>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-2"
             >
-              Archived
-            </span>
+              <dl
+                class="flex w-fit items-center gap-2 text-ink sm:gap-3"
+                data-slot="stat-row"
+              >
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                          stroke="var(--color-paper)"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M34 58 C26 58 24 50 30 46 L44 50"
+                        />
+                        <path
+                          d="M48 80 L48 92 M64 80 L64 92"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Brawler
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="1"
+                    >
+                      +1
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-blue"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="6"
+                      >
+                        <circle
+                          cx="66"
+                          cy="20"
+                          fill="currentColor"
+                          r="8"
+                        />
+                        <path
+                          d="M60 32 L46 52 L26 56"
+                        />
+                        <path
+                          d="M58 34 L74 46 L88 40"
+                        />
+                        <path
+                          d="M46 52 L58 66 L52 86"
+                        />
+                        <path
+                          d="M46 52 L30 70 L14 70"
+                        />
+                        <path
+                          d="M10 30 L22 34 M8 44 L20 46"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Stuntman
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="4"
+                    >
+                      +4
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-yellow"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+                        />
+                        <path
+                          d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                          stroke-width="4"
+                        />
+                        <path
+                          d="M40 54 C46 58 52 60 58 62"
+                          stroke-dasharray="3 5"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M58 62 L56 56 M58 62 L52 63"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Tactician
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="2"
+                    >
+                      +2
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M30 60 L36 80 L46 80 L42 62"
+                        />
+                        <path
+                          d="M76 40 C82 46 82 58 76 64"
+                        />
+                        <path
+                          d="M84 32 C94 44 94 60 84 72"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Symbol
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="-1"
+                    >
+                      −1
+                    </data>
+                  </dd>
+                </div>
+              </dl>
+              <span
+                class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red"
+                data-slot="badge"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-zap"
+                  fill="currentColor"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                >
+                  5
+                </span>
+                <span
+                  class="sr-only"
+                >
+                  Power reserve 5
+                </span>
+              </span>
+            </div>
           </div>
           <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+            class="text-sm"
           >
             <span
               class="text-ink-muted"
             >
               Unassigned
             </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-red text-on-hero-red"
-              data-slot="badge"
-            >
-              Power reserve 5
-            </span>
           </div>
         </div>
         <button
           aria-expanded="false"
           aria-haspopup="menu"
-          class="inline-flex cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shrink-0"
+          class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 absolute top-3 right-0"
           data-slot="button"
           data-state="closed"
           id="radix-_r_n_"
@@ -421,7 +1473,7 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
 exports[`CharactersPanel > offers a player without a character "Create my character" 1`] = `
 <div>
   <section
-    aria-labelledby="_r_1b_"
+    aria-labelledby="_r_1l_"
     class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-4"
     data-slot="panel"
   >
@@ -429,7 +1481,7 @@ exports[`CharactersPanel > offers a player without a character "Create my charac
       class="flex flex-wrap items-center justify-between gap-3"
     >
       <h2
-        id="_r_1b_"
+        id="_r_1l_"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-hero-red text-on-hero-red -rotate-1"
@@ -502,7 +1554,7 @@ exports[`CharactersPanel > shows a placeholder while loading 1`] = `
 exports[`CharactersPanel > shows a player their sheet, with no menu and no create button 1`] = `
 <div>
   <section
-    aria-labelledby="_r_18_"
+    aria-labelledby="_r_1i_"
     class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-4"
     data-slot="panel"
   >
@@ -510,7 +1562,7 @@ exports[`CharactersPanel > shows a player their sheet, with no menu and no creat
       class="flex flex-wrap items-center justify-between gap-3"
     >
       <h2
-        id="_r_18_"
+        id="_r_1i_"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-hero-red text-on-hero-red -rotate-1"
@@ -524,25 +1576,294 @@ exports[`CharactersPanel > shows a player their sheet, with no menu and no creat
       class="divide-y-2 divide-ink/20"
     >
       <li
-        class="flex items-center gap-3 py-3"
+        class="relative py-3"
       >
         <div
-          class="min-w-0 flex-1 space-y-1"
+          class="space-y-1"
         >
           <div
-            class="flex flex-wrap items-center gap-2"
+            class="flex flex-wrap items-center gap-x-4 gap-y-2"
           >
-            <a
-              class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
-              data-discover="true"
-              href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/4c9f6e5d-2a7b-4d0e-9f4a-3b5c6d7e8f04"
-              lang="uk"
+            <div
+              class="flex min-w-0 flex-wrap items-center gap-2 "
             >
-              Чемпіон
-            </a>
+              <a
+                class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+                data-discover="true"
+                href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/4c9f6e5d-2a7b-4d0e-9f4a-3b5c6d7e8f04"
+                lang="uk"
+              >
+                Чемпіон
+              </a>
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-x-6 gap-y-2"
+            >
+              <dl
+                class="flex w-fit items-center gap-2 text-ink sm:gap-3"
+                data-slot="stat-row"
+              >
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M32 46 C32 38 38 34 44 36 C46 30 54 30 56 36 C58 30 66 30 68 37 C72 33 78 36 78 43 L78 62 C78 72 70 80 60 80 L48 80 C40 80 34 74 34 66 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M44 36 L44 50 M56 36 L56 50 M68 37 L68 50"
+                          stroke="var(--color-paper)"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M34 58 C26 58 24 50 30 46 L44 50"
+                        />
+                        <path
+                          d="M48 80 L48 92 M64 80 L64 92"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Brawler
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="1"
+                    >
+                      +1
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-blue"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="6"
+                      >
+                        <circle
+                          cx="66"
+                          cy="20"
+                          fill="currentColor"
+                          r="8"
+                        />
+                        <path
+                          d="M60 32 L46 52 L26 56"
+                        />
+                        <path
+                          d="M58 34 L74 46 L88 40"
+                        />
+                        <path
+                          d="M46 52 L58 66 L52 86"
+                        />
+                        <path
+                          d="M46 52 L30 70 L14 70"
+                        />
+                        <path
+                          d="M10 30 L22 34 M8 44 L20 46"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Stuntman
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="4"
+                    >
+                      +4
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-yellow"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M30 88 L30 70 C18 64 16 48 20 36 C26 18 50 10 66 20 C78 28 82 42 78 54 L84 66 L76 68 L76 78 L62 80 L62 88"
+                        />
+                        <path
+                          d="M36 34 L44 42 M44 34 L36 42 M54 46 L62 54 M62 46 L54 54"
+                          stroke-width="4"
+                        />
+                        <path
+                          d="M40 54 C46 58 52 60 58 62"
+                          stroke-dasharray="3 5"
+                          stroke-width="3"
+                        />
+                        <path
+                          d="M58 62 L56 56 M58 62 L52 63"
+                          stroke-width="3"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Tactician
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="2"
+                    >
+                      +2
+                    </data>
+                  </dd>
+                </div>
+                <div
+                  class="flex items-center gap-1"
+                >
+                  <dt>
+                    <svg
+                      aria-hidden="true"
+                      class="text-ink size-6 sm:size-7"
+                      viewBox="0 0 100 100"
+                    >
+                      <path
+                        class="text-hero-red"
+                        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+                        fill="currentColor"
+                      />
+                      <g
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="5"
+                      >
+                        <path
+                          d="M22 44 L22 60 L36 60 L66 78 L66 26 L36 44 Z"
+                          fill="currentColor"
+                          fill-opacity="0.9"
+                        />
+                        <path
+                          d="M30 60 L36 80 L46 80 L42 62"
+                        />
+                        <path
+                          d="M76 40 C82 46 82 58 76 64"
+                        />
+                        <path
+                          d="M84 32 C94 44 94 60 84 72"
+                        />
+                      </g>
+                    </svg>
+                    <span
+                      class="sr-only"
+                    >
+                      Symbol
+                    </span>
+                  </dt>
+                  <dd
+                    class="font-display text-xl leading-none font-black"
+                  >
+                    <data
+                      value="-1"
+                    >
+                      −1
+                    </data>
+                  </dd>
+                </div>
+              </dl>
+              <span
+                class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-yellow text-on-hero-yellow"
+                data-slot="badge"
+              >
+                <svg
+                  aria-hidden="true"
+                  class="lucide lucide-zap"
+                  fill="currentColor"
+                  height="24"
+                  stroke="currentColor"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                >
+                  2
+                </span>
+                <span
+                  class="sr-only"
+                >
+                  Power reserve 2
+                </span>
+              </span>
+            </div>
           </div>
           <div
-            class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+            class="text-sm"
           >
             <span
               class="flex min-w-0 items-center gap-2"
@@ -568,12 +1889,6 @@ exports[`CharactersPanel > shows a player their sheet, with no menu and no creat
                 Чемпіон Сили
               </span>
             </span>
-            <span
-              class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-hero-yellow text-on-hero-yellow"
-              data-slot="badge"
-            >
-              Power reserve 2
-            </span>
           </div>
         </div>
       </li>
@@ -585,7 +1900,7 @@ exports[`CharactersPanel > shows a player their sheet, with no menu and no creat
 exports[`CharactersPanel > shows the GM how to start when there are no characters 1`] = `
 <div>
   <section
-    aria-labelledby="_r_10_"
+    aria-labelledby="_r_1a_"
     class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop space-y-4"
     data-slot="panel"
   >
@@ -593,7 +1908,7 @@ exports[`CharactersPanel > shows the GM how to start when there are no character
       class="flex flex-wrap items-center justify-between gap-3"
     >
       <h2
-        id="_r_10_"
+        id="_r_1a_"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-hero-red text-on-hero-red -rotate-1"

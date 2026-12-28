@@ -2,17 +2,20 @@ import {
   Badge,
   Banner,
   Button,
+  Doodle,
   LabelTag,
   Panel,
-  PowerReserveTrack,
+  PortraitFrame,
+  PowerReserveCurrent,
   Skeleton,
-  StatTile,
+  StatStrip,
 } from '@meridian/ui';
 import { useId, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 import type { MessageId } from '../../../shared/i18n';
-import { POWER_RESERVE_LEVELS, type SheetView } from '../lib/sheets';
+import { POWER_RESERVE_LEVELS, type SheetView, type WrittenText } from '../lib/sheets';
+import { labelledStats } from '../lib/stat-labels';
 import { SheetEditForm, type SheetEditFormProps } from './SheetEditForm';
 
 export interface SheetScreenProps {
@@ -23,8 +26,8 @@ export interface SheetScreenProps {
   onRetry: () => void;
   campaignHref: string;
   sheet: SheetView | null;
-  /** The quick power-reserve tap; absent when the viewer can't change it. */
-  onPowerReserve: ((level: number) => void) | undefined;
+  /** "Change" with its pop-up; shown only to a viewer who may edit the sheet. */
+  powerReserveAction: ReactNode;
   isEditing: boolean;
   onEdit: () => void;
   edit: SheetEditFormProps;
@@ -32,8 +35,8 @@ export interface SheetScreenProps {
 
 /**
  * One character sheet (character-sheets spec "Sheet screen"), laid out like the campaign's paper
- * sheet: names, the four stats, the power-reserve track, texts and lists. Player text is shown as
- * written. "Edit" swaps the read view for the form on the same route.
+ * sheet: names beside a portrait, the four stats beside the power reserve, then signature moves,
+ * abilities, limitations, allies and enemies, and origin. Player text is shown as written. "Edit" swaps the read view for the form on the same route.
  */
 export function SheetScreen({
   isLoading,
@@ -42,7 +45,7 @@ export function SheetScreen({
   onRetry,
   campaignHref,
   sheet,
-  onPowerReserve,
+  powerReserveAction,
   isEditing,
   onEdit,
   edit,
@@ -55,18 +58,7 @@ export function SheetScreen({
         </Link>
       </Button>
       {isLoading ? (
-        <Panel tone="paper-aged" aria-busy="true" className="space-y-3">
-          <Skeleton tone="paper" className="h-12 w-2/3" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} tone="paper" className="h-36" />
-            ))}
-          </div>
-          <Skeleton tone="paper" className="h-48 w-full" />
-          <span className="sr-only">
-            <FormattedMessage id="common.loading" />
-          </span>
-        </Panel>
+        <SheetSkeleton />
       ) : isNotFound ? (
         <Panel edge="torn">
           <p role="alert">
@@ -85,178 +77,267 @@ export function SheetScreen({
       ) : isEditing ? (
         <SheetEditForm {...edit} />
       ) : (
-        <SheetReadView sheet={sheet} onPowerReserve={onPowerReserve} onEdit={onEdit} />
+        <SheetReadView sheet={sheet} powerReserveAction={powerReserveAction} onEdit={onEdit} />
       )}
+    </div>
+  );
+}
+
+/** The sheet's grid: phone order in the DOM, 60/40 rows and then pairs on desktop. */
+const TOP_ROW = 'md:grid md:grid-cols-5 md:gap-6';
+const PAIR = 'grid gap-6 md:grid-cols-2';
+
+/** Placeholders in the places of the read view's blocks, so loading doesn't shift the layout. */
+function SheetSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-6">
+      <Skeleton className="h-16 w-full" />
+      <div className={`flex gap-4 ${TOP_ROW}`}>
+        <Skeleton className="h-40 flex-1 md:col-span-3 md:h-72" />
+        <Skeleton className="h-32 w-24 md:col-span-2 md:h-72 md:w-56 md:justify-self-center" />
+      </div>
+      <div className={`flex flex-col gap-6 ${TOP_ROW}`}>
+        <Skeleton className="h-36 md:col-span-3" />
+        <Skeleton className="h-36 md:col-span-2" />
+      </div>
+      <Skeleton className="h-40 w-full" />
+      <div className={PAIR}>
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-36" />
+        ))}
+      </div>
+      <span className="sr-only">
+        <FormattedMessage id="common.loading" />
+      </span>
     </div>
   );
 }
 
 function SheetReadView({
   sheet,
-  onPowerReserve,
+  powerReserveAction,
   onEdit,
 }: {
   sheet: SheetView;
-  onPowerReserve: ((level: number) => void) | undefined;
+  powerReserveAction: ReactNode;
   onEdit: () => void;
 }) {
   const intl = useIntl();
-  const statsTitleId = useId();
-  const reserveTitleId = useId();
-  const levels = POWER_RESERVE_LEVELS.map(({ titleId, lineId }) => ({
-    title: intl.formatMessage({ id: titleId }),
-    ...(lineId && { line: intl.formatMessage({ id: lineId }) }),
-  }));
+  const reserve = POWER_RESERVE_LEVELS[sheet.powerReserve];
 
   return (
     <>
-      <header>
-        <Panel className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <Banner
-              as="h1"
-              size="lg"
-              tilt="left"
-              lang={sheet.heroName.lang}
-              className="max-w-full wrap-anywhere"
-            >
-              {sheet.heroName.text}
-            </Banner>
-            {sheet.canEdit && (
-              <Button variant="primary" onClick={onEdit}>
-                <FormattedMessage id="sheet.edit" />
-              </Button>
-            )}
-          </div>
-          <dl className="grid gap-1 sm:grid-cols-[auto_1fr] sm:gap-x-4">
-            <dt className="font-display font-extrabold uppercase italic">
-              <FormattedMessage id="sheet.realName" />
-            </dt>
-            <dd className="wrap-anywhere" lang={sheet.realName?.lang}>
-              {sheet.realName ? (
-                sheet.realName.text
-              ) : (
-                <span className="text-ink-muted">
-                  <FormattedMessage id="sheet.realName.unknown" />
-                </span>
-              )}
-            </dd>
-          </dl>
-          <p className="text-sm">
-            {sheet.assignee ? (
-              <FormattedMessage
-                id="sheet.playedBy"
-                values={{
-                  name: (
-                    <span lang={sheet.assignee.nameLang} className="font-medium">
-                      {sheet.assignee.name}
-                    </span>
-                  ),
-                }}
-              />
-            ) : (
-              <span className="text-ink-muted">
-                <FormattedMessage id="sheet.unassigned" />
+      <SheetBar sheet={sheet} onEdit={onEdit} />
+
+      <div className={`flex items-start gap-4 ${TOP_ROW}`}>
+        <Panel as="section" className="min-w-0 flex-1 self-stretch md:col-span-3">
+          <dl className="flex h-full flex-col justify-center gap-5">
+            <NameLine labelId="sheet.heroName">
+              <h1
+                lang={sheet.heroName.lang}
+                className="font-display text-3xl leading-tight font-black wrap-anywhere uppercase italic md:text-5xl"
+              >
+                {sheet.heroName.text}
+              </h1>
+            </NameLine>
+            <NameLine labelId="sheet.realName">
+              <span lang={sheet.realName?.lang} className="text-lg wrap-anywhere md:text-xl">
+                {sheet.realName ? (
+                  sheet.realName.text
+                ) : (
+                  <span className="text-ink-muted">
+                    <FormattedMessage id="sheet.realName.unknown" />
+                  </span>
+                )}
               </span>
-            )}
-          </p>
-          {sheet.isArchived && (
-            <div className="flex flex-wrap items-center gap-3">
-              <Badge tone="ink" tilt="right">
-                <FormattedMessage id="sheet.archived" />
-              </Badge>
-              <p className="text-sm">
-                <FormattedMessage id="sheet.archivedHint" />
-              </p>
-            </div>
-          )}
+            </NameLine>
+          </dl>
         </Panel>
-      </header>
-
-      <section aria-labelledby={statsTitleId} className="flex flex-col gap-3">
-        <h2 id={statsTitleId}>
-          <LabelTag tone="red">
-            <FormattedMessage id="sheet.stats" />
-          </LabelTag>
-        </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {sheet.stats.map((stat) => (
-            <StatTile
-              key={stat.key}
-              label={intl.formatMessage({ id: stat.labelId })}
-              value={stat.value}
-              icon={stat.icon}
-              accent={stat.accent}
-            />
-          ))}
-        </div>
-      </section>
-
-      <Panel
-        as="section"
-        tone="paper-aged"
-        aria-labelledby={reserveTitleId}
-        className="flex flex-col gap-3"
-      >
-        <h2 id={reserveTitleId}>
-          <LabelTag>
-            <FormattedMessage id="sheet.powerReserve" />
-          </LabelTag>
-        </h2>
-        <PowerReserveTrack
-          level={sheet.powerReserve}
-          levels={levels}
-          label={intl.formatMessage({ id: 'sheet.powerReserve' })}
-          {...(onPowerReserve && { onSelect: onPowerReserve })}
-        />
-      </Panel>
-
-      <div className="grid gap-6 md:grid-cols-3">
-        {sheet.texts.map((text) => (
-          <TextPanel key={text.key} labelId={text.labelId}>
-            {text.text ? (
-              <p lang={text.text.lang} className="whitespace-pre-line wrap-anywhere">
-                {text.text.text}
-              </p>
-            ) : null}
-          </TextPanel>
-        ))}
+        <PortraitFrame className="mt-2 w-24 shrink-0 md:col-span-2 md:w-56 md:justify-self-center" />
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {sheet.lists.map((list) => (
-          <TextPanel key={list.key} labelId={list.labelId}>
-            {list.items.length > 0 ? (
-              <ul className="list-disc space-y-1 pl-5">
-                {list.items.map((item, index) => (
-                  <li key={index} lang={item.lang} className="wrap-anywhere">
-                    {item.text}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </TextPanel>
-        ))}
+      <div className={`flex flex-col gap-6 ${TOP_ROW}`}>
+        <section
+          aria-label={intl.formatMessage({ id: 'sheet.stats' })}
+          className="min-w-0 md:col-span-3"
+        >
+          <StatStrip stats={labelledStats(intl, sheet.stats)} className="md:h-full" />
+        </section>
+        <Block labelId="sheet.powerReserve" tag="red" tone="paper" className="md:col-span-2">
+          {reserve && (
+            <PowerReserveCurrent
+              level={sheet.powerReserve}
+              title={intl.formatMessage({ id: reserve.titleId })}
+              {...(reserve.lineId && { line: intl.formatMessage({ id: reserve.lineId }) })}
+              action={sheet.canEdit ? powerReserveAction : null}
+            />
+          )}
+        </Block>
+      </div>
+
+      <SignatureMoves items={sheet.signatureMoves} />
+
+      <div className={PAIR}>
+        <Block labelId="sheet.abilities">
+          <WrittenBlock text={sheet.abilities} />
+        </Block>
+        <Block labelId="sheet.limitations">
+          <WrittenBlock text={sheet.limitations} />
+        </Block>
+        <Block labelId="sheet.alliesAndEnemies" doodle="scribble-x">
+          <WrittenList items={sheet.alliesAndEnemies} className="marker:text-ink" />
+        </Block>
+        <Block labelId="sheet.origin" doodle="star">
+          <WrittenBlock text={sheet.origin} />
+        </Block>
       </div>
     </>
   );
 }
 
-/** A labelled paper panel; "Not filled in yet." when empty. */
-function TextPanel({ labelId, children }: { labelId: MessageId; children: ReactNode }) {
-  const titleId = useId();
+/** The slim bar above the sheet: who plays the hero, whether it is archived, and "Edit sheet". */
+function SheetBar({ sheet, onEdit }: { sheet: SheetView; onEdit: () => void }) {
   return (
-    <Panel as="section" aria-labelledby={titleId} className="flex flex-col gap-3">
-      <h2 id={titleId}>
+    <Panel className="flex flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 sm:py-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="wrap-anywhere">
+          {sheet.assignee ? (
+            <FormattedMessage
+              id="sheet.playedBy"
+              values={{
+                name: (
+                  <span lang={sheet.assignee.nameLang} className="font-medium">
+                    {sheet.assignee.name}
+                  </span>
+                ),
+              }}
+            />
+          ) : (
+            <span className="text-ink-muted">
+              <FormattedMessage id="sheet.unassigned" />
+            </span>
+          )}
+        </p>
+        {sheet.isArchived && (
+          <>
+            <Badge tone="ink" tilt="right">
+              <FormattedMessage id="sheet.archived" />
+            </Badge>
+            <p className="text-sm">
+              <FormattedMessage id="sheet.archivedHint" />
+            </p>
+          </>
+        )}
+      </div>
+      {sheet.canEdit && (
+        <Button variant="primary" size="sm" onClick={onEdit}>
+          <FormattedMessage id="sheet.edit" />
+        </Button>
+      )}
+    </Panel>
+  );
+}
+
+/** A name on a ruled line with its black label tag: beside it on desktop, above it on a phone. */
+function NameLine({ labelId, children }: { labelId: MessageId; children: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-1 md:flex-row md:items-end md:gap-4">
+      <dt className="shrink-0 md:w-28">
         <LabelTag>
           <FormattedMessage id={labelId} />
         </LabelTag>
-      </h2>
-      {children ?? (
-        <p className="text-ink-muted">
-          <FormattedMessage id="sheet.empty" />
-        </p>
-      )}
+      </dt>
+      <dd className="w-full min-w-0 flex-1 border-b-2 border-ink pb-1">{children}</dd>
+    </div>
+  );
+}
+
+/** What the hero is known for: the one block with a red frame, right after the top rows. */
+function SignatureMoves({ items }: { items: WrittenText[] }) {
+  const titleId = useId();
+  return (
+    <Panel
+      as="section"
+      tone="paper-aged"
+      accent="red"
+      aria-labelledby={titleId}
+      className="flex flex-col items-start gap-4"
+    >
+      <Banner id={titleId} tone="ink-red">
+        <FormattedMessage id="sheet.signatureMoves" />
+      </Banner>
+      <Doodle shape="bolt" className="absolute -top-5 right-4 rotate-12 text-hero-yellow" />
+      <WrittenList items={items} className="marker:text-hero-red" />
     </Panel>
+  );
+}
+
+/** A labelled piece of paper with one part of the sheet. */
+function Block({
+  labelId,
+  tag = 'ink',
+  tone = 'paper-aged',
+  doodle,
+  className,
+  children,
+}: {
+  labelId: MessageId;
+  tag?: 'ink' | 'red';
+  tone?: 'paper' | 'paper-aged';
+  /** Scribbled on the top edge. */
+  doodle?: 'star' | 'scribble-x';
+  className?: string;
+  children: ReactNode;
+}) {
+  const titleId = useId();
+  return (
+    <Panel
+      as="section"
+      tone={tone}
+      aria-labelledby={titleId}
+      className={`flex min-w-0 flex-col gap-3 ${className ?? ''}`}
+    >
+      <h2 id={titleId}>
+        <LabelTag tone={tag}>
+          <FormattedMessage id={labelId} />
+        </LabelTag>
+      </h2>
+      {doodle && (
+        <Doodle shape={doodle} className="absolute -top-4 right-4 size-10 text-hero-red" />
+      )}
+      {children}
+    </Panel>
+  );
+}
+
+function NotFilledIn() {
+  return (
+    <p className="text-ink-muted">
+      <FormattedMessage id="sheet.empty" />
+    </p>
+  );
+}
+
+/** Player text as written, on notebook rules. */
+function WrittenBlock({ text }: { text: WrittenText | null }) {
+  if (!text) return <NotFilledIn />;
+  return (
+    <p lang={text.lang} className="lined whitespace-pre-line wrap-anywhere">
+      {text.text}
+    </p>
+  );
+}
+
+/** Player-written items as written, on notebook rules; `className` colours the dots. */
+function WrittenList({ items, className }: { items: WrittenText[]; className: string }) {
+  if (items.length === 0) return <NotFilledIn />;
+  return (
+    <ul className={`w-full list-disc pl-5 ${className}`}>
+      {items.map((item, index) => (
+        <li key={index} lang={item.lang} className="lined wrap-anywhere">
+          {item.text}
+        </li>
+      ))}
+    </ul>
   );
 }

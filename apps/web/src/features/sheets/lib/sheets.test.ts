@@ -23,6 +23,18 @@ describe('toSheetRow', () => {
     });
   });
 
+  it('carries the four stats in the paper sheet’s order, and the power reserve', () => {
+    const row = toSheetRow(CAMPAIGN_ID, aSheetSummary());
+
+    expect(row.stats.map((s) => [s.key, s.value])).toEqual([
+      ['brawler', 1],
+      ['stuntman', 4],
+      ['tactician', 2],
+      ['symbol', -1],
+    ]);
+    expect(row.powerReserve).toBe(2);
+  });
+
   it('marks former members, unassigned and archived sheets, and read access', () => {
     const former = aSheetSummary({
       assignee: { userId: SHEET_ID, displayName: 'Rookie', isMember: false },
@@ -81,8 +93,8 @@ describe('toSheetView', () => {
     const view = toSheetView(aSheetDetail());
 
     expect(view.realName).toEqual({ text: 'Рен Оказакі', lang: 'uk' });
-    expect(view.lists[0]?.items[0]).toEqual({ text: 'Удар грому', lang: 'uk' });
-    expect(view.texts[0]?.text?.text).toContain('\n');
+    expect(view.signatureMoves[0]).toEqual({ text: 'Удар грому', lang: 'uk' });
+    expect(view.origin?.text).toContain('\n');
   });
 
   it('leaves empty fields empty, and an unknown real name unknown', () => {
@@ -94,8 +106,8 @@ describe('toSheetView', () => {
     );
 
     expect(view.realName).toBeNull();
-    expect(view.texts.find((t) => t.key === 'limitations')?.text).toBeNull();
-    expect(view.lists.find((l) => l.key === 'alliesAndEnemies')?.items).toEqual([]);
+    expect(view.limitations).toBeNull();
+    expect(view.alliesAndEnemies).toEqual([]);
   });
 
   it('allows editing only an active sheet the viewer may edit', () => {

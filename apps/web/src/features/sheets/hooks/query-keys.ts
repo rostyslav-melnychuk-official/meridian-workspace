@@ -7,6 +7,4 @@ export const sheetKeys = {
   list: (campaignId: string) => [...campaignScope(campaignId), 'sheets'] as const,
   /** The campaign itself, shared with the campaigns feature. */
   campaign: (campaignId: string) => campaignScope(campaignId),
-  /** Serialises power-reserve taps on one sheet, so the last tap wins on the server too. */
-  powerReserve: (sheetId: string) => [...sheetKeys.all, 'power-reserve', sheetId] as const,
 };

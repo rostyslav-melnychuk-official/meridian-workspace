@@ -8,7 +8,7 @@ const meta = {
   component: Banner,
   args: { children: 'Power reserve' },
   argTypes: {
-    tone: { control: 'inline-radio', options: ['red', 'ink'] },
+    tone: { control: 'inline-radio', options: ['red', 'ink', 'ink-red'] },
     size: { control: 'inline-radio', options: ['md', 'lg'] },
     tilt: { control: 'inline-radio', options: ['none', 'left', 'right'] },
     as: { control: 'inline-radio', options: ['h1', 'h2', 'h3', 'h4', 'p'] },
@@ -25,6 +25,8 @@ export const Red: Story = {
 };
 
 export const Ink: Story = { args: { tone: 'ink', children: 'Allies and enemies' } };
+
+export const InkRed: Story = { args: { tone: 'ink-red', children: 'Signature moves' } };
 
 export const Large: Story = { args: { size: 'lg', as: 'h1', children: 'Hero registry' } };
 

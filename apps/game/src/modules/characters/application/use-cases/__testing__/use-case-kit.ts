@@ -79,7 +79,7 @@ export function useCaseKit() {
     list: new ListSheetsUseCase(sheets, membership),
     get: new GetSheetUseCase(sheets, membership),
     update: new UpdateSheetUseCase(sheets, membership, clock),
-    setPowerReserve: new SetPowerReserveUseCase(sheets, membership, clock),
+    setPowerReserve: new SetPowerReserveUseCase(sheets, membership, ids, clock),
     assign: new AssignSheetUseCase(sheets, membership, clock),
     setStatus: new SetSheetStatusUseCase(sheets, membership, clock),
     remove: new DeleteSheetUseCase(sheets, membership),

@@ -4,19 +4,16 @@ import {
   type SheetContent,
   type SheetContentInput,
 } from '@meridian/api-schemas';
-import { toast } from '@meridian/ui';
 import { useState } from 'react';
 import { useForm, type UseFormReturn } from 'react-hook-form';
-import { useIntl } from 'react-intl';
 import { useParams } from 'react-router';
 import { isApiError } from '../../../shared/api';
 import { applyServerErrors, formLevelErrorId } from '../../../shared/form';
-import type { MessageId } from '../../../shared/i18n';
 import { appPaths } from '../../../shared/lib/app-paths';
 import { toErrorMessageId } from '../../../shared/lib/error-message';
 import { toFormValues, toSheetView } from '../lib/sheets';
 import type { SheetScreenProps } from '../ui/SheetScreen';
-import { useSetPowerReserve, useSheet, useUpdateSheet } from './sheets.queries';
+import { useSheet, useUpdateSheet } from './sheets.queries';
 
 /**
  * The gateway checks `{ version, content }`, so its field paths start with `content.`; the form
@@ -32,15 +29,12 @@ function contentErrors(form: UseFormReturn<SheetContentInput, unknown, SheetCont
 
 /**
  * `/campaigns/:campaignId/sheets/:sheetId` (character-sheets spec "Sheet screen"): the read view,
- * the quick power-reserve control, and "Edit" opening the form on the same route. Whether the
- * viewer may edit comes from the API's `myAccess`; game decides.
+ * and "Edit" opening the form on the same route. Whether the viewer may edit comes from the API's `myAccess`; game decides.
  */
 export function useSheetScreen() {
   const { campaignId = '', sheetId = '' } = useParams();
-  const intl = useIntl();
   const query = useSheet(sheetId);
   const update = useUpdateSheet(sheetId);
-  const setLevel = useSetPowerReserve(sheetId);
   // The version the open form started from; null while reading.
   const [editVersion, setEditVersion] = useState<number | null>(null);
   const form = useForm<SheetContentInput, unknown, SheetContent>({
@@ -59,24 +53,13 @@ export function useSheetScreen() {
     setEditVersion(from.version);
   };
 
-  const props: SheetScreenProps = {
+  const props: Omit<SheetScreenProps, 'powerReserveAction'> = {
     isLoading: query.isPending,
     isNotFound,
     errorMessageId: query.data || isNotFound ? null : toErrorMessageId(query.error),
     onRetry: () => void query.refetch(),
     campaignHref: appPaths.campaign(campaignId),
     sheet,
-    onPowerReserve:
-      sheet?.canEdit && editVersion === null
-        ? (level) => {
-            setLevel.mutate(level, {
-              onError: (error) => {
-                const id: MessageId = toErrorMessageId(error) ?? 'error.INTERNAL';
-                toast.error(intl.formatMessage({ id }));
-              },
-            });
-          }
-        : undefined,
     isEditing: editVersion !== null && sheet?.canEdit === true,
     onEdit: () => {
       startEditing();

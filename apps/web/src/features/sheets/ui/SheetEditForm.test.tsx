@@ -49,6 +49,27 @@ describe('SheetEditForm', () => {
     expect(container).toMatchSnapshot();
   });
 
+  it('character-sheets › Edit form follows the sheet', () => {
+    renderForm();
+
+    const inOrder = [
+      screen.getByLabelText('Hero name'),
+      screen.getByLabelText('Real name'),
+      screen.getByRole('group', { name: 'Stats' }),
+      screen.getByRole('textbox', { name: 'Signature moves, item 1' }),
+      screen.getByLabelText('Abilities'),
+      screen.getByLabelText('Limitations'),
+      screen.getByRole('textbox', { name: 'Allies and enemies, item 1' }),
+      screen.getByLabelText('Origin'),
+    ];
+    for (const [i, field] of inOrder.entries()) {
+      const next = inOrder[i + 1];
+      if (next) {
+        expect(field.compareDocumentPosition(next)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      }
+    }
+  });
+
   it('character-sheets › Player edits a sheet assigned to them (typed values are submitted)', async () => {
     const { onValid } = renderForm();
 

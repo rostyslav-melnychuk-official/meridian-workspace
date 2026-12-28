@@ -4,6 +4,7 @@ import {
   CreateSheetRequestSchema,
   SetPowerReserveRequestSchema,
   SheetDetailSchema,
+  SheetSummarySchema,
   UpdateSheetRequestSchema,
 } from './sheets.js';
 
@@ -111,12 +112,51 @@ describe('sheet requests', () => {
   it('character-sheets › Power reserve level is checked', () => {
     expect(SetPowerReserveRequestSchema.safeParse({ level: -1 }).success).toBe(false);
     expect(SetPowerReserveRequestSchema.safeParse({ level: 6 }).success).toBe(false);
-    expect(SetPowerReserveRequestSchema.parse({ level: 0 })).toEqual({ level: 0 });
+    expect(SetPowerReserveRequestSchema.parse({ level: 0 })).toEqual({ level: 0, reason: '' });
+  });
+
+  it('character-sheets › Reason is optional', () => {
+    expect(SetPowerReserveRequestSchema.parse({ level: 1 }).reason).toBe('');
+    expect(SetPowerReserveRequestSchema.parse({ level: 1, reason: '  \n ' }).reason).toBe('');
+    expect(SetPowerReserveRequestSchema.parse({ level: 1, reason: ' Бій з Чемпіоном ' })).toEqual({
+      level: 1,
+      reason: 'Бій з Чемпіоном',
+    });
+  });
+
+  it('character-sheets › Reason length is checked', () => {
+    for (const letter of ['я', '🦸']) {
+      const at = (n: number) =>
+        SetPowerReserveRequestSchema.safeParse({ level: 1, reason: letter.repeat(n) });
+      expect(at(300).success).toBe(true);
+      expect(at(301).error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
+        ['reason', 'validation.tooLong'],
+      ]);
+    }
   });
 
   it('unassigns with null', () => {
     expect(AssignSheetRequestSchema.parse({ userId: null })).toEqual({ userId: null });
     expect(AssignSheetRequestSchema.safeParse({ userId: 'nope' }).success).toBe(false);
+  });
+});
+
+describe('SheetSummarySchema', () => {
+  it('carries the four stats and the power reserve', () => {
+    const summary = {
+      id: '0193f4a0-0000-7000-8000-000000000001',
+      heroName: 'Sketch',
+      status: 'active',
+      brawler: 1,
+      stuntman: 4,
+      tactician: 2,
+      symbol: -1,
+      powerReserve: 2,
+      assignee: null,
+      myAccess: 'manage',
+    };
+    expect(SheetSummarySchema.parse(summary)).toEqual(summary);
+    expect(SheetSummarySchema.safeParse({ ...summary, symbol: undefined }).success).toBe(false);
   });
 });
 

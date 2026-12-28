@@ -62,6 +62,10 @@ packages/ui/
 
 Keep the style in tokens and UI kit components, so feature UI composes `<Panel tone="paper-aged" edge="torn">`, `<LabelTag>`, `<Banner>`, `<NumberMarker>`, `<Doodle shape="star">` and inherits the look.
 
+**Sheet pieces:** the character sheet is composed from `StatStrip` (four `StatTile`s in one frame, one row at any width), `PowerReserveCurrent` (the current level with its line and an action slot; `PowerReserveTrack` is the full 0–5 scale, for choosing), `PortraitFrame` (taped photo; empty and hidden from screen readers without an image), and `<Panel accent="red">` with `<Banner tone="ink-red">` for the one block that stands out (signature moves). `StatRow` is the one-line version of the stats, for lists. Level colours are shared through `lib/power-reserve-tone.ts`. Short notes use `<Textarea size="sm">`.
+
+**Pop-ups on phones:** `DialogContent` is capped to the screen (`max-h-overlay`) and scrolls inside, so its actions can always be reached.
+
 **One theme:** dark page, light paper cards. Text always sits on paper, never directly on the black page, except banners and tags designed for it.
 
 **Surfaces in CSS:** `surface-page` is the black spattered page. Inside it the pop shadow turns cream and the focus ring mustard (through the `--pop-color` and `--focus-ring` variables), so buttons stay visible on black. Paper laid on the page (Panel, Dialog, toasts) adds `pop-ink` to switch both back to ink. Tailwind's default palette, fonts, shadows and radii are switched off in `@theme`, so only kit tokens compile.

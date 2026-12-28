@@ -1,7 +1,8 @@
 import { CheckIcon } from 'lucide-react';
 import { type ComponentProps, type KeyboardEvent, useRef } from 'react';
-import { NumberMarker, type NumberMarkerProps } from '#components/number-marker';
+import { NumberMarker } from '#components/number-marker';
 import { cn } from '#lib/cn';
+import { powerReserveTone } from '#lib/power-reserve-tone';
 
 /** One level of the track, as text the app has already translated. */
 export interface PowerReserveLevel {
@@ -24,15 +25,6 @@ export interface PowerReserveTrackProps extends Omit<
   onSelect?: (level: number) => void;
   disabled?: boolean;
 }
-
-const tones: NonNullable<NumberMarkerProps['tone']>[] = [
-  'blue',
-  'red',
-  'blue',
-  'yellow',
-  'red',
-  'yellow',
-];
 
 /**
  * The paper sheet's reserve track: numbered levels with a title and a handwritten line, the
@@ -76,7 +68,7 @@ export function PowerReserveTrack({
     const current = index === level;
     const content = (
       <>
-        <NumberMarker tone={tones[index % tones.length]}>{index}</NumberMarker>
+        <NumberMarker tone={powerReserveTone(index)}>{index}</NumberMarker>
         <span className="min-w-0 flex-1">
           <span className="block font-display text-xl leading-tight font-extrabold uppercase italic">
             {item.title}

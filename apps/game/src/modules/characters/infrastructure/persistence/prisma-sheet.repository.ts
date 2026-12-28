@@ -8,6 +8,7 @@ import {
   SheetNotFoundError,
   SheetVersionConflictError,
 } from '../../domain/errors.js';
+import type { PowerReserveChange } from '../../domain/power-reserve-change.js';
 import type { Sheet } from '../../domain/sheet.js';
 import { SheetPersistenceMapper as M } from './sheet.persistence-mapper.js';
 
@@ -56,6 +57,17 @@ export class PrismaSheetRepository extends SheetRepository {
     if (count === 1) return;
     const exists = await this.txHost.tx.sheet.count({ where: { id: sheet.id } });
     throw exists > 0 ? new SheetVersionConflictError() : new SheetNotFoundError();
+  }
+
+  async savePowerReserve(
+    sheet: Sheet,
+    expectedVersion: number,
+    change: PowerReserveChange,
+  ): Promise<void> {
+    await this.txHost.withTransaction(async () => {
+      await this.save(sheet, expectedVersion);
+      await this.txHost.tx.powerReserveChange.create({ data: { ...change } });
+    });
   }
 
   async hasActiveSheet(campaignId: string, userId: string): Promise<boolean> {

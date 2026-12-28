@@ -86,24 +86,47 @@ const burstTone = {
   yellow: 'text-hero-yellow',
 } as const;
 
-const statTileVariants = cva(
-  'flex min-w-0 flex-col items-center gap-1 rounded-scrap border-3 border-ink bg-paper p-2 text-ink shadow-pop-sm',
-  {
-    variants: {
-      size: {
-        md: '',
-        lg: 'gap-2 p-3',
-      },
+const statTileVariants = cva('flex min-w-0 flex-col items-center gap-1 p-2 text-ink', {
+  variants: {
+    frame: {
+      card: 'rounded-scrap border-3 border-ink bg-paper shadow-pop-sm',
+      // No border, paper or shadow of its own: `StatStrip` draws one frame around the tiles.
+      none: 'justify-center px-1 sm:px-2',
     },
-    defaultVariants: { size: 'md' },
+    size: {
+      md: '',
+      lg: 'gap-2 p-3',
+    },
   },
-);
+  defaultVariants: { frame: 'card', size: 'md' },
+});
 
 /** "+4", "0", "−1": stats always show their sign. */
 export function formatSigned(value: number): string {
   if (value > 0) return `+${value}`;
   if (value < 0) return `\u2212${Math.abs(value)}`;
   return '0';
+}
+
+export interface StatDoodleProps {
+  icon: StatIcon;
+  /** The paint burst behind the icon. */
+  accent?: keyof typeof burstTone | undefined;
+  className?: string;
+}
+
+/** A stat's doodle on its paint burst. Decorative: name the stat in text beside it. */
+export function StatDoodle({ icon, accent = 'red', className }: StatDoodleProps) {
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" className={cn('text-ink', className)}>
+      <path
+        className={burstTone[accent]}
+        fill="currentColor"
+        d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
+      />
+      {icons[icon]}
+    </svg>
+  );
 }
 
 export interface StatTileProps
@@ -127,6 +150,7 @@ export function StatTile({
   value,
   accent = 'red',
   icon,
+  frame,
   size,
   className,
   ...props
@@ -136,7 +160,7 @@ export function StatTile({
     <figure
       data-slot="stat-tile"
       aria-labelledby={labelId}
-      className={cn(statTileVariants({ size }), className)}
+      className={cn(statTileVariants({ frame, size }), className)}
       {...props}
     >
       <figcaption
@@ -145,18 +169,7 @@ export function StatTile({
       >
         {label}
       </figcaption>
-      <svg
-        aria-hidden
-        viewBox="0 0 100 100"
-        className="aspect-square h-auto w-full max-w-16 text-ink"
-      >
-        <path
-          className={burstTone[accent]}
-          fill="currentColor"
-          d="M50 2 L58 26 L80 8 L74 34 L98 30 L80 50 L98 70 L74 66 L80 92 L58 74 L50 98 L42 74 L20 92 L26 66 L2 70 L20 50 L2 30 L26 34 L20 8 L42 26 Z"
-        />
-        {icons[icon]}
-      </svg>
+      <StatDoodle icon={icon} accent={accent} className="aspect-square h-auto w-full max-w-16" />
       <data
         value={value}
         className="min-w-12 border-3 border-ink bg-photo px-2 text-center font-display text-3xl leading-tight font-black"

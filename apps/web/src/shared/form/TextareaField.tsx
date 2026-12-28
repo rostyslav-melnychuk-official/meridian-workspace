@@ -11,6 +11,8 @@ export interface TextareaFieldProps {
   /** `uk` for fields that hold Ukrainian (vault or player-written) text. */
   lang?: string;
   variant?: 'lined' | 'plain';
+  /** `sm` starts at two lines, for a short note. */
+  size?: 'md' | 'sm';
   rows?: number;
   disabled?: boolean;
 }

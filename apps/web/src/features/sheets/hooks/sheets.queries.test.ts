@@ -1,4 +1,3 @@
-import type { SheetDetail } from '@meridian/api-schemas';
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { isApiError } from '../../../shared/api';
@@ -74,69 +73,48 @@ describe('sheet queries', () => {
     expect(requests.filter((r) => r.url === listPath)).toHaveLength(2);
   });
 
-  it('character-sheets › Player marks power reserve during play (shown at once, then stored)', async () => {
-    let answer: (response: Response) => void = () => undefined;
-    stubApi({
-      [`GET ${sheetPath}`]: json(200, aSheetDetail()),
-      [`GET ${listPath}`]: json(200, { sheets: [] }),
-    });
-    const { result, queryClient } = renderHookWithClient(() => ({
-      sheet: useSheet(SHEET_ID),
-      setLevel: useSetPowerReserve(SHEET_ID),
-    }));
-    await waitFor(() => {
-      expect(result.current.sheet.data?.content.powerReserve).toBe(2);
-    });
+  it('a new power reserve sends the reason, stores the answer and refreshes the list', async () => {
     const saved = aSheetDetail({
       version: 4,
       content: { ...aSheetDetail().content, powerReserve: 3 },
     });
-    stubApi({
-      // The server answers only when the test says so, to see the optimistic value first.
-      [`PUT ${sheetPath}/power-reserve`]: () =>
-        new Promise<Response>((resolve) => (answer = resolve)) as unknown as Response,
+    const { requests } = stubApi({
       [`GET ${listPath}`]: json(200, { sheets: [] }),
+      [`PUT ${sheetPath}/power-reserve`]: json(200, saved),
     });
-
-    act(() => {
-      result.current.setLevel.mutate(3);
-    });
-
-    await waitFor(() => {
-      expect(result.current.sheet.data?.content.powerReserve).toBe(3);
-    });
-    expect(result.current.sheet.data?.version).toBe(3);
-    act(() => {
-      answer(json(200, saved));
-    });
-    await waitFor(() => {
-      expect(queryClient.getQueryData<SheetDetail>(sheetKeys.detail(SHEET_ID))?.version).toBe(4);
-    });
-  });
-
-  it('the power reserve rolls back when the server refuses (422 SHEET_ARCHIVED)', async () => {
-    stubApi({
-      [`GET ${sheetPath}`]: json(200, aSheetDetail()),
-      [`PUT ${sheetPath}/power-reserve`]: problem(422, 'SHEET_ARCHIVED'),
-    });
-    const { result } = renderHookWithClient(() => ({
-      sheet: useSheet(SHEET_ID),
-      setLevel: useSetPowerReserve(SHEET_ID),
+    const { result, queryClient } = renderHookWithClient(() => ({
+      list: useCampaignSheets(CAMPAIGN_ID),
+      setPowerReserve: useSetPowerReserve(SHEET_ID),
     }));
     await waitFor(() => {
-      expect(result.current.sheet.isSuccess).toBe(true);
+      expect(result.current.list.isSuccess).toBe(true);
     });
 
+    await act(() =>
+      result.current.setPowerReserve.mutateAsync({ level: 3, reason: 'Бій з Чемпіоном' }),
+    );
+
+    expect(requests.find((r) => r.method === 'PUT')?.body).toEqual({
+      level: 3,
+      reason: 'Бій з Чемпіоном',
+    });
+    expect(queryClient.getQueryData(sheetKeys.detail(SHEET_ID))).toEqual(saved);
+    expect(requests.filter((r) => r.url === listPath)).toHaveLength(2);
+  });
+
+  it('a refused power reserve leaves the cached sheet alone (422 SHEET_ARCHIVED)', async () => {
+    stubApi({ [`PUT ${sheetPath}/power-reserve`]: problem(422, 'SHEET_ARCHIVED') });
+    const { result, queryClient } = renderHookWithClient(() => useSetPowerReserve(SHEET_ID));
+    queryClient.setQueryData(sheetKeys.detail(SHEET_ID), aSheetDetail());
+
     await act(async () => {
-      await result.current.setLevel.mutateAsync(4).catch(() => undefined);
+      await result.current.mutateAsync({ level: 4, reason: '' }).catch(() => undefined);
     });
 
     await waitFor(() => {
-      expect(isApiError(result.current.setLevel.error) && result.current.setLevel.error.code).toBe(
-        'SHEET_ARCHIVED',
-      );
+      expect(isApiError(result.current.error) && result.current.error.code).toBe('SHEET_ARCHIVED');
     });
-    expect(result.current.sheet.data?.content.powerReserve).toBe(2);
+    expect(queryClient.getQueryData(sheetKeys.detail(SHEET_ID))).toEqual(aSheetDetail());
   });
 
   it('assigning sends the player and stores the answer', async () => {

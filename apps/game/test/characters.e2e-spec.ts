@@ -10,6 +10,7 @@ import {
   SheetAccess,
   SheetStatus,
   type CharacterServiceClient,
+  type SetPowerReserveRequest,
   type SheetContent,
 } from '@meridian/contracts/game/v1/character_service';
 import { loadEnv } from '@meridian/service-kit';
@@ -176,11 +177,15 @@ describe('game gRPC: CharacterService', () => {
       ),
     ).resolves.toEqual({ code: 10, errorCode: 'SHEET_VERSION_CONFLICT' }); // ABORTED
 
-    const reserve = await firstValueFrom(sheets.setPowerReserve({ sheetId, level: 2 }, asPlayer()));
+    const reserve = await firstValueFrom(
+      sheets.setPowerReserve({ sheetId, level: 2, reason: 'Бій з Чемпіоном' }, asPlayer()),
+    );
     expect(reserve.sheet?.content?.powerReserve).toBe(2);
 
     const listed = await firstValueFrom(sheets.listSheets({ campaignId }, asGm()));
-    expect(listed.sheets.map((s) => [s.heroName, s.powerReserve])).toEqual([['Sketch', 2]]);
+    expect(listed.sheets).toMatchObject([
+      { heroName: 'Sketch', brawler: 0, stuntman: 0, tactician: 0, symbol: -1, powerReserve: 2 },
+    ]);
 
     await firstValueFrom(campaigns.removeMember({ campaignId, userId: playerId }, asGm()));
     await expect(
@@ -197,6 +202,29 @@ describe('game gRPC: CharacterService', () => {
     await expect(
       grpcErrorOf(firstValueFrom(sheets.getSheet({ sheetId }, asGm()))),
     ).resolves.toEqual({ code: 5, errorCode: 'SHEET_NOT_FOUND' });
+  });
+
+  it('sets the power reserve with or without a reason, and refuses a long one', async () => {
+    const campaignId = await campaignWithPlayer();
+    const { sheet } = await firstValueFrom(
+      sheets.createSheet({ campaignId, content: blank('S') }, asGm()),
+    );
+    const sheetId = sheet?.id ?? '';
+
+    // An older gateway sends no reason: on the wire that is the same as an empty one.
+    const older = { sheetId, level: 1 } as SetPowerReserveRequest;
+    const set = await firstValueFrom(sheets.setPowerReserve(older, asGm()));
+    expect(set.sheet).toMatchObject({ version: 2, content: { powerReserve: 1 } });
+
+    await expect(
+      grpcErrorOf(
+        firstValueFrom(
+          sheets.setPowerReserve({ sheetId, level: 3, reason: 'я'.repeat(301) }, asGm()),
+        ),
+      ),
+    ).resolves.toEqual({ code: 3, errorCode: 'VALIDATION_FAILED' }); // INVALID_ARGUMENT
+    const after = await firstValueFrom(sheets.getSheet({ sheetId }, asGm()));
+    expect(after.sheet?.content?.powerReserve).toBe(1);
   });
 
   it('reports errors with their status and code', async () => {

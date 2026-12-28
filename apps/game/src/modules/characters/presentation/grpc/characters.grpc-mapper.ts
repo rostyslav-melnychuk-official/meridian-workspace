@@ -37,6 +37,11 @@ export const CharactersGrpcMapper = {
     };
   },
 
+  /** Why the level changed. proto-loader leaves it out when an older gateway doesn't send it. */
+  reason(reason: string | undefined): string {
+    return reason ?? '';
+  },
+
   status(status: SheetStatusProto): SheetStatus {
     if (status === SheetStatusProto.SHEET_STATUS_ACTIVE) return 'active';
     if (status === SheetStatusProto.SHEET_STATUS_ARCHIVED) return 'archived';
@@ -78,6 +83,10 @@ export const CharactersGrpcMapper = {
       id: sheet.id,
       heroName: sheet.content.heroName,
       status: CharactersGrpcMapper.statusToProto(sheet.status),
+      brawler: sheet.content.brawler,
+      stuntman: sheet.content.stuntman,
+      tactician: sheet.content.tactician,
+      symbol: sheet.content.symbol,
       powerReserve: sheet.content.powerReserve,
       ...assignee(view),
       myAccess: ACCESS[view.access],

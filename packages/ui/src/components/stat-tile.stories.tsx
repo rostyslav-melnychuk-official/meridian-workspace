@@ -50,6 +50,9 @@ export const Highest: Story = { args: { value: 6 } };
 
 export const Large: Story = { args: { size: 'lg' } };
 
+/** For `StatStrip`, which draws the frame. */
+export const Borderless: Story = { args: { frame: 'none' } };
+
 export const LongUkrainianLabel: Story = { args: { label: longUkrainian.word, lang: 'uk' } };
 
 /** The four tiles in one row on a 360px phone, as on the sheet screen. */

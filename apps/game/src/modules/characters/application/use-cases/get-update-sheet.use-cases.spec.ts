@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  actors,
-  campaigns,
-  codeOf,
-  content,
-  useCaseKit,
-  users,
-} from './__testing__/use-case-kit.js';
+import { actors, campaigns, codeOf, content, useCaseKit } from './__testing__/use-case-kit.js';
 
 describe('reading and editing sheets', () => {
   it("character-sheets › Player cannot see another player's sheet", async () => {
@@ -102,10 +95,31 @@ describe('reading and editing sheets', () => {
         ),
       ).resolves.toBe('SHEET_ARCHIVED');
       await expect(
-        codeOf(kit.setPowerReserve.execute({ actor, sheetId: id, level: 1 })),
+        codeOf(kit.setPowerReserve.execute({ actor, sheetId: id, level: 1, reason: '' })),
       ).resolves.toBe('SHEET_ARCHIVED');
     }
     expect((await kit.sheets.findById(id))?.version).toBe(3);
+  });
+
+  it('character-sheets › Edit form keeps the level', async () => {
+    const kit = useCaseKit();
+    const id = await kit.sheetOf('player1');
+    const at2 = await kit.setPowerReserve.execute({
+      actor: actors.player1,
+      sheetId: id,
+      level: 2,
+      reason: '',
+    });
+
+    const view = await kit.update.execute({
+      actor: actors.player1,
+      sheetId: id,
+      expectedVersion: at2.sheet.version,
+      content: content('Sketch', { abilities: 'Чорнила', powerReserve: 5 }),
+    });
+
+    expect(view.sheet.content).toMatchObject({ abilities: 'Чорнила', powerReserve: 2 });
+    expect(kit.sheets.changes).toHaveLength(1);
   });
 
   it('character-sheets › Stale save is refused', async () => {
@@ -132,53 +146,5 @@ describe('reading and editing sheets', () => {
 
     const stored = await kit.sheets.findById(id);
     expect([stored?.version, stored?.content.heroName]).toEqual([opened + 1, 'P']);
-  });
-
-  it('character-sheets › Player marks power reserve during play', async () => {
-    const kit = useCaseKit();
-    const id = await kit.sheetOf('player1');
-    await kit.setPowerReserve.execute({ actor: actors.player1, sheetId: id, level: 1 });
-
-    const view = await kit.setPowerReserve.execute({
-      actor: actors.player1,
-      sheetId: id,
-      level: 2,
-    });
-
-    expect(view.sheet.content.powerReserve).toBe(2);
-    expect(view.sheet.version).toBe(4);
-    const gm = await kit.get.execute({ actor: actors.gm, sheetId: id });
-    expect(gm.sheet.content).toMatchObject({ powerReserve: 2, heroName: 'Sketch' });
-  });
-
-  it('character-sheets › Power reserve level is checked', async () => {
-    const kit = useCaseKit();
-    const id = await kit.sheetOf('player1');
-    for (const level of [-1, 6, 2.5]) {
-      await expect(
-        codeOf(kit.setPowerReserve.execute({ actor: actors.player1, sheetId: id, level })),
-      ).resolves.toBe('VALIDATION_FAILED');
-    }
-    expect((await kit.sheets.findById(id))?.content.powerReserve).toBe(0);
-  });
-
-  it('retries a power reserve change when a save lands in between', async () => {
-    const kit = useCaseKit();
-    const id = await kit.sheetOf('player1');
-    const save = kit.sheets.save.bind(kit.sheets);
-    let raced = false;
-    kit.sheets.save = async (sheet, expected) => {
-      if (!raced) {
-        raced = true;
-        const stored = await kit.sheets.findById(id);
-        if (stored) await save(stored.withContent(stored.content, kit.clock.now()), stored.version);
-      }
-      return save(sheet, expected);
-    };
-
-    const view = await kit.setPowerReserve.execute({ actor: actors.gm, sheetId: id, level: 3 });
-
-    expect(view.sheet.content.powerReserve).toBe(3);
-    expect(view.sheet.assigneeId).toBe(users.player1);
   });
 });

@@ -1,3 +1,4 @@
+import { checkedReason, type PowerReserveChange } from './power-reserve-change.js';
 import type { SheetContent } from './sheet-content.js';
 
 export type SheetStatus = 'active' | 'archived';
@@ -48,12 +49,44 @@ export class Sheet {
     return new Sheet(props);
   }
 
+  /**
+   * New content, except the power reserve: the sheet keeps its level whatever `content` says, so
+   * every level change goes through `changePowerReserve` and is recorded.
+   */
   withContent(content: SheetContent, now: Date): Sheet {
-    return this.next({ content }, now);
+    const level = this.props.content.powerReserve;
+    return this.next({ content: content.withPowerReserve(level) }, now);
   }
 
-  withPowerReserve(level: number, now: Date): Sheet {
-    return this.next({ content: this.props.content.withPowerReserve(level) }, now);
+  /**
+   * Another power reserve level, with the record of the change to store beside it. Null when the
+   * sheet already has that level: there is nothing to save. The input is checked either way.
+   */
+  changePowerReserve(input: {
+    level: number;
+    reason: string;
+    /** Who changes it (an identity user id). */
+    by: string;
+    /** The record's id. */
+    id: string;
+    now: Date;
+  }): { sheet: Sheet; change: PowerReserveChange } | null {
+    const content = this.props.content.withPowerReserve(input.level);
+    const reason = checkedReason(input.reason);
+    const fromLevel = this.props.content.powerReserve;
+    if (input.level === fromLevel) return null;
+    const sheet = this.next({ content }, input.now);
+    const change: PowerReserveChange = {
+      id: input.id,
+      sheetId: sheet.id,
+      sheetVersion: sheet.version,
+      fromLevel,
+      toLevel: input.level,
+      reason,
+      changedBy: input.by,
+      createdAt: input.now,
+    };
+    return { sheet, change };
   }
 
   /** Assigned to `assigneeId`, or unassigned with null. The same assignee changes nothing. */

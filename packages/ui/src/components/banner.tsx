@@ -9,6 +9,8 @@ const bannerVariants = cva(
       tone: {
         red: 'text-on-hero-red',
         ink: 'text-white',
+        // Red on black is AA for large text only, which every banner size is.
+        'ink-red': 'text-hero-red',
       },
       size: {
         md: 'text-2xl sm:text-3xl',
@@ -24,14 +26,14 @@ const bannerVariants = cva(
   },
 );
 
-const strokeTone = { red: 'bg-hero-red', ink: 'bg-ink' } as const;
+const strokeTone = { red: 'bg-hero-red', ink: 'bg-ink', 'ink-red': 'bg-ink' } as const;
 
 export interface BannerProps extends ComponentProps<'h2'>, VariantProps<typeof bannerVariants> {
   /** Heading level (or a paragraph for a non-heading banner). */
   as?: 'h1' | 'h2' | 'h3' | 'h4' | 'p';
 }
 
-/** A section heading on a brush stroke: red for main sections, black for secondary ones. */
+/** A section heading on a brush stroke: red for main sections, black for secondary ones. `ink-red` is red on black. */
 export function Banner({
   as: Comp = 'h2',
   tone,

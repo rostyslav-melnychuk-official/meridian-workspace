@@ -26,14 +26,19 @@ service CharacterService {
   rpc ListSheets(ListSheetsRequest) returns (ListSheetsResponse);
   // One sheet. Errors: SHEET_NOT_FOUND (NOT_FOUND) when the actor doesn't see it.
   rpc GetSheet(GetSheetRequest) returns (GetSheetResponse);
-  // Replaces the whole content of an active sheet, if it is still at expected_version.
+  // Replaces the content of an active sheet, if it is still at expected_version. Ignores
+  // content.power_reserve (still checked to be 0..5): the sheet keeps its level, which only
+  // SetPowerReserve changes.
   // Needs the GM or the assigned player. Errors: SHEET_NOT_FOUND (NOT_FOUND);
   // SHEET_ARCHIVED (FAILED_PRECONDITION); SHEET_VERSION_CONFLICT (ABORTED) when the sheet changed
   // since expected_version; VALIDATION_FAILED (INVALID_ARGUMENT).
   rpc UpdateSheet(UpdateSheetRequest) returns (UpdateSheetResponse);
-  // Sets only the power reserve of an active sheet, with no version check (last write wins).
+  // Sets only the power reserve of an active sheet, with no version check (last write wins), and
+  // records the change with its reason. Setting the level the sheet already has succeeds and
+  // changes nothing: no new version, no record.
   // Needs the GM or the assigned player. Errors: SHEET_NOT_FOUND (NOT_FOUND);
-  // SHEET_ARCHIVED (FAILED_PRECONDITION); VALIDATION_FAILED (INVALID_ARGUMENT) outside 0..5.
+  // SHEET_ARCHIVED (FAILED_PRECONDITION); VALIDATION_FAILED (INVALID_ARGUMENT) for a level
+  // outside 0..5 or a reason that is too long.
   rpc SetPowerReserve(SetPowerReserveRequest) returns (SetPowerReserveResponse);
   // Assigns a sheet to a player of its campaign, or unassigns it when assignee_user_id is unset.
   // Assigning to the current assignee changes nothing. Needs the GM. Errors: SHEET_NOT_FOUND
@@ -81,7 +86,7 @@ message SheetContent {
   int32 stuntman = 4;
   int32 tactician = 5;
   int32 symbol = 6;
-  // 0 (fresh) to 5 (out of the fight).
+  // 0 (fresh) to 5 (out of the fight). Used on creation and in responses; UpdateSheet ignores it.
   int32 power_reserve = 7;
   // Plain text, up to 2000 characters each; line breaks kept.
   string origin = 8;
@@ -124,6 +129,11 @@ message SheetSummary {
   int32 power_reserve = 4;
   optional SheetAssignee assignee = 5;
   SheetAccess my_access = 6;
+  // Each from -6 to +6.
+  int32 brawler = 7;
+  int32 stuntman = 8;
+  int32 tactician = 9;
+  int32 symbol = 10;
 }
 
 message CreateSheetRequest {
@@ -166,6 +176,9 @@ message SetPowerReserveRequest {
   string sheet_id = 1;
   // 0 to 5.
   int32 level = 2;
+  // Why the level changed: optional free text, trimmed, up to 300 characters, kept as written.
+  // Empty when none.
+  string reason = 3;
 }
 
 message SetPowerReserveResponse {

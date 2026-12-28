@@ -205,7 +205,7 @@ describe('managing sheets', () => {
 
     const view = await kit.get.execute({ actor: actors.player1, sheetId: id });
     expect([view.access, view.assigneeIsMember]).toEqual(['edit', true]);
-    await kit.setPowerReserve.execute({ actor: actors.player1, sheetId: id, level: 1 });
+    await kit.setPowerReserve.execute({ actor: actors.player1, sheetId: id, level: 1, reason: '' });
   });
 
   it("lets the GM reassign a former member's sheet", async () => {

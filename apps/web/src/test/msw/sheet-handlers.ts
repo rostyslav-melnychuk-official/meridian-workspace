@@ -1,4 +1,5 @@
 import {
+  SetPowerReserveRequestSchema,
   SheetContentSchema,
   type CampaignDetail,
   type MeResponse,
@@ -180,6 +181,10 @@ export function sheetHandlers(me: MeResponse, campaigns: CampaignDetail[]) {
               id: s.id,
               heroName: s.content.heroName,
               status: s.status,
+              brawler: s.content.brawler,
+              stuntman: s.content.stuntman,
+              tactician: s.content.tactician,
+              symbol: s.content.symbol,
               powerReserve: s.content.powerReserve,
               assignee: detail.assignee,
               myAccess: detail.myAccess,
@@ -226,7 +231,8 @@ export function sheetHandlers(me: MeResponse, campaigns: CampaignDetail[]) {
       const parsed = SheetContentSchema.safeParse(body.content);
       if (!parsed.success) return problem(400, 'VALIDATION_FAILED');
       if (body.version !== sheet.version) return problem(409, 'SHEET_VERSION_CONFLICT');
-      sheet.content = parsed.data;
+      // As in game: a content save never changes the power reserve.
+      sheet.content = { ...parsed.data, powerReserve: sheet.content.powerReserve };
       touch(sheet);
       return HttpResponse.json(detailOf(sheet));
     }),
@@ -235,7 +241,9 @@ export function sheetHandlers(me: MeResponse, campaigns: CampaignDetail[]) {
       const sheet = visible(params.sheetId);
       if (!sheet) return problem(404, 'SHEET_NOT_FOUND');
       if (sheet.status === 'archived') return problem(422, 'SHEET_ARCHIVED');
-      const { level } = (await request.json()) as { level: number };
+      const parsed = SetPowerReserveRequestSchema.safeParse(await request.json());
+      if (!parsed.success) return problem(400, 'VALIDATION_FAILED');
+      const { level } = parsed.data;
       if (sheet.content.powerReserve !== level) {
         sheet.content = { ...sheet.content, powerReserve: level };
         touch(sheet);

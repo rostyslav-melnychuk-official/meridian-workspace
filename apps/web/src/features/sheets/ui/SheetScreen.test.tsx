@@ -16,7 +16,7 @@ const base: SheetScreenProps = {
   onRetry: vi.fn(),
   campaignHref: `/campaigns/${CAMPAIGN_ID}`,
   sheet: editable,
-  onPowerReserve: vi.fn(),
+  powerReserveAction: <button type="button">Change</button>,
   isEditing: false,
   onEdit: vi.fn(),
   edit: {
@@ -73,17 +73,8 @@ describe('SheetScreen', () => {
     ] as const) {
       expect(screen.getByRole('figure', { name: stat })).toHaveTextContent(value);
     }
-    for (const title of [
-      'Origin',
-      'Abilities',
-      'Limitations',
-      'Signature moves',
-      'Allies and enemies',
-    ]) {
-      expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
-    }
     expect(screen.getByText('Played by')).toHaveTextContent('Played by Чемпіон Сили');
-    expect(screen.getByRole('radiogroup', { name: 'Power reserve' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Change' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Edit sheet' }));
     expect(onEdit).toHaveBeenCalled();
     expect(container).toMatchSnapshot();
@@ -92,45 +83,51 @@ describe('SheetScreen', () => {
   it('character-sheets › Power reserve line is shown', () => {
     renderUi(<SheetScreen {...base} />);
 
-    const current = screen.getByRole('radio', { checked: true });
-    expect(current).toHaveTextContent('2');
-    expect(current).toHaveTextContent('Okay, now it’s serious.');
-    expect(current).toHaveTextContent('If I have to, I’ll show what I can do.');
+    const reserve = screen.getByRole('region', { name: 'Power reserve' });
+    expect(reserve).toHaveTextContent('2');
+    expect(reserve).toHaveTextContent('Okay, now it’s serious.');
+    expect(reserve).toHaveTextContent('If I have to, I’ll show what I can do.');
+    expect(screen.queryByText('Even if it breaks me!')).not.toBeInTheDocument();
   });
 
-  it('character-sheets › Player marks power reserve during play (one tap)', async () => {
-    const onPowerReserve = vi.fn();
-    renderUi(<SheetScreen {...base} onPowerReserve={onPowerReserve} />);
+  it('character-sheets › Signature moves come first', () => {
+    renderUi(<SheetScreen {...base} />);
 
-    await userEvent.click(screen.getByRole('radio', { name: /Even if it breaks me!/ }));
-
-    expect(onPowerReserve).toHaveBeenCalledWith(3);
+    const names = screen
+      .getAllByRole('region')
+      .map(
+        (region) =>
+          region.getAttribute('aria-label') ?? within(region).getByRole('heading').textContent,
+      );
+    expect(names).toEqual([
+      'Stats',
+      'Power reserve',
+      'Signature moves',
+      'Abilities',
+      'Limitations',
+      'Allies and enemies',
+      'Origin',
+    ]);
+    const heroName = screen.getByRole('heading', { level: 1 });
+    expect(heroName.compareDocumentPosition(screen.getByRole('region', { name: 'Stats' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 
   it('character-sheets › Archived sheet is shown read-only', () => {
-    const { container } = renderUi(
-      <SheetScreen {...base} sheet={archived} onPowerReserve={undefined} />,
-    );
+    const { container } = renderUi(<SheetScreen {...base} sheet={archived} />);
 
     expect(screen.getByText('Archived')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit sheet' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
-    const track = screen.getByRole('list', { name: 'Power reserve' });
-    expect(within(track).getAllByRole('listitem')[2]).toHaveAttribute('aria-current', 'step');
+    expect(screen.queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
     expect(container).toMatchSnapshot();
   });
 
   it('a viewer who may not edit gets no controls on an active sheet', () => {
-    renderUi(
-      <SheetScreen
-        {...base}
-        sheet={toSheetView(aSheetDetail({ myAccess: 'read' }))}
-        onPowerReserve={undefined}
-      />,
-    );
+    renderUi(<SheetScreen {...base} sheet={toSheetView(aSheetDetail({ myAccess: 'read' }))} />);
 
     expect(screen.queryByRole('button', { name: 'Edit sheet' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change' })).not.toBeInTheDocument();
   });
 
   it('character-sheets › Ukrainian sheet content is shown as written', () => {

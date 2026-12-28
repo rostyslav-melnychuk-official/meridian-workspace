@@ -96,9 +96,9 @@ class FakeCharacterClient extends CharacterClient {
   updateSheet(actor: Actor, sheetId: string, version: number, content: SheetContent) {
     return this.record('updateSheet', actor, [sheetId, version, content], sheet({ content }));
   }
-  setPowerReserve(actor: Actor, sheetId: string, level: number) {
+  setPowerReserve(actor: Actor, sheetId: string, level: number, reason: string) {
     const content = { ...blank('Sketch'), powerReserve: level };
-    return this.record('setPowerReserve', actor, [sheetId, level], sheet({ content }));
+    return this.record('setPowerReserve', actor, [sheetId, level, reason], sheet({ content }));
   }
   assignSheet(actor: Actor, sheetId: string, userId: string | null) {
     const assignee = userId ? { userId, isMember: true } : null;
@@ -160,6 +160,10 @@ describe('gateway sheets REST', () => {
         id: SHEET_ID,
         heroName: 'Sketch',
         status: 'active',
+        brawler: 1,
+        stuntman: 4,
+        tactician: 2,
+        symbol: -1,
         powerReserve: 2,
         assignee: { userId: player.id, isMember: true },
         myAccess: 'manage',
@@ -168,6 +172,10 @@ describe('gateway sheets REST', () => {
         id: '0193f4a0-0000-7000-8000-0000000000f2',
         heroName: 'Gone',
         status: 'archived',
+        brawler: 0,
+        stuntman: 0,
+        tactician: 0,
+        symbol: 0,
         powerReserve: 0,
         assignee: { userId: goneId, isMember: false },
         myAccess: 'manage',
@@ -176,6 +184,10 @@ describe('gateway sheets REST', () => {
         id: '0193f4a0-0000-7000-8000-0000000000f3',
         heroName: 'Draft',
         status: 'active',
+        brawler: 0,
+        stuntman: 0,
+        tactician: 0,
+        symbol: 0,
         powerReserve: 0,
         assignee: null,
         myAccess: 'manage',
@@ -188,6 +200,13 @@ describe('gateway sheets REST', () => {
       .expect(200);
 
     const { sheets } = SheetListResponseSchema.parse(res.body);
+    expect(sheets[0]).toMatchObject({
+      brawler: 1,
+      stuntman: 4,
+      tactician: 2,
+      symbol: -1,
+      powerReserve: 2,
+    });
     expect(sheets.map((s) => s.assignee)).toEqual([
       { userId: player.id, displayName: 'Чемпіон', avatarUrl: player.avatarUrl, isMember: true },
       { userId: goneId, displayName: 'Unknown user', isMember: false },
@@ -264,7 +283,7 @@ describe('gateway sheets REST', () => {
       .put(`/api/sheets/${SHEET_ID}/power-reserve`)
       .set('Cookie', as(player))
       .set('Origin', ORIGIN)
-      .send({ level: 3 })
+      .send({ level: 3, reason: ' Бій з Чемпіоном ' })
       .expect(200);
     expect(SheetDetailSchema.parse(res.body).content.powerReserve).toBe(3);
     await agent()
@@ -286,7 +305,7 @@ describe('gateway sheets REST', () => {
       .expect(204);
 
     expect(characters.calls.map((c) => [c.call, c.args])).toEqual([
-      ['setPowerReserve', [SHEET_ID, 3]],
+      ['setPowerReserve', [SHEET_ID, 3, 'Бій з Чемпіоном']],
       ['assignSheet', [SHEET_ID, null]],
       ['setSheetStatus', [SHEET_ID, 'archived']],
       ['deleteSheet', [SHEET_ID]],
@@ -300,6 +319,29 @@ describe('gateway sheets REST', () => {
       .set('Origin', ORIGIN)
       .send({ level: 6 })
       .expect(400);
+    expect(characters.calls).toEqual([]);
+  });
+
+  it('character-sheets › Reason is optional', async () => {
+    await request(server())
+      .put(`/api/sheets/${SHEET_ID}/power-reserve`)
+      .set('Cookie', as(player))
+      .set('Origin', ORIGIN)
+      .send({ level: 1 })
+      .expect(200);
+    expect(characters.calls[0]?.args).toEqual([SHEET_ID, 1, '']);
+  });
+
+  it('character-sheets › Reason length is checked', async () => {
+    const res = await request(server())
+      .put(`/api/sheets/${SHEET_ID}/power-reserve`)
+      .set('Cookie', as(player))
+      .set('Origin', ORIGIN)
+      .send({ level: 1, reason: 'я'.repeat(301) })
+      .expect(400);
+    const problem = ProblemSchema.parse(res.body);
+    expect(problem.code).toBe('VALIDATION_FAILED');
+    expect(problem.errors?.map((e) => e.path)).toEqual(['reason']);
     expect(characters.calls).toEqual([]);
   });
 
@@ -347,7 +389,10 @@ describe('gateway sheets REST', () => {
 
   it('documents the routes and schemas in OpenAPI', async () => {
     const res = await request(server()).get('/api/docs-json').expect(200);
-    const doc = res.body as { paths: Record<string, object>; components: { schemas: object } };
+    const doc = res.body as {
+      paths: Record<string, object>;
+      components: { schemas: Record<string, { properties?: object }> };
+    };
 
     expect(Object.keys(doc.paths)).toEqual(
       expect.arrayContaining([
@@ -358,6 +403,7 @@ describe('gateway sheets REST', () => {
         '/api/sheets/{sheetId}/status',
       ]),
     );
+    expect(doc.components.schemas.SetPowerReserveRequest?.properties).toHaveProperty('reason');
     // Schemas whose input and output differ (defaults) get an `_Output` twin.
     const schemas = Object.keys(doc.components.schemas).map((name) => name.replace(/_Output$/, ''));
     expect(schemas).toEqual(

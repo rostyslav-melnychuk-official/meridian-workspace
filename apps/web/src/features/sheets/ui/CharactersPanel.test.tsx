@@ -117,6 +117,7 @@ describe('CharactersPanel', () => {
     );
     expect(rocket).toHaveTextContent('Rookie');
     expect(rocket).toHaveTextContent('Power reserve 1');
+    expect(within(rocket).getAllByRole('definition')).toHaveLength(4);
     expect(strateg).toHaveTextContent('ТактикFormer member');
     expect(shadow).toHaveTextContent('Unassigned');
     expect(flame).toHaveTextContent('Archived');
@@ -124,6 +125,24 @@ describe('CharactersPanel', () => {
     expect(within(flame).getByRole('link', { name: 'Полум’я' })).toHaveAttribute('lang', 'uk');
     expect(screen.getAllByRole('button', { name: /^Actions for / })).toHaveLength(4);
     expect(container).toMatchSnapshot();
+  });
+
+  it('character-sheets › Stats follow the hero name', () => {
+    const sketch = toSheetRow(CAMPAIGN_ID, aSheetSummary({ heroName: 'Sketch' }));
+    renderUi(<CharactersPanel {...base} rows={[sketch]} />);
+
+    const [row] = rows() as [HTMLElement];
+    const names = within(row)
+      .getAllByRole('term')
+      .map((term) => term.textContent);
+    const values = within(row)
+      .getAllByRole('definition')
+      .map((value) => value.textContent);
+    expect(names).toEqual(['Brawler', 'Stuntman', 'Tactician', 'Symbol']);
+    expect(values).toEqual(['+1', '+4', '+2', '−1']);
+    expect(within(row).getByText('Power reserve 2')).toBeInTheDocument();
+    // Right after the name: before the assignee, in this order.
+    expect(row.textContent).toMatch(/^Sketch.*Brawler.*Symbol−1.*Power reserve 2.*Чемпіон Сили/);
   });
 
   it('shows the GM how to start when there are no characters', () => {
