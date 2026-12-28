@@ -4,6 +4,7 @@ import {
   SheetNotFoundError,
   SheetVersionConflictError,
 } from '../../../domain/errors.js';
+import type { PowerReserveChange } from '../../../domain/power-reserve-change.js';
 import { SheetContent } from '../../../domain/sheet-content.js';
 import { Sheet } from '../../../domain/sheet.js';
 import type { SheetRepository } from '../sheet.repository.js';
@@ -28,15 +29,34 @@ function newSheet(n: number, opts: { campaign?: number; assignee?: number; name?
   });
 }
 
+/** `sheet` moved to `level`, with its record; `n` numbers the record's id. */
+function levelChange(sheet: Sheet, level: number, n = 1, reason = '') {
+  const changed = sheet.changePowerReserve({
+    level,
+    reason,
+    by: id(500),
+    id: id(700 + n),
+    now: later,
+  });
+  if (!changed) throw new Error('the sheet already has this level');
+  return changed;
+}
+
+export interface SheetRepositoryHarness {
+  readonly repo: SheetRepository;
+  /** A sheet's power reserve records by version: the port has no way to read them yet. */
+  readonly changesOf: (sheetId: string) => Promise<PowerReserveChange[]>;
+}
+
 /**
  * Behaviour every SheetRepository has, run against the in-memory fake and the Prisma adapter
- * (backend-testing). `make` returns a repository over an empty store in which the campaigns of
+ * (backend-testing). `make` returns a harness over an empty store in which the campaigns of
  * `CONTRACT_CAMPAIGNS` exist.
  */
-export function sheetRepositoryContract(make: () => Promise<SheetRepository>): void {
+export function sheetRepositoryContract(make: () => Promise<SheetRepositoryHarness>): void {
   describe('SheetRepository contract', () => {
     it('stores a sheet and reads it back as written', async () => {
-      const repo = await make();
+      const { repo } = await make();
       const sheet = Sheet.create({
         id: id(101),
         campaignId: id(1),
@@ -65,13 +85,13 @@ export function sheetRepositoryContract(make: () => Promise<SheetRepository>): v
     });
 
     it('finds nothing for an unknown id', async () => {
-      const repo = await make();
+      const { repo } = await make();
       await expect(repo.findById(id(199))).resolves.toBeNull();
       await expect(repo.listByCampaign(id(1))).resolves.toEqual([]);
     });
 
     it("lists a campaign's sheets by hero name, and no other campaign's", async () => {
-      const repo = await make();
+      const { repo } = await make();
       await repo.create(newSheet(1, { name: 'Чемпіон' }));
       await repo.create(newSheet(2, { name: 'Sketch' }));
       await repo.create(newSheet(3, { name: 'Anvil', campaign: 2 }));
@@ -82,10 +102,10 @@ export function sheetRepositoryContract(make: () => Promise<SheetRepository>): v
     });
 
     it('saves a change made from the stored version', async () => {
-      const repo = await make();
+      const { repo } = await make();
       const sheet = newSheet(1);
       await repo.create(sheet);
-      const next = sheet.withPowerReserve(3, later).assignedTo(id(500), later);
+      const next = sheet.withContent(SheetContent.blank('Ink'), later).assignedTo(id(500), later);
 
       await repo.save(next, sheet.version);
 
@@ -94,7 +114,7 @@ export function sheetRepositoryContract(make: () => Promise<SheetRepository>): v
     });
 
     it('character-sheets › Stale save is refused', async () => {
-      const repo = await make();
+      const { repo } = await make();
       const v1 = newSheet(1);
       await repo.create(v1);
       const playerSave = v1.withContent(SheetContent.blank('Player edit'), later);
@@ -106,15 +126,59 @@ export function sheetRepositoryContract(make: () => Promise<SheetRepository>): v
     });
 
     it('refuses to save a sheet that is gone', async () => {
-      const repo = await make();
+      const { repo } = await make();
       const sheet = newSheet(1);
-      await expect(repo.save(sheet.withPowerReserve(1, later), 1)).rejects.toBeInstanceOf(
+      await expect(repo.save(sheet.withStatus('archived', later), 1)).rejects.toBeInstanceOf(
         SheetNotFoundError,
       );
     });
 
+    it('stores a power reserve change with its record', async () => {
+      const { repo, changesOf } = await make();
+      const sheet = newSheet(1);
+      await repo.create(sheet);
+      const first = levelChange(sheet, 3, 1, 'Бій з Чемпіоном');
+      await repo.savePowerReserve(first.sheet, sheet.version, first.change);
+      const second = levelChange(first.sheet, 0, 2);
+      await repo.savePowerReserve(second.sheet, first.sheet.version, second.change);
+
+      await expect(repo.findById(sheet.id)).resolves.toEqual(second.sheet);
+      await expect(changesOf(sheet.id)).resolves.toEqual([first.change, second.change]);
+    });
+
+    it('stores neither the level nor the record from a stale version', async () => {
+      const { repo, changesOf } = await make();
+      const sheet = newSheet(1);
+      await repo.create(sheet);
+      const saved = sheet.withContent(SheetContent.blank('Ink'), later);
+      await repo.save(saved, sheet.version);
+
+      const stale = levelChange(sheet, 3);
+      await expect(
+        repo.savePowerReserve(stale.sheet, sheet.version, stale.change),
+      ).rejects.toBeInstanceOf(SheetVersionConflictError);
+
+      await expect(repo.findById(sheet.id)).resolves.toEqual(saved);
+      await expect(changesOf(sheet.id)).resolves.toEqual([]);
+    });
+
+    it('character-sheets › Records go with the sheet', async () => {
+      const { repo, changesOf } = await make();
+      const [gone, kept] = [newSheet(1), newSheet(2)];
+      for (const [i, sheet] of [gone, kept].entries()) {
+        await repo.create(sheet);
+        const changed = levelChange(sheet, 1, i);
+        await repo.savePowerReserve(changed.sheet, sheet.version, changed.change);
+      }
+
+      await repo.delete(gone.id);
+
+      await expect(changesOf(gone.id)).resolves.toEqual([]);
+      await expect(changesOf(kept.id)).resolves.toHaveLength(1);
+    });
+
     it('keeps one active sheet per player per campaign', async () => {
-      const repo = await make();
+      const { repo } = await make();
       await repo.create(newSheet(1, { assignee: 500 }));
 
       await expect(repo.create(newSheet(2, { assignee: 500 }))).rejects.toBeInstanceOf(
@@ -140,7 +204,7 @@ export function sheetRepositoryContract(make: () => Promise<SheetRepository>): v
     });
 
     it('deletes a sheet, and deleting it again is fine', async () => {
-      const repo = await make();
+      const { repo } = await make();
       const sheet = newSheet(1);
       await repo.create(sheet);
 

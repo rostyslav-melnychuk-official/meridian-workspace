@@ -41,7 +41,15 @@ afterAll(async () => {
   await db.stop();
 });
 
-sheetRepositoryContract(() => Promise.resolve(moduleRef.get(PrismaSheetRepository)));
+/** A sheet's records straight from the table: nothing in game reads them yet. */
+const changesOf = (sheetId: string) =>
+  moduleRef
+    .get(PrismaService)
+    .powerReserveChange.findMany({ where: { sheetId }, orderBy: { sheetVersion: 'asc' } });
+
+sheetRepositoryContract(() =>
+  Promise.resolve({ repo: moduleRef.get(PrismaSheetRepository), changesOf }),
+);
 
 describe('PrismaSheetRepository against Postgres', () => {
   const now = new Date('2026-12-21T10:00:00.000Z');
@@ -76,12 +84,35 @@ describe('PrismaSheetRepository against Postgres', () => {
     await repo.create(sheet);
 
     const results = await Promise.allSettled([
-      repo.save(sheet.withPowerReserve(1, now), 1),
-      repo.save(sheet.withPowerReserve(2, now), 1),
+      repo.save(sheet.withContent(SheetContent.blank('A'), now), 1),
+      repo.save(sheet.withContent(SheetContent.blank('B'), now), 1),
     ]);
 
     expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
     expect((await repo.findById(sheet.id))?.version).toBe(2);
+  });
+
+  it('rolls the level back when its record cannot be stored', async () => {
+    const repo = moduleRef.get(PrismaSheetRepository);
+    const sheet = sheetFor(1, null);
+    await repo.create(sheet);
+    const changed = sheet.changePowerReserve({
+      level: 3,
+      reason: '',
+      by: contractId(500),
+      id: contractId(700),
+      now,
+    });
+    if (!changed) throw new Error('expected a change');
+
+    // The table's check refuses a record whose levels are the same.
+    const broken = { ...changed.change, fromLevel: 3 };
+    await expect(repo.savePowerReserve(changed.sheet, 1, broken)).rejects.toThrow(
+      /power_reserve_change_levels_check/,
+    );
+
+    await expect(repo.findById(sheet.id)).resolves.toEqual(sheet);
+    await expect(changesOf(sheet.id)).resolves.toEqual([]);
   });
 
   it('deletes the sheets of a deleted campaign', async () => {

@@ -143,6 +143,14 @@
 }
 
 /*
+ * At most the screen's height less 1rem above and below, for paper laid over the page (Dialog):
+ * content taller than a phone scrolls inside it.
+ */
+@utility max-h-overlay {
+  max-height: calc(100dvh - 2rem);
+}
+
+/*
  * Focus: a thick outline, ink on paper and mustard on the black page.
  */
 @utility focus-ring {

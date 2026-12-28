@@ -1,5 +1,5 @@
 import { act, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { aSheetDetail, CAMPAIGN_ID, SHEET_ID } from '../../../test/fixtures';
 import { json, problem } from '../../../test/http';
 import { renderHookWithClient } from '../../../test/render';
@@ -9,11 +9,6 @@ import { useSheetScreen } from './useSheetScreen';
 vi.mock('react-router', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-router')>()),
   useParams: () => ({ campaignId: CAMPAIGN_ID, sheetId: SHEET_ID }),
-}));
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
-vi.mock('@meridian/ui', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@meridian/ui')>()),
-  toast,
 }));
 
 const sheetPath = `/api/sheets/${SHEET_ID}`;
@@ -37,19 +32,15 @@ async function save(result: Result) {
 }
 
 describe('useSheetScreen', () => {
-  beforeEach(() => {
-    toast.error.mockClear();
-  });
-
   it('shows the sheet with the controls its access allows', async () => {
     const { result } = await renderLoaded({ [`GET ${sheetPath}`]: json(200, aSheetDetail()) });
 
     expect(result.current.props.sheet?.heroName.text).toBe('Чемпіон');
-    expect(result.current.props.onPowerReserve).toBeTypeOf('function');
+    expect(result.current.props.sheet?.canEdit).toBe(true);
     expect(result.current.props.campaignHref).toBe(`/campaigns/${CAMPAIGN_ID}`);
   });
 
-  it('an archived sheet gets no power-reserve control and no form', async () => {
+  it('an archived sheet can’t be edited, so there is no form', async () => {
     const { result } = await renderLoaded({
       [`GET ${sheetPath}`]: json(200, aSheetDetail({ status: 'archived', myAccess: 'read' })),
     });
@@ -58,7 +49,7 @@ describe('useSheetScreen', () => {
       result.current.props.onEdit();
     });
 
-    expect(result.current.props.onPowerReserve).toBeUndefined();
+    expect(result.current.props.sheet?.canEdit).toBe(false);
     expect(result.current.props.isEditing).toBe(false);
   });
 
@@ -165,23 +156,5 @@ describe('useSheetScreen', () => {
       );
     });
     expect(result.current.props.edit.formErrorId).toBeNull();
-  });
-
-  it('a refused power-reserve tap rolls back with a toast', async () => {
-    const { result } = await renderLoaded({
-      [`GET ${sheetPath}`]: json(200, aSheetDetail()),
-      [`PUT ${sheetPath}/power-reserve`]: problem(422, 'SHEET_ARCHIVED'),
-    });
-
-    act(() => {
-      result.current.props.onPowerReserve?.(5);
-    });
-
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(
-        'This sheet is archived and can’t be changed until the GM restores it.',
-      );
-    });
-    expect(result.current.props.sheet?.powerReserve).toBe(2);
   });
 });

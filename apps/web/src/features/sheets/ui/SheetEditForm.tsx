@@ -25,7 +25,7 @@ export interface SheetEditFormProps {
 const FORM_ID = 'edit-sheet';
 
 /**
- * The whole sheet as a form, in the paper sheet's order (frontend-forms). Placed inside the
+ * The whole sheet as a form, in the order of the read view (frontend-forms). Placed inside the
  * form's `FormProvider`; fields are bound by name. Save and Cancel stay in reach at the bottom of
  * a phone screen.
  */
@@ -80,13 +80,7 @@ export function SheetEditForm({
         </div>
       </Panel>
 
-      <Panel className="flex flex-col gap-4">
-        <TextareaField name="origin" labelId="sheet.origin" lang="uk" rows={4} />
-        <TextareaField name="abilities" labelId="sheet.abilities" lang="uk" rows={4} />
-        <TextareaField name="limitations" labelId="sheet.limitations" lang="uk" rows={4} />
-      </Panel>
-
-      <Panel tone="paper-aged" className="flex flex-col gap-6">
+      <Panel tone="paper-aged" accent="red">
         <TextListField
           name="signatureMoves"
           labelId="sheet.signatureMoves"
@@ -95,6 +89,14 @@ export function SheetEditForm({
           maxItems={SHEET_LIMITS.listMaxItems}
           lang="uk"
         />
+      </Panel>
+
+      <Panel className="flex flex-col gap-4">
+        <TextareaField name="abilities" labelId="sheet.abilities" lang="uk" rows={4} />
+        <TextareaField name="limitations" labelId="sheet.limitations" lang="uk" rows={4} />
+      </Panel>
+
+      <Panel tone="paper-aged">
         <TextListField
           name="alliesAndEnemies"
           labelId="sheet.alliesAndEnemies"
@@ -103,6 +105,10 @@ export function SheetEditForm({
           maxItems={SHEET_LIMITS.listMaxItems}
           lang="uk"
         />
+      </Panel>
+
+      <Panel>
+        <TextareaField name="origin" labelId="sheet.origin" lang="uk" rows={4} />
       </Panel>
 
       {formErrorId && (

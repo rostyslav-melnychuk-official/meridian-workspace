@@ -14,6 +14,7 @@ export const SHEET_LIMITS = {
   textMax: 2000,
   listMaxItems: 20,
   listItemMax: 300,
+  reasonMax: 300,
 } as const;
 
 function codePoints(text: string): number {
@@ -48,6 +49,12 @@ export const PowerReserveSchema = z
   .int({ error: 'validation.outOfRange' })
   .min(SHEET_LIMITS.powerReserveMin, { error: 'validation.outOfRange' })
   .max(SHEET_LIMITS.powerReserveMax, { error: 'validation.outOfRange' });
+
+/** Why the power reserve changed: optional, trimmed, up to 300 characters, kept as written. */
+export const PowerReserveReasonSchema = z
+  .string()
+  .trim()
+  .refine(atMost(SHEET_LIMITS.reasonMax), { error: 'validation.tooLong' });
 
 /** Origin, abilities, limitations: plain text kept as written (line breaks too), ≤ 2000. */
 export const SheetTextSchema = z
@@ -121,19 +128,25 @@ export type SheetAssignee = z.infer<typeof SheetAssigneeSchema>;
 export const CreateSheetRequestSchema = SheetContentSchema.meta({ id: 'CreateSheetRequest' });
 export type CreateSheetRequest = z.input<typeof CreateSheetRequestSchema>;
 
-/** `PUT /api/sheets/{sheetId}`: the whole content, edited from `version`. */
+/**
+ * `PUT /api/sheets/{sheetId}`: the whole content, edited from `version`. `content.powerReserve` is
+ * checked but ignored: the sheet keeps its level, which only the power-reserve route changes.
+ */
 export const UpdateSheetRequestSchema = z
   .object({ version: z.number().int().positive(), content: SheetContentSchema })
   .meta({ id: 'UpdateSheetRequest' });
 
 export type UpdateSheetRequest = z.input<typeof UpdateSheetRequestSchema>;
 
-/** `PUT /api/sheets/{sheetId}/power-reserve`. */
+/**
+ * `PUT /api/sheets/{sheetId}/power-reserve`: the new level and, optionally, why. The level the
+ * sheet already has changes nothing.
+ */
 export const SetPowerReserveRequestSchema = z
-  .object({ level: PowerReserveSchema })
+  .object({ level: PowerReserveSchema, reason: PowerReserveReasonSchema.default('') })
   .meta({ id: 'SetPowerReserveRequest' });
 
-export type SetPowerReserveRequest = z.infer<typeof SetPowerReserveRequestSchema>;
+export type SetPowerReserveRequest = z.input<typeof SetPowerReserveRequestSchema>;
 
 /** `PUT /api/sheets/{sheetId}/assignee`: a player of the campaign, or `null` to unassign. */
 export const AssignSheetRequestSchema = z
@@ -155,6 +168,10 @@ export const SheetSummarySchema = z
     id: z.uuid(),
     heroName: z.string(),
     status: SheetStatusSchema,
+    brawler: z.number().int(),
+    stuntman: z.number().int(),
+    tactician: z.number().int(),
+    symbol: z.number().int(),
     powerReserve: z.number().int(),
     assignee: SheetAssigneeSchema.nullable(),
     myAccess: SheetAccessSchema,

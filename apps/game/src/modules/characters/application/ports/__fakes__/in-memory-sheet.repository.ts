@@ -3,12 +3,15 @@ import {
   SheetNotFoundError,
   SheetVersionConflictError,
 } from '../../../domain/errors.js';
+import type { PowerReserveChange } from '../../../domain/power-reserve-change.js';
 import type { Sheet } from '../../../domain/sheet.js';
 import { SheetRepository } from '../sheet.repository.js';
 
 /** SheetRepository in memory, for use-case tests; passes the same contract as Prisma. */
 export class InMemorySheetRepository extends SheetRepository {
   readonly sheets = new Map<string, Sheet>();
+  /** Power reserve records, oldest first. */
+  changes: PowerReserveChange[] = [];
 
   async create(sheet: Sheet): Promise<void> {
     await Promise.resolve();
@@ -40,6 +43,15 @@ export class InMemorySheetRepository extends SheetRepository {
     this.sheets.set(sheet.id, sheet);
   }
 
+  async savePowerReserve(
+    sheet: Sheet,
+    expectedVersion: number,
+    change: PowerReserveChange,
+  ): Promise<void> {
+    await this.save(sheet, expectedVersion);
+    this.changes.push(change);
+  }
+
   hasActiveSheet(campaignId: string, userId: string): Promise<boolean> {
     return Promise.resolve(
       [...this.sheets.values()].some(
@@ -50,6 +62,7 @@ export class InMemorySheetRepository extends SheetRepository {
 
   delete(id: string): Promise<void> {
     this.sheets.delete(id);
+    this.changes = this.changes.filter((c) => c.sheetId !== id);
     return Promise.resolve();
   }
 

@@ -94,6 +94,7 @@ export class CharactersGrpcController implements CharacterServiceController {
       actor: actorFromMetadata(md),
       sheetId: req.sheetId,
       level: req.level,
+      reason: M.reason(req.reason),
     });
     return { sheet: M.sheet(view) };
   }

@@ -1,3 +1,4 @@
+import type { PowerReserveChange } from '../../domain/power-reserve-change.js';
 import type { Sheet } from '../../domain/sheet.js';
 
 /** Character sheets in storage (character-sheets spec). Ids are UUIDs. */
@@ -21,9 +22,19 @@ export abstract class SheetRepository {
    */
   abstract save(sheet: Sheet, expectedVersion: number): Promise<void>;
 
+  /**
+   * Like `save`, for a new power reserve level: writes the sheet and the record of the change
+   * together, or neither. Nothing reads the records yet, so there is no method for it.
+   */
+  abstract savePowerReserve(
+    sheet: Sheet,
+    expectedVersion: number,
+    change: PowerReserveChange,
+  ): Promise<void>;
+
   /** Whether `userId` has an active sheet assigned to them in the campaign. */
   abstract hasActiveSheet(campaignId: string, userId: string): Promise<boolean>;
 
-  /** Deletes a sheet; deleting a missing one is fine. */
+  /** Deletes a sheet and its power reserve records; deleting a missing one is fine. */
   abstract delete(id: string): Promise<void>;
 }

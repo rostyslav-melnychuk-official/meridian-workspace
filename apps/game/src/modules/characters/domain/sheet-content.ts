@@ -10,6 +10,7 @@ export const SHEET_LIMITS = {
   textMax: 2000,
   listMaxItems: 20,
   listItemMax: 300,
+  reasonMax: 300,
 } as const;
 
 export const STATS = ['brawler', 'stuntman', 'tactician', 'symbol'] as const;
@@ -155,6 +156,6 @@ function cleanList(items: readonly string[], field: string, problems: string[]):
 }
 
 /** Length in code points, so a Cyrillic letter or an emoji counts once. */
-function codePoints(text: string): number {
+export function codePoints(text: string): number {
   return text.match(/./gsu)?.length ?? 0;
 }

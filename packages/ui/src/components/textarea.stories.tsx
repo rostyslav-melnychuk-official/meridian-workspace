@@ -35,6 +35,9 @@ export const LinedFilled: Story = {
   },
 };
 
+/** Starts at two lines, for a short note. */
+export const Small: Story = { args: { size: 'sm', rows: 2 } };
+
 export const Plain: Story = { args: { variant: 'plain' } };
 
 export const Invalid: Story = { args: { 'aria-invalid': true, defaultValue: 'Too long…' } };

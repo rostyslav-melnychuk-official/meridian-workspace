@@ -26,6 +26,10 @@ export interface GameSheetSummary {
   id: string;
   heroName: string;
   status: SheetStatus;
+  brawler: number;
+  stuntman: number;
+  tactician: number;
+  symbol: number;
   powerReserve: number;
   assignee: GameSheetAssignee | null;
   myAccess: SheetAccess;
@@ -48,7 +52,13 @@ export abstract class CharacterClient {
     version: number,
     content: SheetContent,
   ): Promise<GameSheet>;
-  abstract setPowerReserve(actor: Actor, sheetId: string, level: number): Promise<GameSheet>;
+  /** `reason` is why it changed; empty when none was given. */
+  abstract setPowerReserve(
+    actor: Actor,
+    sheetId: string,
+    level: number,
+    reason: string,
+  ): Promise<GameSheet>;
   /** `null` unassigns. */
   abstract assignSheet(actor: Actor, sheetId: string, userId: string | null): Promise<GameSheet>;
   abstract setSheetStatus(actor: Actor, sheetId: string, status: SheetStatus): Promise<GameSheet>;

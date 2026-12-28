@@ -14,6 +14,11 @@ function repeated<T>(list: readonly T[] | undefined): T[] {
   return [...(list ?? [])];
 }
 
+/** A stat of a summary; an older `game` doesn't send it, and proto-loader leaves it out. */
+function stat(value: number | undefined): number {
+  return value ?? 0;
+}
+
 function iso(time: Date | undefined, field: string): string {
   if (!time) throw new Error(`game response has no ${field}`);
   return time.toISOString();
@@ -98,6 +103,10 @@ export const CharacterMapper = {
       id: s.id,
       heroName: s.heroName,
       status: status(s.status),
+      brawler: stat(s.brawler),
+      stuntman: stat(s.stuntman),
+      tactician: stat(s.tactician),
+      symbol: stat(s.symbol),
       powerReserve: s.powerReserve,
       assignee: assignee(s.assignee),
       myAccess: access(s.myAccess),

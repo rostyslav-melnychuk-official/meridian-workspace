@@ -27,7 +27,7 @@ export function DialogContent({ className, children, closeLabel, ...props }: Dia
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'pop-ink fixed inset-4 z-50 m-auto h-fit max-w-lg overflow-y-auto rounded-scrap border-3 border-ink bg-paper p-5 text-ink shadow-pop-lg sm:p-6',
+          'pop-ink fixed inset-4 z-50 m-auto h-fit max-h-overlay max-w-lg overflow-y-auto rounded-scrap border-3 border-ink bg-paper p-5 text-ink shadow-pop-lg sm:p-6',
           'focus-visible:focus-ring motion-safe:data-[state=open]:animate-stamp',
           className,
         )}

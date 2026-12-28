@@ -22,16 +22,16 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
         <label
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          for="_r_15_"
+          for="_r_1h_"
         >
           Hero name
         </label>
         <input
-          aria-describedby="_r_15_-message"
+          aria-describedby="_r_1h_-message"
           autocomplete="off"
           class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper min-h-touch py-2"
           data-slot="input"
-          id="_r_15_"
+          id="_r_1h_"
           lang="uk"
           name="heroName"
           type="text"
@@ -39,7 +39,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
         />
         <p
           class="text-sm text-ink-muted"
-          id="_r_15_-message"
+          id="_r_1h_-message"
         >
           Up to 80 characters, in any language.
         </p>
@@ -50,7 +50,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
         <label
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          for="_r_16_"
+          for="_r_1i_"
         >
           Real name
         </label>
@@ -58,7 +58,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
           autocomplete="off"
           class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper min-h-touch py-2"
           data-slot="input"
-          id="_r_16_"
+          id="_r_1i_"
           lang="uk"
           name="realName"
           type="text"
@@ -67,7 +67,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
       </div>
     </div>
     <div
-      aria-labelledby="_r_14_"
+      aria-labelledby="_r_1g_"
       class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
       data-slot="panel"
       role="group"
@@ -77,7 +77,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
         data-slot="label-tag"
       >
         <span
-          id="_r_14_"
+          id="_r_1g_"
         >
           Stats
         </span>
@@ -91,15 +91,15 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_17_"
-            id="_r_17_-label"
+            for="_r_1j_"
+            id="_r_1j_-label"
           >
             Brawler
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_17_"
+            id="_r_1j_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -135,7 +135,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               </span>
             </button>
             <div
-              aria-labelledby="_r_17_-label"
+              aria-labelledby="_r_1j_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="3"
@@ -190,15 +190,15 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_18_"
-            id="_r_18_-label"
+            for="_r_1k_"
+            id="_r_1k_-label"
           >
             Stuntman
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_18_"
+            id="_r_1k_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -234,7 +234,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               </span>
             </button>
             <div
-              aria-labelledby="_r_18_-label"
+              aria-labelledby="_r_1k_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="1"
@@ -289,15 +289,15 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_19_"
-            id="_r_19_-label"
+            for="_r_1l_"
+            id="_r_1l_-label"
           >
             Tactician
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_19_"
+            id="_r_1l_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -333,7 +333,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               </span>
             </button>
             <div
-              aria-labelledby="_r_19_-label"
+              aria-labelledby="_r_1l_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="-1"
@@ -388,15 +388,15 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_1a_"
-            id="_r_1a_-label"
+            for="_r_1m_"
+            id="_r_1m_-label"
           >
             Symbol
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_1a_"
+            id="_r_1m_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -432,7 +432,7 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
               </span>
             </button>
             <div
-              aria-labelledby="_r_1a_-label"
+              aria-labelledby="_r_1m_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="2"
@@ -484,87 +484,18 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
       </div>
     </div>
     <div
-      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap shadow-pop border-6 border-hero-red"
       data-slot="panel"
     >
       <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_1b_"
-        >
-          Origin
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_1b_"
-          lang="uk"
-          name="origin"
-          rows="4"
-        >
-          Вижив після аварії на Меридіані.
-Тепер чує, як гуде місто.
-        </textarea>
-      </div>
-      <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_1c_"
-        >
-          Abilities
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_1c_"
-          lang="uk"
-          name="abilities"
-          rows="4"
-        >
-          Надлюдська сила; ударна хвиля.
-        </textarea>
-      </div>
-      <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_1d_"
-        >
-          Limitations
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_1d_"
-          lang="uk"
-          name="limitations"
-          rows="4"
-        >
-          Не контролює силу, коли злиться.
-        </textarea>
-      </div>
-    </div>
-    <div
-      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-6"
-      data-slot="panel"
-    >
-      <div
-        aria-labelledby="_r_1e_-label"
+        aria-labelledby="_r_1n_-label"
         class="flex flex-col gap-2"
         role="group"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          id="_r_1e_-label"
+          id="_r_1n_-label"
         >
           Signature moves
         </span>
@@ -723,20 +654,72 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
         </button>
         <p
           class="text-sm text-ink-muted"
-          id="_r_1e_-message"
+          id="_r_1n_-message"
         >
           Up to 20 items, 300 characters each. Empty items are dropped.
         </p>
       </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
+      data-slot="panel"
+    >
       <div
-        aria-labelledby="_r_1f_-label"
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_1o_"
+        >
+          Abilities
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_1o_"
+          lang="uk"
+          name="abilities"
+          rows="4"
+        >
+          Надлюдська сила; ударна хвиля.
+        </textarea>
+      </div>
+      <div
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_1p_"
+        >
+          Limitations
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_1p_"
+          lang="uk"
+          name="limitations"
+          rows="4"
+        >
+          Не контролює силу, коли злиться.
+        </textarea>
+      </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <div
+        aria-labelledby="_r_1q_-label"
         class="flex flex-col gap-2"
         role="group"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          id="_r_1f_-label"
+          id="_r_1q_-label"
         >
           Allies and enemies
         </span>
@@ -895,10 +878,37 @@ exports[`SheetEditForm > character-sheets › Version conflict on save (says so,
         </button>
         <p
           class="text-sm text-ink-muted"
-          id="_r_1f_-message"
+          id="_r_1q_-message"
         >
           Up to 20 items, 300 characters each. Empty items are dropped.
         </p>
+      </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <div
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_1r_"
+        >
+          Origin
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_1r_"
+          lang="uk"
+          name="origin"
+          rows="4"
+        >
+          Вижив після аварії на Меридіані.
+Тепер чує, як гуде місто.
+        </textarea>
       </div>
     </div>
     <div
@@ -1428,87 +1438,18 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
       </div>
     </div>
     <div
-      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap shadow-pop border-6 border-hero-red"
       data-slot="panel"
     >
       <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_7_"
-        >
-          Origin
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_7_"
-          lang="uk"
-          name="origin"
-          rows="4"
-        >
-          Вижив після аварії на Меридіані.
-Тепер чує, як гуде місто.
-        </textarea>
-      </div>
-      <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_8_"
-        >
-          Abilities
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_8_"
-          lang="uk"
-          name="abilities"
-          rows="4"
-        >
-          Надлюдська сила; ударна хвиля.
-        </textarea>
-      </div>
-      <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_9_"
-        >
-          Limitations
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_9_"
-          lang="uk"
-          name="limitations"
-          rows="4"
-        >
-          Не контролює силу, коли злиться.
-        </textarea>
-      </div>
-    </div>
-    <div
-      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-6"
-      data-slot="panel"
-    >
-      <div
-        aria-labelledby="_r_a_-label"
+        aria-labelledby="_r_7_-label"
         class="flex flex-col gap-2"
         role="group"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          id="_r_a_-label"
+          id="_r_7_-label"
         >
           Signature moves
         </span>
@@ -1667,20 +1608,72 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
         </button>
         <p
           class="text-sm text-ink-muted"
-          id="_r_a_-message"
+          id="_r_7_-message"
         >
           Up to 20 items, 300 characters each. Empty items are dropped.
         </p>
       </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
+      data-slot="panel"
+    >
       <div
-        aria-labelledby="_r_b_-label"
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_8_"
+        >
+          Abilities
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_8_"
+          lang="uk"
+          name="abilities"
+          rows="4"
+        >
+          Надлюдська сила; ударна хвиля.
+        </textarea>
+      </div>
+      <div
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_9_"
+        >
+          Limitations
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_9_"
+          lang="uk"
+          name="limitations"
+          rows="4"
+        >
+          Не контролює силу, коли злиться.
+        </textarea>
+      </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <div
+        aria-labelledby="_r_a_-label"
         class="flex flex-col gap-2"
         role="group"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          id="_r_b_-label"
+          id="_r_a_-label"
         >
           Allies and enemies
         </span>
@@ -1839,10 +1832,37 @@ exports[`SheetEditForm > holds every field of the sheet, filled in 1`] = `
         </button>
         <p
           class="text-sm text-ink-muted"
-          id="_r_b_-message"
+          id="_r_a_-message"
         >
           Up to 20 items, 300 characters each. Empty items are dropped.
         </p>
+      </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <div
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_b_"
+        >
+          Origin
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_b_"
+          lang="uk"
+          name="origin"
+          rows="4"
+        >
+          Вижив після аварії на Меридіані.
+Тепер чує, як гуде місто.
+        </textarea>
       </div>
     </div>
     <div
@@ -1888,17 +1908,17 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
         <label
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          for="_r_p_"
+          for="_r_15_"
         >
           Hero name
         </label>
         <input
-          aria-describedby="_r_p_-message"
+          aria-describedby="_r_15_-message"
           aria-invalid="true"
           autocomplete="off"
           class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper min-h-touch py-2"
           data-slot="input"
-          id="_r_p_"
+          id="_r_15_"
           lang="uk"
           name="heroName"
           type="text"
@@ -1906,7 +1926,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
         />
         <p
           class="text-sm font-medium text-hero-red-ink"
-          id="_r_p_-message"
+          id="_r_15_-message"
           role="alert"
         >
           Fill this in.
@@ -1918,7 +1938,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
         <label
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          for="_r_q_"
+          for="_r_16_"
         >
           Real name
         </label>
@@ -1926,7 +1946,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
           autocomplete="off"
           class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper min-h-touch py-2"
           data-slot="input"
-          id="_r_q_"
+          id="_r_16_"
           lang="uk"
           name="realName"
           type="text"
@@ -1935,7 +1955,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
       </div>
     </div>
     <div
-      aria-labelledby="_r_o_"
+      aria-labelledby="_r_14_"
       class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
       data-slot="panel"
       role="group"
@@ -1945,7 +1965,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
         data-slot="label-tag"
       >
         <span
-          id="_r_o_"
+          id="_r_14_"
         >
           Stats
         </span>
@@ -1959,15 +1979,15 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_r_"
-            id="_r_r_-label"
+            for="_r_17_"
+            id="_r_17_-label"
           >
             Brawler
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_r_"
+            id="_r_17_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -2003,7 +2023,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               </span>
             </button>
             <div
-              aria-labelledby="_r_r_-label"
+              aria-labelledby="_r_17_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="3"
@@ -2058,15 +2078,15 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_s_"
-            id="_r_s_-label"
+            for="_r_18_"
+            id="_r_18_-label"
           >
             Stuntman
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_s_"
+            id="_r_18_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -2102,7 +2122,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               </span>
             </button>
             <div
-              aria-labelledby="_r_s_-label"
+              aria-labelledby="_r_18_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="1"
@@ -2157,15 +2177,15 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_t_"
-            id="_r_t_-label"
+            for="_r_19_"
+            id="_r_19_-label"
           >
             Tactician
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_t_"
+            id="_r_19_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -2201,7 +2221,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               </span>
             </button>
             <div
-              aria-labelledby="_r_t_-label"
+              aria-labelledby="_r_19_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="-1"
@@ -2256,15 +2276,15 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
           <label
             class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
             data-slot="label-tag"
-            for="_r_u_"
-            id="_r_u_-label"
+            for="_r_1a_"
+            id="_r_1a_-label"
           >
             Symbol
           </label>
           <div
             class="inline-flex items-center gap-2"
             data-slot="stepper"
-            id="_r_u_"
+            id="_r_1a_"
           >
             <button
               class="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-scrap border-3 border-ink font-display font-extrabold tracking-wide whitespace-nowrap uppercase italic select-none transition duration-100 motion-reduce:transition-none focus-visible:focus-ring active:translate-x-1 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-none disabled:active:shadow-pop aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:size-5 bg-paper text-ink size-touch p-0 shadow-pop-sm"
@@ -2300,7 +2320,7 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
               </span>
             </button>
             <div
-              aria-labelledby="_r_u_-label"
+              aria-labelledby="_r_1a_-label"
               aria-valuemax="6"
               aria-valuemin="-6"
               aria-valuenow="2"
@@ -2352,87 +2372,18 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
       </div>
     </div>
     <div
-      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap shadow-pop border-6 border-hero-red"
       data-slot="panel"
     >
       <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_v_"
-        >
-          Origin
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_v_"
-          lang="uk"
-          name="origin"
-          rows="4"
-        >
-          Вижив після аварії на Меридіані.
-Тепер чує, як гуде місто.
-        </textarea>
-      </div>
-      <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_10_"
-        >
-          Abilities
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_10_"
-          lang="uk"
-          name="abilities"
-          rows="4"
-        >
-          Надлюдська сила; ударна хвиля.
-        </textarea>
-      </div>
-      <div
-        class="flex flex-col gap-2"
-      >
-        <label
-          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
-          data-slot="label-tag"
-          for="_r_11_"
-        >
-          Limitations
-        </label>
-        <textarea
-          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
-          data-slot="textarea"
-          id="_r_11_"
-          lang="uk"
-          name="limitations"
-          rows="4"
-        >
-          Не контролює силу, коли злиться.
-        </textarea>
-      </div>
-    </div>
-    <div
-      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-6"
-      data-slot="panel"
-    >
-      <div
-        aria-labelledby="_r_12_-label"
+        aria-labelledby="_r_1b_-label"
         class="flex flex-col gap-2"
         role="group"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          id="_r_12_-label"
+          id="_r_1b_-label"
         >
           Signature moves
         </span>
@@ -2591,20 +2542,72 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
         </button>
         <p
           class="text-sm text-ink-muted"
-          id="_r_12_-message"
+          id="_r_1b_-message"
         >
           Up to 20 items, 300 characters each. Empty items are dropped.
         </p>
       </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop flex flex-col gap-4"
+      data-slot="panel"
+    >
       <div
-        aria-labelledby="_r_13_-label"
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_1c_"
+        >
+          Abilities
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_1c_"
+          lang="uk"
+          name="abilities"
+          rows="4"
+        >
+          Надлюдська сила; ударна хвиля.
+        </textarea>
+      </div>
+      <div
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_1d_"
+        >
+          Limitations
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_1d_"
+          lang="uk"
+          name="limitations"
+          rows="4"
+        >
+          Не контролює силу, коли злиться.
+        </textarea>
+      </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper-aged rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <div
+        aria-labelledby="_r_1e_-label"
         class="flex flex-col gap-2"
         role="group"
       >
         <span
           class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
           data-slot="label-tag"
-          id="_r_13_-label"
+          id="_r_1e_-label"
         >
           Allies and enemies
         </span>
@@ -2763,10 +2766,37 @@ exports[`SheetEditForm > shows a validation error and doesn’t submit 1`] = `
         </button>
         <p
           class="text-sm text-ink-muted"
-          id="_r_13_-message"
+          id="_r_1e_-message"
         >
           Up to 20 items, 300 characters each. Empty items are dropped.
         </p>
+      </div>
+    </div>
+    <div
+      class="pop-ink relative p-4 text-ink sm:p-6 bg-paper rounded-scrap border-3 border-ink shadow-pop"
+      data-slot="panel"
+    >
+      <div
+        class="flex flex-col gap-2"
+      >
+        <label
+          class="inline-block px-2 py-0.5 font-display text-base leading-tight font-extrabold tracking-wider uppercase italic bg-ink text-white -rotate-1 self-start"
+          data-slot="label-tag"
+          for="_r_1f_"
+        >
+          Origin
+        </label>
+        <textarea
+          class="block w-full rounded-scrap border-2 border-ink bg-photo px-3 text-base text-ink placeholder:text-ink-muted focus-visible:focus-ring aria-invalid:border-3 aria-invalid:border-hero-red-ink disabled:cursor-not-allowed disabled:bg-paper-aged disabled:opacity-70 read-only:bg-paper field-sizing-content resize-y lined min-h-32 py-0"
+          data-slot="textarea"
+          id="_r_1f_"
+          lang="uk"
+          name="origin"
+          rows="4"
+        >
+          Вижив після аварії на Меридіані.
+Тепер чує, як гуде місто.
+        </textarea>
       </div>
     </div>
     <div

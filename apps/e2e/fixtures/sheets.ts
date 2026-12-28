@@ -94,10 +94,11 @@ export function setPowerReserveRes(
   baseURL: string | undefined,
   sheetId: string,
   level: number,
+  reason?: string,
 ) {
   return request.put(`/api/sheets/${sheetId}/power-reserve`, {
     headers: fromTheApp(baseURL),
-    data: { level },
+    data: { level, reason },
   });
 }
 

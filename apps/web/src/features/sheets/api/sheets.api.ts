@@ -4,6 +4,7 @@ import {
   SheetListResponseSchema,
   type CampaignDetail,
   type CreateSheetRequest,
+  type SetPowerReserveRequest,
   type SheetDetail,
   type SheetListResponse,
   type SheetStatus,
@@ -50,11 +51,14 @@ export function updateSheet(sheetId: string, body: UpdateSheetRequest): Promise<
   return apiRequest(apiRoutes.sheet(sheetId), { method: 'PUT', body, schema: SheetDetailSchema });
 }
 
-/** `PUT /api/sheets/{sheetId}/power-reserve`: one tap at the table, no version. */
-export function setPowerReserve(sheetId: string, level: number): Promise<SheetDetail> {
+/** `PUT /api/sheets/{sheetId}/power-reserve`: the new level and why, no version. */
+export function setPowerReserve(
+  sheetId: string,
+  body: SetPowerReserveRequest,
+): Promise<SheetDetail> {
   return apiRequest(apiRoutes.sheetPowerReserve(sheetId), {
     method: 'PUT',
-    body: { level },
+    body,
     schema: SheetDetailSchema,
   });
 }

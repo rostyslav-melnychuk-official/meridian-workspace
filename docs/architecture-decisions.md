@@ -250,7 +250,7 @@ Honest note: at this scale Postgres `LISTEN/NOTIFY` would cover all of the above
 | Database | Main tables (indicative) |
 |---|---|
 | `identity` | `User`, `Session`, `outbox` |
-| `game` | `Campaign`, `CampaignMember` (ADR-020); `Sheet` (character sheets with their assignee, `add-character-sheets`); next `outbox`; later `PlayerCopy`, `processed_event` |
+| `game` | `Campaign`, `CampaignMember` (ADR-020); `Sheet` (character sheets with their assignee, `add-character-sheets`), `PowerReserveChange` (every power reserve change with its reason, `sheet-layout`, ADR-020); next `outbox`; later `PlayerCopy`, `processed_event` |
 | `activity` | `SheetChange`, `processed_event` |
 | `lore` (phase 2) | `Entity`, `Issue`, `EntityLink` (rebuildable from `lore.note.v1`) |
 
@@ -580,6 +580,7 @@ Tests that prove an OpenSpec scenario are named `<capability> › <scenario titl
   - Anyone else, the admin included, gets 404 `SHEET_NOT_FOUND`. No permission is involved.
   - At most one active sheet per player per campaign (a partial unique index).
   - **Former members keep their assignment.** Removing a player doesn't touch their sheets; they lose sight of them because membership is checked on every request, the GM sees them as assigned to a former member, and a player who rejoins gets them back. This keeps `campaigns` from depending on `characters`: `characters` reads membership only through the `campaigns` facade.
+- **Power reserve changes and their reasons belong to `game`** (`sheet-layout`). Each change of a sheet's level writes a `power_reserve_change` row (old and new level, optional reason, who, when, the version it gave the sheet) in the same transaction, and the rows are deleted with the sheet. The reason is text a player wrote and it exists nowhere else, so it can't live only in `activity`, which is a rebuildable projection. `activity` may list level changes later from `game`'s events, but it doesn't own the reasons. Saving a sheet's content never changes the level, so none goes unrecorded.
 - **Kafka:** `game` publishes sheet events for `activity` (the history change after `add-character-sheets`), and takes part in bringing the vault into campaigns in phase 2. Membership needs no events while nothing outside `game` reads it.
 
 **Why.** Membership is the consistency boundary for every sheet rule, so it lives with the sheets. Relationships keep "GM of this campaign" next to the data and out of the permission cache. Starting with campaigns avoids a migration and a second version of every rule.

@@ -96,6 +96,59 @@ extendedTest.describe('character-sheets', () => {
     expect(now.version).toBe(SheetDetailSchema.parse(await first.json()).version);
   });
 
+  extendedTest('character-sheets › Edit form keeps the level', async ({ gm, player, baseURL }) => {
+    const campaign = await campaignWith(gm.request, baseURL, player.request);
+    const sheet = await createSheet(player.request, baseURL, campaign.id);
+    const changed = await setPowerReserveRes(player.request, baseURL, sheet.id, 2);
+    expect(changed.status(), await changed.text()).toBe(200);
+    const { version } = SheetDetailSchema.parse(await changed.json());
+
+    const saved = await updateSheetRes(player.request, baseURL, sheet.id, version, {
+      ...sheet.content,
+      abilities: 'Сила грому',
+      powerReserve: 5,
+    });
+
+    expect(saved.status(), await saved.text()).toBe(200);
+    expect((await getSheet(player.request, sheet.id)).content).toMatchObject({
+      abilities: 'Сила грому',
+      powerReserve: 2,
+    });
+  });
+
+  extendedTest('character-sheets › Reason length is checked', async ({ gm, player, baseURL }) => {
+    const campaign = await campaignWith(gm.request, baseURL, player.request);
+    const sheet = await createSheet(player.request, baseURL, campaign.id);
+    const other = sheet.content.powerReserve === 3 ? 4 : 3;
+
+    const refused = await problemOf(
+      await setPowerReserveRes(player.request, baseURL, sheet.id, other, 'ї'.repeat(301)),
+    );
+
+    expect(refused).toMatchObject({ status: 400, code: 'VALIDATION_FAILED' });
+    expect(refused.errors?.map((e) => e.path)).toEqual(['reason']);
+    expect(await getSheet(player.request, sheet.id)).toMatchObject({
+      version: sheet.version,
+      content: { powerReserve: sheet.content.powerReserve },
+    });
+  });
+
+  extendedTest(
+    'character-sheets › Setting the same level changes nothing',
+    async ({ gm, player, baseURL }) => {
+      const campaign = await campaignWith(gm.request, baseURL, player.request);
+      const sheet = await createSheet(player.request, baseURL, campaign.id);
+      const first = await setPowerReserveRes(player.request, baseURL, sheet.id, 2, 'Бій');
+      expect(first.status(), await first.text()).toBe(200);
+      const { version } = SheetDetailSchema.parse(await first.json());
+
+      const again = await setPowerReserveRes(player.request, baseURL, sheet.id, 2, 'Ще раз');
+
+      expect(again.status(), await again.text()).toBe(200);
+      expect(SheetDetailSchema.parse(await again.json()).version).toBe(version);
+    },
+  );
+
   extendedTest(
     'character-sheets › Player already has an active sheet',
     async ({ gm, player, baseURL }) => {

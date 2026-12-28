@@ -2,6 +2,7 @@ import {
   SheetAccess,
   SheetStatus,
   type Sheet,
+  type SheetSummary,
 } from '@meridian/contracts/game/v1/character_service';
 import { describe, expect, it } from 'vitest';
 import { CharacterMapper as M } from './character.mapper.js';
@@ -68,6 +69,10 @@ describe('CharacterMapper', () => {
             id: 's1',
             heroName: 'Sketch',
             status: SheetStatus.SHEET_STATUS_ACTIVE,
+            brawler: 1,
+            stuntman: 4,
+            tactician: 2,
+            symbol: -1,
             powerReserve: 3,
             myAccess: SheetAccess.SHEET_ACCESS_MANAGE,
           },
@@ -78,10 +83,27 @@ describe('CharacterMapper', () => {
         id: 's1',
         heroName: 'Sketch',
         status: 'active',
+        brawler: 1,
+        stuntman: 4,
+        tactician: 2,
+        symbol: -1,
         powerReserve: 3,
         assignee: null,
         myAccess: 'manage',
       },
+    ]);
+  });
+
+  it('reads stats an older game does not send as 0', () => {
+    const older = {
+      id: 's1',
+      heroName: 'Sketch',
+      status: SheetStatus.SHEET_STATUS_ACTIVE,
+      powerReserve: 3,
+      myAccess: SheetAccess.SHEET_ACCESS_MANAGE,
+    } as SheetSummary;
+    expect(M.toSummaries({ sheets: [older] })).toMatchObject([
+      { brawler: 0, stuntman: 0, tactician: 0, symbol: 0, powerReserve: 3 },
     ]);
   });
 

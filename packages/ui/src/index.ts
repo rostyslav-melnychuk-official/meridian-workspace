@@ -37,12 +37,19 @@ export { Input } from '#components/input';
 export { LabelTag, type LabelTagProps } from '#components/label-tag';
 export { NumberMarker, type NumberMarkerProps } from '#components/number-marker';
 export { Panel, type PanelProps } from '#components/panel';
+export { PortraitFrame } from '#components/portrait-frame';
+export {
+  PowerReserveCurrent,
+  type PowerReserveCurrentProps,
+} from '#components/power-reserve-current';
 export {
   PowerReserveTrack,
   type PowerReserveLevel,
   type PowerReserveTrackProps,
 } from '#components/power-reserve-track';
 export { Skeleton, type SkeletonProps } from '#components/skeleton';
+export { StatRow, type StatRowProps } from '#components/stat-row';
+export { StatStrip, type Stat, type StatStripProps } from '#components/stat-strip';
 export {
   formatSigned,
   StatTile,

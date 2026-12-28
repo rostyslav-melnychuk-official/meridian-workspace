@@ -79,6 +79,29 @@ model Sheet {
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  powerReserveChanges PowerReserveChange[]
+
   @@index([campaignId])
   @@map("sheet")
+}
+
+/// One change of a sheet's power reserve, written in the same transaction as the change itself
+/// (character-sheets spec, ADR-020). Append-only, so it has no updated_at; deleted with its sheet.
+model PowerReserveChange {
+  id           String   @id @db.Uuid
+  sheetId      String   @map("sheet_id") @db.Uuid
+  sheet        Sheet    @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  /// The version this change gave the sheet: a strict order within a sheet.
+  sheetVersion Int      @map("sheet_version")
+  /// 0–5 and different from each other (check constraints in the migration).
+  fromLevel    Int      @map("from_level") @db.SmallInt
+  toLevel      Int      @map("to_level") @db.SmallInt
+  /// Free text a player or the GM wrote; empty when none. Never log it.
+  reason       String   @default("")
+  /// identity user id. No foreign key: users live in identity's database.
+  changedBy    String   @map("changed_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([sheetId, sheetVersion])
+  @@map("power_reserve_change")
 }

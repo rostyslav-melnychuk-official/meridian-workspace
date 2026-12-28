@@ -69,9 +69,14 @@ export class GrpcCharacterClient extends CharacterClient implements OnModuleInit
     return M.toSheet(res.sheet);
   }
 
-  async setPowerReserve(actor: Actor, sheetId: string, level: number): Promise<GameSheet> {
+  async setPowerReserve(
+    actor: Actor,
+    sheetId: string,
+    level: number,
+    reason: string,
+  ): Promise<GameSheet> {
     const res = await this.call(
-      this.sheets.setPowerReserve({ sheetId, level }, grpcMetadataOf(actor)),
+      this.sheets.setPowerReserve({ sheetId, level, reason }, grpcMetadataOf(actor)),
     );
     return M.toSheet(res.sheet);
   }

@@ -37,6 +37,33 @@ function toAssigneeView(assignee: SheetAssignee | null): AssigneeView | null {
   };
 }
 
+type StatKey = 'brawler' | 'stuntman' | 'tactician' | 'symbol';
+
+/** The four stats in the paper sheet's order, with its icons and paint colours. */
+export const STATS: readonly {
+  key: StatKey;
+  labelId: MessageId;
+  icon: StatIcon;
+  accent: 'red' | 'blue' | 'yellow';
+}[] = [
+  { key: 'brawler', labelId: 'sheet.stat.brawler', icon: 'fist', accent: 'red' },
+  { key: 'stuntman', labelId: 'sheet.stat.stuntman', icon: 'leap', accent: 'blue' },
+  { key: 'tactician', labelId: 'sheet.stat.tactician', icon: 'plan', accent: 'yellow' },
+  { key: 'symbol', labelId: 'sheet.stat.symbol', icon: 'megaphone', accent: 'red' },
+];
+
+/** One stat with its value, for the sheet's strip and the list's row. */
+export interface StatView {
+  key: StatKey;
+  labelId: MessageId;
+  icon: StatIcon;
+  accent: 'red' | 'blue' | 'yellow';
+  value: number;
+}
+
+const toStats = (values: Record<StatKey, number>): StatView[] =>
+  STATS.map((stat) => ({ ...stat, value: values[stat.key] }));
+
 /** One row of the Characters panel. What it offers comes from `myAccess`; game decides. */
 export interface SheetRowView {
   id: string;
@@ -45,6 +72,7 @@ export interface SheetRowView {
   href: string;
   isArchived: boolean;
   statusLabelId: MessageId;
+  stats: StatView[];
   powerReserve: number;
   assignee: AssigneeView | null;
   /** The viewer is the GM: show the row menu. */
@@ -59,6 +87,7 @@ export function toSheetRow(campaignId: string, sheet: SheetSummary): SheetRowVie
     href: appPaths.sheet(campaignId, sheet.id),
     isArchived: sheet.status === 'archived',
     statusLabelId: STATUS_LABEL[sheet.status],
+    stats: toStats(sheet),
     powerReserve: sheet.powerReserve,
     assignee: toAssigneeView(sheet.assignee),
     canManage: sheet.myAccess === 'manage',
@@ -90,21 +119,6 @@ export function canCreateOwnSheet(sheets: readonly SheetSummary[]): boolean {
   return !sheets.some((sheet) => sheet.status === 'active');
 }
 
-type StatKey = 'brawler' | 'stuntman' | 'tactician' | 'symbol';
-
-/** The four stats in the paper sheet's order, with its icons and paint colours. */
-export const STATS: readonly {
-  key: StatKey;
-  labelId: MessageId;
-  icon: StatIcon;
-  accent: 'red' | 'blue' | 'yellow';
-}[] = [
-  { key: 'brawler', labelId: 'sheet.stat.brawler', icon: 'fist', accent: 'red' },
-  { key: 'stuntman', labelId: 'sheet.stat.stuntman', icon: 'leap', accent: 'blue' },
-  { key: 'tactician', labelId: 'sheet.stat.tactician', icon: 'plan', accent: 'yellow' },
-  { key: 'symbol', labelId: 'sheet.stat.symbol', icon: 'megaphone', accent: 'red' },
-];
-
 /** The power-reserve levels 0–5 with the paper sheet's lines (design §12). */
 export const POWER_RESERVE_LEVELS: readonly { titleId: MessageId; lineId?: MessageId }[] = [
   { titleId: 'sheet.powerReserve.level.0' },
@@ -122,6 +136,7 @@ export interface WrittenText {
 }
 
 const written = (text: string): WrittenText => ({ text, lang: contentLang(text) });
+const writtenOrNull = (text: string): WrittenText | null => (text ? written(text) : null);
 
 export interface SheetView {
   id: string;
@@ -129,26 +144,16 @@ export interface SheetView {
   heroName: WrittenText;
   /** Null when unknown (empty). */
   realName: WrittenText | null;
-  stats: {
-    key: StatKey;
-    labelId: MessageId;
-    icon: StatIcon;
-    accent: 'red' | 'blue' | 'yellow';
-    value: number;
-  }[];
+  stats: StatView[];
   powerReserve: number;
-  texts: {
-    key: 'origin' | 'abilities' | 'limitations';
-    labelId: MessageId;
-    text: WrittenText | null;
-  }[];
-  lists: {
-    key: 'signatureMoves' | 'alliesAndEnemies';
-    labelId: MessageId;
-    items: WrittenText[];
-  }[];
+  signatureMoves: WrittenText[];
+  /** Null when not filled in, like the other texts. */
+  abilities: WrittenText | null;
+  limitations: WrittenText | null;
+  alliesAndEnemies: WrittenText[];
+  origin: WrittenText | null;
   isArchived: boolean;
-  /** Edit form and power-reserve taps: the assigned player or the GM, on an active sheet. */
+  /** Edit form and power reserve changes: the assigned player or the GM, on an active sheet. */
   canEdit: boolean;
   assignee: AssigneeView | null;
 }
@@ -160,26 +165,14 @@ export function toSheetView(sheet: SheetDetail): SheetView {
     id: sheet.id,
     campaignHref: appPaths.campaign(sheet.campaignId),
     heroName: written(content.heroName),
-    realName: content.realName ? written(content.realName) : null,
-    stats: STATS.map((stat) => ({ ...stat, value: content[stat.key] })),
+    realName: writtenOrNull(content.realName),
+    stats: toStats(content),
     powerReserve: content.powerReserve,
-    texts: (
-      [
-        ['origin', 'sheet.origin'],
-        ['abilities', 'sheet.abilities'],
-        ['limitations', 'sheet.limitations'],
-      ] as const
-    ).map(([key, labelId]) => ({
-      key,
-      labelId,
-      text: content[key] ? written(content[key]) : null,
-    })),
-    lists: (
-      [
-        ['signatureMoves', 'sheet.signatureMoves'],
-        ['alliesAndEnemies', 'sheet.alliesAndEnemies'],
-      ] as const
-    ).map(([key, labelId]) => ({ key, labelId, items: content[key].map(written) })),
+    signatureMoves: content.signatureMoves.map(written),
+    abilities: writtenOrNull(content.abilities),
+    limitations: writtenOrNull(content.limitations),
+    alliesAndEnemies: content.alliesAndEnemies.map(written),
+    origin: writtenOrNull(content.origin),
     isArchived,
     canEdit: !isArchived && sheet.myAccess !== 'read',
     assignee: toAssigneeView(sheet.assignee),

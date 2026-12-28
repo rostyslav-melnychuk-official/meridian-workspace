@@ -12,14 +12,16 @@ import {
   LabelTag,
   Panel,
   Skeleton,
+  StatRow,
 } from '@meridian/ui';
-import { EllipsisVerticalIcon } from 'lucide-react';
+import { EllipsisVerticalIcon, ZapIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link } from 'react-router';
 import type { MessageId } from '../../../shared/i18n';
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
 import type { PlayerOption, SheetRowView } from '../lib/sheets';
+import { labelledStats } from '../lib/stat-labels';
 import { AssignDialog } from './AssignDialog';
 import { HeroNameDialog, type HeroNameFormProps } from './HeroNameDialog';
 
@@ -109,32 +111,36 @@ export function CharactersPanel({
       ) : (
         <ul className="divide-y-2 divide-ink/20">
           {rows.map((row) => (
-            <li key={row.id} className="flex items-center gap-3 py-3">
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Link
-                    to={row.href}
-                    lang={row.heroNameLang}
-                    className="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+            <li key={row.id} className="relative py-3">
+              {/* The menu sits in the corner, so on a phone the stats get the row's full width. */}
+              <div className={row.canManage ? 'space-y-1 sm:pr-16' : 'space-y-1'}>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div
+                    className={`flex min-w-0 flex-wrap items-center gap-2 ${
+                      row.canManage ? 'min-h-touch w-full pr-16 sm:min-h-0 sm:w-auto sm:pr-0' : ''
+                    }`}
                   >
-                    {row.heroName}
-                  </Link>
-                  {row.isArchived && (
-                    <Badge tone="ink">
-                      <FormattedMessage id={row.statusLabelId} />
-                    </Badge>
-                  )}
+                    <Link
+                      to={row.href}
+                      lang={row.heroNameLang}
+                      className="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
+                    >
+                      {row.heroName}
+                    </Link>
+                    {row.isArchived && (
+                      <Badge tone="ink">
+                        <FormattedMessage id={row.statusLabelId} />
+                      </Badge>
+                    )}
+                  </div>
+                  {/* Kept together, with a wider gap: the reserve isn't a fifth stat. */}
+                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <StatRow stats={labelledStats(intl, row.stats)} />
+                    <PowerReserveBadge level={row.powerReserve} />
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <div className="text-sm">
                   <AssigneeLine row={row} />
-                  <Badge
-                    tone={row.powerReserve >= 4 ? 'red' : row.powerReserve >= 2 ? 'yellow' : 'blue'}
-                  >
-                    <FormattedMessage
-                      id="sheets.panel.powerReserve"
-                      values={{ level: row.powerReserve }}
-                    />
-                  </Badge>
                 </div>
               </div>
               {row.canManage && (
@@ -204,6 +210,19 @@ export function CharactersPanel({
   );
 }
 
+/** The level on a filled badge, coloured by how worn out the hero is. */
+function PowerReserveBadge({ level }: { level: number }) {
+  return (
+    <Badge tone={level >= 4 ? 'red' : level >= 2 ? 'yellow' : 'blue'}>
+      <ZapIcon aria-hidden fill="currentColor" />
+      <span aria-hidden>{level}</span>
+      <span className="sr-only">
+        <FormattedMessage id="sheets.panel.powerReserve" values={{ level }} />
+      </span>
+    </Badge>
+  );
+}
+
 /** "Played by …", "Unassigned", or "Former member" with the name, as written. */
 function AssigneeLine({ row }: { row: SheetRowView }) {
   if (!row.assignee) {
@@ -259,7 +278,7 @@ function RowMenu({
           label={label}
           icon={<EllipsisVerticalIcon />}
           loading={busy}
-          className="shrink-0"
+          className="absolute top-3 right-0"
         />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -18,6 +18,7 @@ const meta = {
   argTypes: {
     tone: { control: 'inline-radio', options: ['paper', 'paper-aged', 'photo'] },
     edge: { control: 'inline-radio', options: ['clean', 'torn'] },
+    accent: { control: 'inline-radio', options: ['none', 'red'] },
   },
   decorators: [onPage],
 } satisfies Meta<typeof Panel>;
@@ -34,6 +35,22 @@ export const Photo: Story = { args: { tone: 'photo' } };
 export const Torn: Story = { args: { edge: 'torn' } };
 
 export const TornAged: Story = { args: { edge: 'torn', tone: 'paper-aged' } };
+
+/** The frame of the block that matters most, with a list as long as players write them. */
+export const AccentRed: Story = {
+  decorators: [phone],
+  args: {
+    accent: 'red',
+    tone: 'paper-aged',
+    children: (
+      <ul lang="uk" className="list-disc space-y-1 pl-5 marker:text-hero-red">
+        {[longUkrainian.word, longUkrainian.title, longUkrainian.text, 'Удар грому'].map((move) => (
+          <li key={move}>{move}</li>
+        ))}
+      </ul>
+    ),
+  },
+};
 
 export const AsSection: Story = {
   args: { as: 'section', 'aria-label': 'Origin' },
