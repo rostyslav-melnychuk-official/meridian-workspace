@@ -37,6 +37,18 @@ export function withoutQuery(req: SerializedRequest): SerializedRequest {
   return { ...rest, url };
 }
 
+/**
+ * The request as logged: path without query, plus `clientIp`, the visitor's address. That is
+ * Express's `req.ip`, which honours `X-Forwarded-For` from proxies the service trusts (the gateway
+ * trusts `edge`, ADR-011). `remoteAddress` stays the socket peer, so the two can be compared.
+ */
+export function serializeRequest(req: SerializedRequest): SerializedRequest {
+  // pino-std-serializers keeps the original request on a non-enumerable `raw`.
+  const ip = (req.raw as { ip?: unknown } | undefined)?.ip;
+  const logged = withoutQuery(req);
+  return typeof ip === 'string' && ip !== '' ? { ...logged, clientIp: ip } : logged;
+}
+
 export function loggerParams(
   service: string,
   env: Pick<CoreEnvValues, 'LOG_LEVEL'>,
@@ -49,7 +61,7 @@ export function loggerParams(
     formatters: { level: (label) => ({ level: label }) },
     mixin: traceContextMixin,
     redact: { paths: REDACTED_LOG_PATHS, censor: '[redacted]' },
-    serializers: { req: withoutQuery },
+    serializers: { req: serializeRequest },
     autoLogging: {
       ignore: (req: IncomingMessage) => HEALTH_PATHS.has(req.url?.split('?')[0] ?? ''),
     },

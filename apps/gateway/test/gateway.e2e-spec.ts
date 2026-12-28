@@ -8,13 +8,15 @@ import {
 } from '@meridian/api-schemas';
 import { loadEnv } from '@meridian/service-kit';
 import { createTestServiceApp } from '@meridian/service-kit/testing';
-import { Controller, Get, Module, type INestApplication } from '@nestjs/common';
+import { Controller, Get, Module, Req, type INestApplication } from '@nestjs/common';
+import type { Request } from 'express';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AppModule } from '../src/app.module.js';
 import { gatewayEnv } from '../src/config/env.js';
 import { configureHttp } from '../src/configure-http.js';
+import { Public } from '../src/presentation/http/auth/public.decorator.js';
 import { RequirePermission } from '../src/presentation/http/auth/require-permission.js';
 import { IdentityClient } from '../src/infrastructure/identity/identity.client.js';
 import { FakeIdentityClient, grpcError, user } from './support/fake-identity.client.js';
@@ -40,6 +42,13 @@ class PermissionProbeController {
   @RequirePermission('game.campaign.create')
   sheets() {
     return { ok: true };
+  }
+
+  /** The client address the gateway logs (ADR-011). */
+  @Get('ip')
+  @Public()
+  ip(@Req() req: Request) {
+    return { ip: req.ip };
   }
 }
 
@@ -98,6 +107,21 @@ describe('gateway REST', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it("takes the visitor's address from edge's X-Forwarded-For, one hop only", async () => {
+    const fromEdge = await request(server())
+      .get('/api/probe/ip')
+      .set('X-Forwarded-For', '176.104.243.13')
+      .expect(200);
+    // A forged entry before edge's own is not trusted: only the last hop counts.
+    const forged = await request(server())
+      .get('/api/probe/ip')
+      .set('X-Forwarded-For', '6.6.6.6, 176.104.243.13')
+      .expect(200);
+
+    expect(fromEdge.body).toEqual({ ip: '176.104.243.13' });
+    expect(forged.body).toEqual({ ip: '176.104.243.13' });
   });
 
   it('GET /api/ping returns what identity answered', async () => {

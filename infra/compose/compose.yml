@@ -164,6 +164,9 @@ services:
       OTEL_SERVICE_NAME: edge
       # Caddy's `tracing` exports nothing until the collector arrives (#6).
       OTEL_TRACES_EXPORTER: none
+      # Traefik's requests reach edge from a Docker network gateway (172.16.19.1 on 2026-12-28):
+      # the NAS's Docker address pool is 172.16.0.0/12, the LAN is 192.168.88.0/24 (ADR-011).
+      EDGE_TRUSTED_PROXIES: 172.16.0.0/12
     tmpfs: ['/data:uid=1000,gid=1000', '/config:uid=1000,gid=1000']
     # Traefik on the NAS routes meridian.cyber-home.xyz here.
     ports: ['28080:8080']

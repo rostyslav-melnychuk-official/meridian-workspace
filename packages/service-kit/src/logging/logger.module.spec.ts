@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import pino from 'pino';
 import { describe, expect, it } from 'vitest';
-import { loggerParams, withoutQuery } from './logger.module.js';
+import { loggerParams, serializeRequest, withoutQuery } from './logger.module.js';
 
 describe('request log redaction', () => {
   it('never logs credentials or the page a request came from', () => {
@@ -57,5 +57,31 @@ describe('withoutQuery', () => {
       method: 'GET',
       url: '/api/me',
     });
+  });
+});
+
+describe('serializeRequest', () => {
+  /** A serialized request as pino-std-serializers makes it: the original on a hidden `raw`. */
+  function serialized(raw: object): Record<string, unknown> {
+    const req: Record<string, unknown> = {
+      method: 'GET',
+      url: '/api/me?x=1',
+      remoteAddress: '::ffff:172.16.19.3',
+    };
+    Object.defineProperty(req, 'raw', { value: raw, enumerable: false });
+    return req;
+  }
+
+  it("logs the visitor's address from Express's req.ip, next to the socket peer", () => {
+    expect(serializeRequest(serialized({ ip: '176.104.243.13' }))).toEqual({
+      method: 'GET',
+      url: '/api/me',
+      remoteAddress: '::ffff:172.16.19.3',
+      clientIp: '176.104.243.13',
+    });
+  });
+
+  it('adds nothing for a request without req.ip (a plain Node server)', () => {
+    expect(serializeRequest(serialized({}))).not.toHaveProperty('clientIp');
   });
 });
