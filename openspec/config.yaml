@@ -34,11 +34,23 @@ context: |
 
   Phase 2 only: notes with hidden: true must never reach any output, including Kafka topics.
 
+# proposal and specs are the business side (why, what); design and tasks are the technical side (how).
 rules:
   proposal:
-    - Name the phase (1 character management, 2 lore) and the services affected.
+    - Name the phase (1 character management, 2 lore).
     - State what is out of scope.
+    - Write for a business analyst - who gets what and why. No services, RPCs, endpoints, tables, ports, packages or env variables; those go in design.md.
+    - In Impact, list the users, screens and existing capabilities affected, not code. The technical impact goes in design.md.
+  specs:
+    - Describe behavior a user can observe, in the product's words, so a business analyst can write it and a tester can check it without reading code.
+    - Say what the user is told or sees when something is refused, and what stays unchanged. HTTP statuses, error codes, routes, field names and permission names go in design.md.
+    - Cover the refused, empty and boundary cases as scenarios, not only the main flow.
+    - Technical requirements that must hold (session cookies, origin checks, rate limits) go in a separate developer-owned capability, where technical terms are allowed.
+    - When modifying an existing requirement, apply these rules to its wording but keep scenario titles unless the behavior changes, because tests are named after them.
   design:
+    - List the services and packages affected (the technical impact left out of the proposal).
+    - Include an error mapping table - for each refusal in the specs, the scenario, gRPC status, HTTP status and error code. Name the permission behind each permission rule.
+    - If the design changes behavior, update the specs first; never record a behavior change only in design.md.
     - For each piece of new data, name the single service that owns it.
     - List new or changed gRPC RPCs, Kafka events/topics, REST endpoints, and ports, and say which are breaking (none should be in a published v1).
     - Say who enforces each permission rule (must be the owning service).
