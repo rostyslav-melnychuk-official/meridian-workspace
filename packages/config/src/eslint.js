@@ -15,7 +15,14 @@ import tseslint from 'typescript-eslint';
  */
 export function base({ tsconfigRootDir }) {
   return defineConfig(
-    globalIgnores(['**/dist/', '**/coverage/', '**/generated/']),
+    globalIgnores([
+      '**/dist/',
+      '**/coverage/',
+      '**/generated/',
+      // Playwright's output: reports contain its own minified scripts.
+      '**/playwright-report/',
+      '**/test-results/',
+    ]),
     js.configs.recommended,
     tseslint.configs.strictTypeChecked,
     {
