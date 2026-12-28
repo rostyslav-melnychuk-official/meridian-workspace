@@ -4,6 +4,22 @@
 	admin off
 	auto_https off
 	persist_config off
+
+	# The visitor's address (ADR-011). Cloudflare puts it in CF-Connecting-IP; Traefik adds
+	# X-Forwarded-For when a request skips Cloudflare. Both are only believed from
+	# EDGE_TRUSTED_PROXIES (production: the NAS's Docker networks, which is where Traefik's
+	# requests come from). Anyone else, e.g. on the LAN at :28080, could forge them, so for them
+	# the client is the peer address. The default trusts nobody.
+	servers {
+		trusted_proxies static {$EDGE_TRUSTED_PROXIES:127.0.0.1/32}
+		client_ip_headers CF-Connecting-IP X-Forwarded-For
+	}
+}
+
+# To gateway, with exactly one X-Forwarded-For: the client address worked out above. gateway trusts
+# this one hop (configure-http.ts), so its req.ip is the visitor.
+(to_gateway) {
+	header_up X-Forwarded-For {client_ip}
 }
 
 # The web app's files (ADR-006).
@@ -39,7 +55,9 @@
 		tracing {
 			span edge
 		}
-		reverse_proxy gateway:3000
+		reverse_proxy gateway:3000 {
+			import to_gateway
+		}
 	}
 
 	# Server-sent events (ADR-005, ADR-011): every event must reach the browser at once, so no
@@ -49,6 +67,7 @@
 			span edge
 		}
 		reverse_proxy gateway:3000 {
+			import to_gateway
 			flush_interval -1
 		}
 	}

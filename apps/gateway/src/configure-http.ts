@@ -9,7 +9,12 @@ import { GatewayConfig, type GatewayEnv } from './config/gateway.config.js';
 
 /** REST under /api, probes outside it, X-Request-Id, and OpenAPI outside production. */
 export function configureHttp(app: INestApplication, _env: GatewayEnv): void {
-  (app as NestExpressApplication).disable('x-powered-by');
+  const express = app as NestExpressApplication;
+  express.disable('x-powered-by');
+  // Only edge reaches the gateway (ADR-009), and edge sets X-Forwarded-For to the visitor's
+  // address, taken from CF-Connecting-IP only when Traefik sent it (ADR-011). Trusting that one
+  // hop makes req.ip the visitor, for logs and traces, instead of edge's container address.
+  express.set('trust proxy', 1);
   app.setGlobalPrefix('api', { exclude: ['healthz', 'readyz'] });
   // Session and sign-in cookies (ADR-008). Unsigned: the session token is itself the secret.
   app.use(cookieParser());
