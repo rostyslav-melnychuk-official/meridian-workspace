@@ -22,6 +22,28 @@ env:
   TURBO_TELEMETRY_DISABLED: 1
 
 jobs:
+  # Documentation, specs and Claude settings can't break the running system, so changes to only
+  # those skip the slow jobs (integration, e2e). A job skipped by `if:` counts as passed, unlike a
+  # workflow skipped by `paths-ignore`, which would leave a required check pending.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.full.outputs.full }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: full
+        # A PR is checked out as its merge into the base branch, so the first parent is the base.
+        # On main, `before` is the previous tip; a manual run has none and gets the full CI.
+        run: |
+          full="$(infra/ci/needs-full-ci.sh "$BASE")"
+          echo "Full CI: $full"
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+
   proto:
     name: Buf (lint, format, breaking)
     runs-on: ubuntu-latest
@@ -73,6 +95,9 @@ jobs:
 
   integration:
     name: Integration tests (Testcontainers)
+    needs: changes
+    # Skipped only on a clear `false`: if `changes` itself fails, the tests still run.
+    if: ${{ !cancelled() && needs.changes.outputs.full != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -90,6 +115,9 @@ jobs:
 
   e2e:
     name: System e2e (compose stack)
+    needs: changes
+    # Skipped only on a clear `false`: if `changes` itself fails, the tests still run.
+    if: ${{ !cancelled() && needs.changes.outputs.full != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -146,6 +174,7 @@ jobs:
   # On main, after every check passes: one image per changed service to GHCR (ADR-012), pulled by
   # the TrueNAS app (docs/runbooks/deploy.md). Tags: `main` (what the NAS runs) and `sha-<short>`
   # (to pin or roll back). Public packages, so the NAS pulls without credentials.
+  # When the slow jobs are skipped, so is this: such a change has no images to publish.
   changed-images:
     name: Images to publish
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

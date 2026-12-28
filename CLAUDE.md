@@ -84,7 +84,7 @@ docs/            architecture decisions (ADRs) and other docs for people; see do
 
 ## Build and deploy
 
-- GitHub Actions (public repo, free runners): on PRs, Buf checks, env checks, `turbo lint typecheck test build`, Testcontainers integration tests (`test:int`), and `apps/e2e` against the compose stack. Nightly/weekly: full e2e and mutation testing. On `main`, one image per changed service pushed to GHCR.
+- GitHub Actions (public repo, free runners): on PRs, Buf checks, env checks, `turbo lint typecheck test build`, Testcontainers integration tests (`test:int`), and `apps/e2e` against the compose stack. Changes only to `docs/`, `openspec/`, `.claude/` or root Markdown skip the integration and e2e jobs (`infra/ci/needs-full-ci.sh`). Nightly/weekly: full e2e and mutation testing. On `main`, one image per changed service pushed to GHCR.
 - Runtime: Docker Compose on the GM's TrueNAS SCALE server (Custom App), exposed only through a Cloudflare Tunnel to the `edge` (Caddy) container. Kafka, Postgres, Grafana, and kafka-ui are never exposed publicly (Grafana and kafka-ui are LAN only).
 - Production: `infra/compose/compose.yml` as a TrueNAS Custom App at https://meridian.cyber-home.xyz (existing tunnel → Traefik → `edge` on host port 28080); install, update and rollback in `docs/runbooks/deploy.md`.
 - Secrets live only in `meridian.env` on the NAS. Never commit secrets, and never bake secrets or vault content into images.
