@@ -30,7 +30,7 @@ context: |
   and follow the e2e-testing skill. Testing levels and where each runs: ADR-017.
 
   Tests are named after the OpenSpec scenario they prove: "<capability> › <scenario title>".
-  UI is English (react-intl message IDs); vault and player content is shown as written (Ukrainian).
+  UI is Ukrainian and English (react-intl message IDs, a new text ships in both); vault and player content is shown as written.
 
   Phase 2 only: notes with hidden: true must never reach any output, including Kafka topics.
 

@@ -24,6 +24,7 @@ import type { PlayerOption, SheetRowView } from '../lib/sheets';
 import { labelledStats } from '../lib/stat-labels';
 import { AssignDialog } from './AssignDialog';
 import { HeroNameDialog, type HeroNameFormProps } from './HeroNameDialog';
+import { NamedMessage } from '../../../shared/ui/NamedMessage';
 
 export interface CharactersPanelProps {
   isLoading: boolean;
@@ -179,10 +180,7 @@ export function CharactersPanel({
             onOpenChange={(open) => {
               if (!open) setAssigning(null);
             }}
-            title={intl.formatMessage(
-              { id: 'sheets.assign.title' },
-              { name: assigning?.heroName ?? '' },
-            )}
+            title={<NamedMessage id="sheets.assign.title" name={assigning?.heroName ?? ''} />}
             players={players}
             currentUserId={assigning?.assignee?.userId ?? null}
             onAssign={(userId) => {
@@ -194,10 +192,7 @@ export function CharactersPanel({
             onOpenChange={(open) => {
               if (!open) setDeleting(null);
             }}
-            title={intl.formatMessage(
-              { id: 'sheets.delete.title' },
-              { name: deleting?.heroName ?? '' },
-            )}
+            title={<NamedMessage id="sheets.delete.title" name={deleting?.heroName ?? ''} />}
             description={intl.formatMessage({ id: 'sheets.delete.description' })}
             confirmLabel={intl.formatMessage({ id: 'sheets.delete.confirm' })}
             onConfirm={() => {

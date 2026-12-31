@@ -151,7 +151,12 @@ exports[`UsersScreen > lists users in a table with the permissions they hold 1`]
                 <span
                   class="sr-only"
                 >
-                  of Чемпіон Сили
+                  of 
+                  <span
+                    lang="uk"
+                  >
+                    Чемпіон Сили
+                  </span>
                 </span>
                 <svg
                   aria-hidden="true"
@@ -242,7 +247,12 @@ exports[`UsersScreen > lists users in a table with the permissions they hold 1`]
                 <span
                   class="sr-only"
                 >
-                  of Тактик
+                  of 
+                  <span
+                    lang="uk"
+                  >
+                    Тактик
+                  </span>
                 </span>
                 <svg
                   aria-hidden="true"

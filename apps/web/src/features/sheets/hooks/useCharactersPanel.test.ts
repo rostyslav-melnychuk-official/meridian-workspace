@@ -131,7 +131,7 @@ describe('useCharactersPanel', () => {
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(
-        'Чемпіон is on the list. Hand the sheet to a player from its menu.',
+        expect.objectContaining({ props: { id: 'sheets.new.created', name: 'Чемпіон' } }),
       );
     });
     expect(navigate).not.toHaveBeenCalled();

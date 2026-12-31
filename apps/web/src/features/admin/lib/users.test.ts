@@ -10,7 +10,7 @@ describe('toUserRow', () => {
     expect(row.permissions.filter((p) => p.granted).map((p) => p.permission)).toEqual([
       'activity.history.read',
     ]);
-    expect(row.permissions[0]?.label).toBe('Create campaigns, becoming their GM');
+    expect(row.permissions[0]?.labelId).toBe('permission.game.campaign.create');
     expect(row.managesPermissions).toBe(false);
     expect(row.nameLang).toBe('uk');
   });

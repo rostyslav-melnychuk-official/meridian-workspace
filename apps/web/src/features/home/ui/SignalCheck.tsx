@@ -55,7 +55,11 @@ export function SignalCheck({
       ) : signal ? (
         <div className="space-y-2">
           <p className="text-lg">
-            <FormattedMessage id="home.status.ok" values={{ message: signal.message }} />
+            <FormattedMessage
+              id="home.status.ok"
+              // The headquarters' reply isn't translated (localization spec).
+              values={{ message: <span lang="en">{signal.message}</span> }}
+            />
           </p>
           <Badge>
             <FormattedMessage id="home.status.respondedAt" values={{ time: signal.respondedAt }} />

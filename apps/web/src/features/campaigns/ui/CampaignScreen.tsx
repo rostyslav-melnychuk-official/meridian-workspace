@@ -6,6 +6,7 @@ import type { MessageId } from '../../../shared/i18n';
 import type { CampaignView, MemberView } from '../lib/campaigns';
 import { CampaignNameDialog, type CampaignNameFormProps } from './CampaignNameDialog';
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog';
+import { NamedMessage } from '../../../shared/ui/NamedMessage';
 
 export interface CampaignScreenProps {
   isLoading: boolean;
@@ -220,7 +221,7 @@ function confirmTexts(
     case 'remove': {
       const name = confirming.member.displayName;
       return {
-        title: format({ id: 'campaigns.remove.title' }, { name }),
+        title: <NamedMessage id="campaigns.remove.title" name={name} />,
         description: format({ id: 'campaigns.remove.description' }),
         confirmLabel: format({ id: 'campaigns.remove.confirm' }),
       };

@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { FormProvider, useForm, type DefaultValues, type FieldValues } from 'react-hook-form';
 import { vi } from 'vitest';
 import type { ZodType } from 'zod';
+import type { Language } from '../shared/i18n';
 import { TestIntlProvider } from './TestIntlProvider';
 
 /**
@@ -12,7 +13,11 @@ import { TestIntlProvider } from './TestIntlProvider';
  */
 export function renderInForm<T extends FieldValues>(
   ui: (props: { onSubmit: () => void }) => ReactElement,
-  { schema, defaultValues }: { schema: ZodType<T, T>; defaultValues?: DefaultValues<T> },
+  {
+    schema,
+    defaultValues,
+    language = 'en',
+  }: { schema: ZodType<T, T>; defaultValues?: DefaultValues<T>; language?: Language },
 ) {
   const onValid = vi.fn<(values: T) => void>();
   let form: ReturnType<typeof useForm<T>> | undefined;
@@ -34,7 +39,7 @@ export function renderInForm<T extends FieldValues>(
     );
   }
   const result = render(
-    <TestIntlProvider>
+    <TestIntlProvider language={language}>
       <Harness />
     </TestIntlProvider>,
   );

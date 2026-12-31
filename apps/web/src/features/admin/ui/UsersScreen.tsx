@@ -21,6 +21,7 @@ import {
 import { ChevronDownIcon } from 'lucide-react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import type { MessageId } from '../../../shared/i18n';
+import { NamedMessage } from '../../../shared/ui/NamedMessage';
 import type { PermissionChange, UserRowView } from '../lib/users';
 
 export interface UsersScreenProps {
@@ -121,7 +122,6 @@ function UserRow({
   user: UserRowView;
   onToggle: UsersScreenProps['onToggle'];
 }) {
-  const intl = useIntl();
   const granted = user.permissions.filter((p) => p.granted);
   return (
     <TableRow>
@@ -153,7 +153,9 @@ function UserRow({
         ) : (
           <ul className="space-y-0.5 text-sm">
             {granted.map((p) => (
-              <li key={p.permission}>{p.label}</li>
+              <li key={p.permission}>
+                <FormattedMessage id={p.labelId} />
+              </li>
             ))}
           </ul>
         )}
@@ -164,10 +166,7 @@ function UserRow({
             <Button variant="paper" size="sm">
               <FormattedMessage id="admin.users.permissions" />{' '}
               <span className="sr-only">
-                {intl.formatMessage(
-                  { id: 'admin.users.permissionsOf' },
-                  { name: user.displayName },
-                )}
+                <NamedMessage id="admin.users.permissionsOf" name={user.displayName} />
               </span>
               <ChevronDownIcon aria-hidden strokeWidth={3} className="size-4" />
             </Button>
@@ -187,7 +186,7 @@ function UserRow({
                   onToggle({ userId: user.id, permission: p.permission, granted: checked });
                 }}
               >
-                {p.label}
+                <FormattedMessage id={p.labelId} />
               </DropdownMenuCheckboxItem>
             ))}
           </DropdownMenuContent>

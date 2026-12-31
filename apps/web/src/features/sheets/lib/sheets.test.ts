@@ -42,7 +42,7 @@ describe('toSheetRow', () => {
     expect(toSheetRow(CAMPAIGN_ID, former).assignee).toEqual({
       userId: SHEET_ID,
       name: 'Rookie',
-      nameLang: undefined,
+      nameLang: 'en',
       avatarUrl: undefined,
       isFormerMember: true,
     });

@@ -199,6 +199,7 @@ exports[`CampaignsScreen > campaigns › Player sees their campaigns 1`] = `
             >
               <span
                 class="font-display text-2xl leading-tight font-black uppercase italic wrap-anywhere"
+                lang="en"
               >
                 Night Shift
               </span>

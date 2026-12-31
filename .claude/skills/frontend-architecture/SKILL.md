@@ -49,7 +49,7 @@ Rules:
 - **Hooks never** return JSX. They return values and functions named for the UI (`sheet`, `isLoading`, `errorMessageId`, `onRetry`, `onStatChange`), not raw query objects.
 - Features don't import from other features. Shared pieces move to `src/shared/` (UI used by two features goes to `src/shared/ui`, with the same rules as feature UI). A page may lay out another feature's container (the campaign page places the sheets feature's Characters panel through a slot prop); cache entries two features share hang off a common key prefix in `src/shared/api/query-scopes.ts` (`campaignScope`).
 - Every UI text is a message ID formatted with `react-intl` (§5). Hooks return IDs, UI formats them. IDs are type-checked against the catalogue: hooks and props use the `MessageId` type from `src/shared/i18n`.
-- **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue (`frontend-ui-kit` covers `lang="uk"` and fonts).
+- **Vault content** (names, lore text, Ukrainian) is data, not a message: render it as written, never translate it or put it in the catalogue, and mark its `lang` with `contentLang()` (`frontend-ui-kit`). A name inserted into a message goes through `shared/ui/NamedMessage`, so it is marked too.
 - **No permission rules in the UI.** The UI may hide a button the user can't use (from data the API returns, e.g. `canEdit`), but the gateway and services decide. Use the permissions from `useSession()` only to hide actions and gate routes; never derive access from anything else (there are no roles, ADR-019).
 
 ## 3. Layout
@@ -63,7 +63,7 @@ apps/web/
       ui/                   # feature-free UI used by several features (ConfirmDialog); props only, like feature UI
       api/                  # client.ts (apiRequest), ApiError, live.ts (SSE helper)
       hooks/                # useSession, useLiveEvents, …
-      i18n/                 # messages/en.json, AppIntlProvider, MessageId type
+      i18n/                 # messages/{en,uk}.json, AppIntlProvider, useLanguage, MessageId type
       lib/                  # pure helpers
     features/
       auth/                 # login screen, session, logout
@@ -120,7 +120,9 @@ export function SheetViewContainer({ id }: { id: string }) {
 
 ## 5. Text and i18n
 
-- `react-intl` with a single **English** catalogue (`src/shared/i18n/messages/en.json`). Adding a language later means adding a catalogue, not changing components.
+- `react-intl` with two catalogues, `src/shared/i18n/messages/en.json` and `uk.json` (ADR-006). **Every new text is added to both**: `en.json` defines `MessageId`, a key missing from `uk.json` fails the typecheck, and `catalogues.test.ts` checks arguments, empty texts and plural forms.
+- The language is `useLanguage()`'s; never hard-code a locale. Components get it through `react-intl`, so switching re-renders without remounting.
+- Ukrainian writing rules: no gendered past tense or adjectives about the user (address them as «ви»); put inserted names where they need no declension (after a colon or in quotes); the apostrophe is `ʼ`; every plural has `one`, `few`, `many` and `other`. Game terms are the paper sheet's words («Таран», «Резерв сили», «Коронні прийоми», GM is «Майстер»).
 - Message IDs are dotted and scoped: `sheets.stats.title`, `error.SHEET_NOT_FOUND`, `validation.stat.range`.
 - API errors map `ApiError.code` → `error.<CODE>` (codes are the backend's stable codes, upper snake case). Unknown codes fall back to `error.INTERNAL`.
 - Zod schemas in `@meridian/api-schemas` use message IDs as their messages, so web and gateway validation show the same text.
@@ -139,7 +141,7 @@ export function SheetViewContainer({ id }: { id: string }) {
 - [ ] Containers hold no logic; hooks return view values and functions.
 - [ ] Generic visuals come from `@meridian/ui` and follow `frontend-ui-kit`; texts passed to kit components are already formatted.
 - [ ] Form inputs are form components placed by `name`; feature UI doesn't import React Hook Form (`frontend-forms`).
-- [ ] All UI texts are message IDs; errors map `ApiError.code` → `error.<CODE>`; vault content shown as written.
+- [ ] All UI texts are message IDs, in both catalogues; errors map `ApiError.code` → `error.<CODE>`; vault content shown as written.
 - [ ] Request/response shapes and validation come from `@meridian/api-schemas`.
 - [ ] No permission logic beyond route gating and API-provided flags.
 - [ ] Tests per `frontend-testing`, named after the OpenSpec scenario they cover.

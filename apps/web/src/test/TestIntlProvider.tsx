@@ -1,11 +1,22 @@
 import type { ReactNode } from 'react';
 import { IntlProvider } from 'react-intl';
-import { messages } from '../shared/i18n';
+import { catalogues, type Language } from '../shared/i18n';
 
-/** The real English catalogue, in UTC, so snapshots and assertions show real texts. */
-export function TestIntlProvider({ children }: { children: ReactNode }) {
+/** The real catalogue (English unless asked), in UTC, so tests and snapshots show real texts. */
+export function TestIntlProvider({
+  children,
+  language = 'en',
+}: {
+  children: ReactNode;
+  language?: Language;
+}) {
   return (
-    <IntlProvider locale="en" messages={messages} timeZone="UTC" onError={failOnMissingMessage}>
+    <IntlProvider
+      locale={language}
+      messages={catalogues[language]}
+      timeZone="UTC"
+      onError={failOnMissingMessage}
+    >
       {children}
     </IntlProvider>
   );

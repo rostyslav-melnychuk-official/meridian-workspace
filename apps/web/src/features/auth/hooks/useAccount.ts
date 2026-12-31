@@ -1,5 +1,5 @@
-import { PERMISSIONS } from '@meridian/permissions';
 import { useSession } from '../../../shared/hooks/useSession';
+import { permissionMessageId } from '../../../shared/i18n';
 import { contentLang } from '../../../shared/lib/content-lang';
 import type { AccountDetailsProps } from '../ui/AccountDetails';
 
@@ -13,8 +13,7 @@ export function useAccount(): AccountDetailsProps {
       nameLang: contentLang(user.displayName),
       email: user.email,
       avatarUrl: user.avatarUrl,
-      // The catalogue's descriptions, shown as written (ADR-019).
-      permissions: user.permissions.map((p) => PERMISSIONS[p].description),
+      permissions: user.permissions.map(permissionMessageId),
     },
   };
 }

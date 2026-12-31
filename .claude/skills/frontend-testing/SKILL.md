@@ -33,7 +33,7 @@ test('character-sheets › Player cannot edit a sheet assigned to someone else',
 
 ## Unit tests
 
-- Feature UI renders with plain props through `renderUi` (`src/test/render.tsx`: the real catalogue in UTC, a `MemoryRouter`; a missing message ID fails the test). If a UI test needs a `QueryClientProvider`, the component is doing a hook's job.
+- Feature UI renders with plain props through `renderUi` (`src/test/render.tsx`: the real catalogue in UTC, a `MemoryRouter`; a missing message ID fails the test). The language is English unless a test passes `{ language: 'uk' }` (also `renderInForm`); test Ukrainian where the spec asks for it, not every state twice. If a UI test needs a `QueryClientProvider`, the component is doing a hook's job.
 - Tests are `*.test.ts(x)` next to the code, in jsdom; snapshots sit beside the test (`*.test.tsx.snap`).
 - One small snapshot per visible state; review snapshot diffs in PRs like code.
 - Test behaviour by role/label, act with `userEvent`, assert on visible text or on callback props (`vi.fn()`).

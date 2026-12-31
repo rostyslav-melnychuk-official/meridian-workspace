@@ -3,9 +3,9 @@ import {
   ALL_PERMISSIONS,
   isGrantable,
   knownPermissions,
-  PERMISSIONS,
   type Permission,
 } from '@meridian/permissions';
+import { permissionMessageId, type MessageId } from '../../../shared/i18n';
 import { contentLang } from '../../../shared/lib/content-lang';
 
 /** The permission only ADMIN_EMAIL gives; whoever holds it is shown as the admin. */
@@ -16,8 +16,7 @@ export const GRANTABLE_PERMISSIONS: readonly Permission[] = ALL_PERMISSIONS.filt
 
 export interface PermissionToggleView {
   permission: Permission;
-  /** The catalogue's description, shown as written. */
-  label: string;
+  labelId: MessageId;
   granted: boolean;
 }
 
@@ -50,7 +49,7 @@ export function toUserRow(user: UserSummary): UserRowView {
     managesPermissions: held.has(MANAGE_PERMISSIONS),
     permissions: GRANTABLE_PERMISSIONS.map((permission) => ({
       permission,
-      label: PERMISSIONS[permission].description,
+      labelId: permissionMessageId(permission),
       granted: held.has(permission),
     })),
   };

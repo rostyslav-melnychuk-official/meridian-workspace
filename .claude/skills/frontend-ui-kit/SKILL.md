@@ -93,7 +93,8 @@ Keep the style in tokens and UI kit components, so feature UI composes `<Panel t
 ## Vault and player content
 
 - Content from the vault or written by players (names, lore, abilities) is shown **as written**. It is passed in as plain strings, never as message IDs.
-- Vault content is Ukrainian: wrap it in an element with `lang="uk"` so screen readers and hyphenation use Ukrainian. Player-written content (character names, sheet texts) can be in any language: mark it `lang="uk"` only when it is written in Cyrillic (a small shared helper decides), otherwise leave the page language.
+- The app's language is Ukrainian or English and content doesn't follow it. Vault content is Ukrainian: wrap it in an element with `lang="uk"` so screen readers and hyphenation use Ukrainian. Player-written content (character names, sheet texts) can be in any language: mark it with `contentLang()` (`apps/web`, `uk` for Cyrillic, `en` for Latin).
+- Ukrainian UI texts run longer than English: check new layouts in both at 360 px.
 - Long Ukrainian words: allow wrapping (`overflow-wrap: anywhere` / `hyphens: auto`) so they don't break phone layouts.
 - Never render content as HTML (`dangerouslySetInnerHTML`) unless it went through a sanitizer.
 
@@ -112,7 +113,7 @@ Keep the style in tokens and UI kit components, so feature UI composes `<Panel t
 - [ ] Comic look lives in the UI kit, not in feature components.
 - [ ] Works at 360 px; touch targets ≥ 44 px; no hover-only actions.
 - [ ] Focus visible, accessible names, AA contrast, reduced motion respected.
-- [ ] Vault/player content shown as written, `lang="uk"`, wraps cleanly, never raw HTML.
+- [ ] Vault/player content shown as written, marked with its `lang`, wraps cleanly, never raw HTML.
 - [ ] Fonts cover Ukrainian (`ґ є і ї ʼ`), not only Cyrillic, and are self-hosted.
 - [ ] Text sits on paper surfaces; textures, halftone and doodles are decorative (`aria-hidden`) and never behind text or inputs; no rotation on inputs.
 - [ ] Kit imports nothing from the app, `react-intl` or React Hook Form; texts arrive as strings.

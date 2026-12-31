@@ -15,7 +15,7 @@ describe('campaign views', () => {
       membershipLabelId: 'campaigns.membership.player',
       memberCount: 3,
     });
-    expect(toCampaignCard(aCampaignSummary({ name: 'Meridian' })).nameLang).toBeUndefined();
+    expect(toCampaignCard(aCampaignSummary({ name: 'Meridian' })).nameLang).toBe('en');
   });
 
   it('gives the GM the invite link and "Remove" on players only', () => {

@@ -8,13 +8,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@meridian/ui';
+import type { ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 export interface ConfirmDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Already formatted: they may hold a name. */
-  title: string;
+  /** Already formatted: they may hold a name (`NamedMessage`). */
+  title: ReactNode;
   description: string;
   confirmLabel: string;
   onConfirm: () => void;

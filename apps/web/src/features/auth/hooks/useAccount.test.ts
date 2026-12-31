@@ -21,10 +21,21 @@ describe('useAccount', () => {
     });
     expect(result.current.account).toEqual({
       displayName: 'Ada Lovelace',
-      nameLang: undefined,
+      nameLang: 'en',
       email: 'champion@example.com',
       avatarUrl: 'https://example.com/a.png',
       permissions: [],
     });
+  });
+
+  it('localization › Permissions in Ukrainian', async () => {
+    stubFetch(json(200, aMeResponse({ permissions: ['game.campaign.create'] })));
+
+    const { result } = renderHookWithClient(() => useAccount());
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+    expect(result.current.account?.permissions).toEqual(['permission.game.campaign.create']);
   });
 });
