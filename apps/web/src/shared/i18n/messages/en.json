@@ -207,5 +207,8 @@
   "validation.required": "Fill this in.",
   "validation.tooLong": "Too long.",
   "validation.outOfRange": "Out of range.",
-  "validation.tooMany": "Too many items."
+  "validation.tooMany": "Too many items.",
+  "permission.identity.permission.manage": "Manage users' permissions",
+  "permission.game.campaign.create": "Create campaigns, becoming their GM",
+  "permission.activity.history.read": "Read the change history of any sheet"
 }

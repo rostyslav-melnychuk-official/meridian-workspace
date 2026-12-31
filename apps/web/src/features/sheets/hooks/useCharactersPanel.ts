@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   CreateSheetRequestSchema,
@@ -23,6 +24,7 @@ import {
   useSetSheetStatus,
   useSheetsCampaign,
 } from './sheets.queries';
+import { NamedMessage } from '../../../shared/ui/NamedMessage';
 
 /**
  * The Characters panel on `/campaigns/:campaignId` (character-sheets spec "Characters on the
@@ -79,10 +81,10 @@ export function useCharactersPanel() {
               // A player goes on to fill in their sheet; the GM stays to hand it to a player.
               if (isGm) {
                 toast.success(
-                  intl.formatMessage(
-                    { id: 'sheets.new.created' },
-                    { name: sheet.content.heroName },
-                  ),
+                  createElement(NamedMessage, {
+                    id: 'sheets.new.created',
+                    name: sheet.content.heroName,
+                  }),
                 );
               } else {
                 void navigate(appPaths.sheet(campaignId, sheet.id));

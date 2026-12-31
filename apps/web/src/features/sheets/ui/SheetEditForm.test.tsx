@@ -2,6 +2,7 @@ import { SheetContentSchema } from '@meridian/api-schemas';
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import type { Language } from '../../../shared/i18n';
 import { aSheetDetail } from '../../../test/fixtures';
 import { renderInForm } from '../../../test/render-in-form';
 import { toFormValues } from '../lib/sheets';
@@ -17,12 +18,13 @@ const base: SheetEditFormProps = {
   isReloading: false,
 };
 
-function renderForm(props: Partial<SheetEditFormProps> = {}) {
+function renderForm(props: Partial<SheetEditFormProps> = {}, language: Language = 'en') {
   return renderInForm(
     ({ onSubmit }) => <SheetEditForm {...base} onSubmit={onSubmit} {...props} />,
     {
       schema: SheetContentSchema,
       defaultValues: toFormValues(aSheetDetail()),
+      language,
     },
   );
 }
@@ -137,5 +139,30 @@ describe('SheetEditForm', () => {
     expect(screen.getByRole('button', { name: 'Save sheet' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('localization › Refusal in Ukrainian', async () => {
+    const { onValid } = renderForm(
+      { formErrorId: 'error.SHEET_VERSION_CONFLICT', isConflict: true },
+      'uk',
+    );
+    const realName = screen.getByLabelText('Справжнє імʼя');
+    await userEvent.clear(realName);
+    await userEvent.type(realName, 'Рен');
+
+    expect(screen.getByRole('alert')).toHaveTextContent('хтось інший зберіг цей аркуш');
+    expect(screen.getByRole('button', { name: 'Оновити аркуш' })).toBeInTheDocument();
+    expect(realName).toHaveValue('Рен');
+    expect(onValid).not.toHaveBeenCalled();
+  });
+
+  it('localization › Form validation in Ukrainian', async () => {
+    const { onValid } = renderForm({}, 'uk');
+
+    await userEvent.clear(screen.getByLabelText('Геройське імʼя'));
+    await userEvent.click(screen.getByRole('button', { name: 'Зберегти аркуш' }));
+
+    expect(await screen.findByText('Заповніть це поле.')).toBeInTheDocument();
+    expect(onValid).not.toHaveBeenCalled();
   });
 });

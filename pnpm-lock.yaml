@@ -201,6 +201,9 @@ catalogs:
     '@fontsource-variable/sofia-sans-extra-condensed':
       specifier: 5.3.1
       version: 5.3.1
+    '@formatjs/icu-messageformat-parser':
+      specifier: 3.5.23
+      version: 3.5.23
     '@grpc/grpc-js':
       specifier: 1.14.7
       version: 1.14.7
@@ -829,6 +832,9 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
+      '@formatjs/icu-messageformat-parser':
+        specifier: 'catalog:'
+        version: 3.5.23
       '@meridian/config':
         specifier: workspace:*
         version: link:../../packages/config

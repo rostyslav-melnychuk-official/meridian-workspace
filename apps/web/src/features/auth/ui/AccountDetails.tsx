@@ -1,14 +1,15 @@
 import { Avatar, Banner, LabelTag, Panel, Skeleton } from '@meridian/ui';
 import { useId } from 'react';
 import { FormattedMessage } from 'react-intl';
+import type { MessageId } from '../../../shared/i18n';
 
 export interface AccountView {
   displayName: string;
   nameLang: string | undefined;
   email: string;
   avatarUrl: string | undefined;
-  /** What the user may do: permission descriptions (English data from the catalogue). */
-  permissions: string[];
+  /** What the user may do: one description per permission. */
+  permissions: MessageId[];
 }
 
 export interface AccountDetailsProps {
@@ -86,8 +87,10 @@ export function AccountDetails({ isLoading, account }: AccountDetailsProps) {
             </p>
           ) : (
             <ul className="list-inside list-disc space-y-1">
-              {account.permissions.map((description) => (
-                <li key={description}>{description}</li>
+              {account.permissions.map((id) => (
+                <li key={id}>
+                  <FormattedMessage id={id} />
+                </li>
               ))}
             </ul>
           )}

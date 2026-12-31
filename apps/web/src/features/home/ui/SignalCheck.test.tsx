@@ -32,7 +32,10 @@ describe('SignalCheck', () => {
       />,
     );
 
-    expect(screen.getByText('Headquarters answered: “pong”')).toBeInTheDocument();
+    expect(screen.getByText('pong')).toHaveAttribute('lang', 'en');
+    expect(screen.getByText(/Headquarters answered/)).toHaveTextContent(
+      'Headquarters answered: “pong”',
+    );
     expect(screen.getByText('Answered at 6:30:05 PM')).toBeInTheDocument();
     expect(container).toMatchSnapshot();
   });
@@ -54,5 +57,17 @@ describe('SignalCheck', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledOnce();
+  });
+
+  it('localization › Time format', () => {
+    renderUi(
+      <SignalCheck
+        {...base}
+        signal={{ message: 'pong', respondedAt: new Date('2026-12-20T18:30:05Z') }}
+      />,
+      { language: 'uk' },
+    );
+
+    expect(screen.getByText('Час відповіді: 18:30:05')).toBeInTheDocument();
   });
 });

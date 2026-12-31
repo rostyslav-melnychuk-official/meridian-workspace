@@ -122,6 +122,6 @@ describe('CampaignScreen', () => {
     expect(gm).toHaveTextContent(/Ростислав\s*GM$/);
     expect(within(gm as HTMLElement).getByText('Ростислав')).toHaveAttribute('lang', 'uk');
     expect(me).toHaveTextContent(/Чемпіон Сили \(you\)\s*Player$/);
-    expect(within(rookie as HTMLElement).getByText('Rookie')).not.toHaveAttribute('lang');
+    expect(within(rookie as HTMLElement).getByText('Rookie')).toHaveAttribute('lang', 'en');
   });
 });

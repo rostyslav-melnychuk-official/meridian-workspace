@@ -35,6 +35,7 @@ apps/e2e/
 
 - **Data per test.** Each test creates what it needs through the public API as the right user, with unique names. No shared fixtures between tests, no database resets, no test-only endpoints. Tests run in parallel.
 - **Browser flows** select by role, label and visible text; `data-testid` only when nothing accessible fits.
+- **Language:** the suite runs with an `en-US` browser, so flows assert English texts. Ukrainian flows live in `tests/localization/` with `test.use({ locale: 'uk-UA' })`.
 - **API tests** use Playwright `request` for REST rules and errors (status, problem+json `code`) and to read the SSE stream, when a browser adds nothing.
 - **Asynchronous results** (anything through Kafka: history, live table) are awaited with auto-retrying assertions (`await expect(locator).toHaveText(…)`) or `expect.poll(…)`. Never `waitForTimeout`.
 - Two users at once (GM watching live while a player edits): two browser contexts in one test.

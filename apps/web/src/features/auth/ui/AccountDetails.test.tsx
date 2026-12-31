@@ -48,10 +48,7 @@ describe('AccountDetails', () => {
         isLoading={false}
         account={{
           ...account,
-          permissions: [
-            'Create campaigns, becoming their GM',
-            'Read the change history of any sheet',
-          ],
+          permissions: ['permission.game.campaign.create', 'permission.activity.history.read'],
         }}
       />,
     );
@@ -67,6 +64,20 @@ describe('AccountDetails', () => {
 
     expect(screen.getByRole('region', { name: 'What you can do' })).toHaveTextContent(
       'No special permissions yet.',
+    );
+  });
+
+  it('localization › Permissions in Ukrainian', () => {
+    renderUi(
+      <AccountDetails
+        isLoading={false}
+        account={{ ...account, permissions: ['permission.game.campaign.create'] }}
+      />,
+      { language: 'uk' },
+    );
+
+    expect(screen.getByRole('region', { name: 'Що вам дозволено' })).toHaveTextContent(
+      'Створювати кампанії та ставати в них Майстром',
     );
   });
 });

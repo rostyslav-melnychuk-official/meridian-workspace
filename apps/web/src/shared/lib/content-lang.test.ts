@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { contentLang } from './content-lang';
 
 describe('contentLang', () => {
-  it('marks Cyrillic text as Ukrainian', () => {
-    expect(contentLang('Чемпіон Сили')).toBe('uk');
+  it('localization › Ukrainian content in the English app', () => {
+    expect(contentLang('Нові герої')).toBe('uk');
     expect(contentLang('Agent Їжак')).toBe('uk');
   });
 
-  it('leaves other text in the page language', () => {
-    expect(contentLang('Ada Lovelace')).toBeUndefined();
+  it('localization › English content in the Ukrainian app', () => {
+    expect(contentLang('Sketch')).toBe('en');
+    expect(contentLang('Ada Lovelace')).toBe('en');
+  });
+
+  it('marks nothing when there are no Latin or Cyrillic letters', () => {
     expect(contentLang('')).toBeUndefined();
+    expect(contentLang('42 !?')).toBeUndefined();
   });
 });

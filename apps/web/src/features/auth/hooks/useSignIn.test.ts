@@ -1,6 +1,6 @@
 import { act, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { messages } from '../../../shared/i18n';
+import { catalogues } from '../../../shared/i18n';
 import { navigateToUrl } from '../../../shared/lib/browser';
 import { aMeResponse } from '../../../test/fixtures';
 import { json, problem, stubFetch } from '../../../test/http';
@@ -19,7 +19,7 @@ function renderAt(url: string) {
 }
 
 function shownMessage(id: string | null): string | undefined {
-  return id === null ? undefined : messages[id as keyof typeof messages];
+  return id === null ? undefined : catalogues.en[id as keyof typeof catalogues.en];
 }
 
 describe('useSignIn', () => {

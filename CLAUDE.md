@@ -94,7 +94,7 @@ docs/            architecture decisions (ADRs) and other docs for people; see do
 
 - The vault is the GM's real Obsidian vault, synced via Self-hosted LiveSync (CouchDB, E2E encrypted) and mirrored to plain files by `livesync-bridge`. Treat it as read-only and do not edit, move, or create files in it unless explicitly asked.
 - The vault is the source of truth for all lore. The app and wiki only read it.
-- Content is in Ukrainian, including filenames (e.g. `heroes/Чемпіон.md`). The UI is in English and vault content is displayed as written, with no translation.
+- Content is in Ukrainian, including filenames (e.g. `heroes/Чемпіон.md`). The UI is in Ukrainian and English (ADR-006); vault and player content is displayed as written, with no translation.
 - Folders: `heroes`, `villains`, `npcs`, `characters` (player characters), `teams`, `organizations`, `locations`, `notes` (session recaps called issues, `Випуск N - <title>.md`), `Attachments` (images), and `_templates` (exclude from all output).
 - Each note has YAML frontmatter with a `type` field: `hero`, `villain`, `npc`, `pc`, `team`, `organization`, `location`, `session`. `_templates/` shows the full field set for each type.
 - Fields that drive features:

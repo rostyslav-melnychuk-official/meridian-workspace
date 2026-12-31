@@ -111,7 +111,13 @@ exports[`SignalCheck > shows the answer and when it came 1`] = `
       <p
         class="text-lg"
       >
-        Headquarters answered: “pong”
+        Headquarters answered: “
+        <span
+          lang="en"
+        >
+          pong
+        </span>
+        ”
       </p>
       <span
         class="inline-flex items-center gap-1 rounded-scrap border-2 border-ink px-2 py-0.5 font-display text-sm font-extrabold tracking-wide whitespace-nowrap uppercase italic shadow-pop-sm [&_svg]:size-4 bg-ink text-white"

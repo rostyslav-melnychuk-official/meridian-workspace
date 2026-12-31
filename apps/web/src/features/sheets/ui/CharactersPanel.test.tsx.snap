@@ -46,6 +46,7 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
                 class="font-display text-xl leading-tight font-extrabold uppercase italic underline-offset-4 wrap-anywhere hover:underline focus-visible:focus-ring"
                 data-discover="true"
                 href="/campaigns/2a7d4c3b-0e5f-4b8c-9d2e-1f3a4b5c6d02/sheets/9a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c02"
+                lang="en"
               >
                 Rocket Girl
               </a>
@@ -326,6 +327,7 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
                 aria-hidden="true"
                 class="relative inline-flex shrink-0 overflow-hidden rounded-scrap border-ink bg-photo select-none size-8 border-2"
                 data-slot="avatar"
+                lang="en"
               >
                 <span
                   aria-hidden="true"
@@ -337,6 +339,7 @@ exports[`CharactersPanel > character-sheets › GM sees the table’s characters
               </span>
               <span
                 class="font-medium wrap-anywhere"
+                lang="en"
               >
                 Rookie
               </span>

@@ -9,7 +9,7 @@ import {
   DialogTitle,
 } from '@meridian/ui';
 import { CheckIcon } from 'lucide-react';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import type { PlayerOption } from '../lib/sheets';
 
@@ -17,7 +17,7 @@ export interface AssignDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Already formatted: it holds the hero's name. */
-  title: string;
+  title: ReactNode;
   players: PlayerOption[];
   /** The player who has the sheet now, if any. */
   currentUserId: string | null;

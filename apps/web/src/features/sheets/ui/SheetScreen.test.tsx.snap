@@ -471,6 +471,7 @@ exports[`SheetScreen > character-sheets › Archived sheet is shown read-only 1`
         </li>
         <li
           class="lined wrap-anywhere"
+          lang="en"
         >
           Leap of faith
         </li>
@@ -1094,6 +1095,7 @@ exports[`SheetScreen > character-sheets › Assigned player opens their sheet 1`
         </li>
         <li
           class="lined wrap-anywhere"
+          lang="en"
         >
           Leap of faith
         </li>

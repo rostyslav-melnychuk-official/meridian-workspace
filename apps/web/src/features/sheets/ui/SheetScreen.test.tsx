@@ -137,7 +137,7 @@ describe('SheetScreen', () => {
     expect(realName).toHaveAttribute('lang', 'uk');
     expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'uk');
     expect(screen.getByText('Удар грому')).toHaveAttribute('lang', 'uk');
-    expect(screen.getByText('Leap of faith')).not.toHaveAttribute('lang');
+    expect(screen.getByText('Leap of faith')).toHaveAttribute('lang', 'en');
     const origin = screen.getByText(/Вижив після аварії/);
     expect(origin.textContent).toBe('Вижив після аварії на Меридіані.\nТепер чує, як гуде місто.');
   });
@@ -166,5 +166,19 @@ describe('SheetScreen', () => {
         'Not filled in yet.',
       ),
     ).toBeInTheDocument();
+  });
+
+  it('localization › Screen in Ukrainian', () => {
+    renderUi(<SheetScreen {...base} />, { language: 'uk' });
+
+    for (const stat of ['Таран', 'Трюкач', 'Тактик', 'Символ']) {
+      expect(screen.getByRole('figure', { name: stat })).toBeInTheDocument();
+    }
+    for (const heading of ['Походження', 'Здібності', 'Обмеження', 'Коронні прийоми']) {
+      expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
+    }
+    expect(screen.getByRole('button', { name: 'Редагувати аркуш' })).toBeInTheDocument();
+    expect(screen.getByText('Добре. Тепер я серйозно.')).toBeInTheDocument();
+    expect(screen.getByText('Якщо доведеться — покажу, на що я здатен.')).toBeInTheDocument();
   });
 });
