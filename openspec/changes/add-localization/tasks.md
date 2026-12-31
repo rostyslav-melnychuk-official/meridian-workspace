@@ -16,7 +16,7 @@
 - [x] 3.1 Add the header switch (props-only UI, container, accessible name in the target language); tests for "Signed-out visitor switches" and "Switching keeps unsaved input" pass
 - [x] 3.2 Change `contentLang()` (decision 8) and mark the ping reply `lang="en"`; tests for both "shown as written" scenarios pass and changed snapshots are reviewed
 - [x] 3.3 Add Ukrainian tests for "Screen in Ukrainian", "Refusal in Ukrainian", "Form validation in Ukrainian" and "Time format"; they pass
-- [ ] 3.4 Walk every screen in both languages at 360 px and on desktop with Playwright MCP (`dev:mock`); no sideways scrolling or cut-off action, screenshots of the Ukrainian screens attached to the PR
+- [x] 3.4 Walk every screen in both languages at 360 px and on desktop with Playwright MCP (`dev:mock`); no sideways scrolling or cut-off action, screenshots of the Ukrainian screens attached to the PR
 
 ## 4. System tests
 
